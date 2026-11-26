@@ -1,3 +1,4 @@
+# Copy to .github/workflows/ in a private helper repository.
 name: Export private repo metadata (manual, private helper only)
 on:
   workflow_dispatch:
