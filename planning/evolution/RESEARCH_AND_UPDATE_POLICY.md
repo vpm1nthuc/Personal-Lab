@@ -1,0 +1,25 @@
+# Chính sách nghiên cứu, nhắc và duyệt
+Bắt đầu với một phiên duyệt **20–30 phút/tuần**. Ngày giờ bên dưới là cấu hình đề nghị theo Asia/Ho_Chi_Minh. Đây là lịch thiết kế; chưa kích hoạt lịch hay dịch vụ mới.
+
+| Thời điểm mặc định | Phạm vi / ngân sách | Cơ chế và đầu ra |
+|---|---|---|
+| Hằng ngày, lần mở đầu sau 08:30 | Blocker, deadline, task chờ review, usage stale, ≤3 mục | Local logic khi trang mở. Nếu bỏ lỡ nhiều ngày chỉ tạo một bản tổng hợp kỳ hiện tại. Không bảo người dùng mở GPT khi chưa có việc đủ điều kiện. |
+| Chủ nhật 16:00 | Tối đa 5 tín hiệu công nghệ và 3 JD để đọc sâu; so 1 nguồn gốc cho từng claim | Feed/release/ATS cần Internet. Job đã có có thể xây snapshot công khai nếu runner tồn tại. Người dùng duyệt phần phù hợp trên máy; deep read trong ChatGPT bằng prompt sanitized nếu cần. |
+| Chủ nhật đầu tháng 16:30 | Kiểm tra 3 repo portfolio, artifact mất link, claim hết chứng cứ, nợ test, restore gần nhất | Tạo báo cáo ngắn gồm thay đổi, bằng chứng, hạn chế và một đề xuất tiếp theo. Xem lại roadmap và 1 project WIP. |
+| Có advisory | Kiểm tra sớm khi lần lấy nguồn thành công; nghiêm trọng và phiên bản khớp thì review trong 24 giờ khả dụng | Scanner chạy theo lockfile hoặc CI đã bật. Tín hiệu chưa xác minh chỉ chờ review. Chặn auto-update, chỉ đề nghị người dùng duyệt. |
+
+## Từ phát hiện tới thay đổi
+1. **DISCOVER**. Dùng Radar đã có. Map feed theo lĩnh vực cần theo dõi: release model/agent, ML/CV, RAG/evaluation, SWE/DB, DevOps/security. Từ khóa gắn mục tiêu dự án. Bỏ mục quảng cáo không có thay đổi kiểm chứng được.
+2. **VERIFY**. Mở bản gốc, ghi tác giả, ngày công bố hoặc null, ngày kiểm, URL/ref, phiên bản, license nếu dùng lại mã, trích ý và phạm vi áp dụng. Security phải kiểm lockfile và dependency path. Tin cộng đồng chỉ dẫn tới nguồn gốc. JD lưu nhà tuyển, địa lý, cấp, hạn nếu có và điều kiện bắt buộc.
+3. **EVALUATE**. Chấm nguồn theo thang 0–2 cho xuất xứ, bằng chứng tái lập và độ trực tiếp với use case; hiển thị từng chiều. Đề xuất khi tổng ≥4/6, xuất xứ ≥1 và có ít nhất 1 nguồn gốc hoặc test tái hiện; trend tuyển dụng cần ≥3 nhà tuyển độc lập ở ≥2 kỳ tuần. Tin chưa qua ngưỡng có thể lưu với lý do; độ chín stable/emerging/insufficient/unfit là trục khác. Nhãn “mới phát hiện” khác ngày tác giả đăng.
+4. **PROPOSE**. Bản Việt tối đa 3 câu: thay đổi đã kiểm, tác động cụ thể, cách thử và tiêu chí dừng. Model tùy chọn do người dùng mở ChatGPT, chỉ cung cấp trích đoạn công khai đã chọn, yêu cầu giữ nguồn và nói rõ điểm chưa chắc. Nếu chưa có bản Việt thủ công/AI đã duyệt, hiển thị tiêu đề gốc + nhãn chờ. Dùng fingerprint, hạn mức và công thức trong [backlog](TASK_BACKLOG.md).
+5. **APPROVE**. Chủ Lab dùng Duyệt / Để sau / Bác, xem lợi ích, giờ dự kiến, rủi ro và dữ liệu sẽ thay đổi. Bấm Duyệt mới tạo một task thực thi. Chỉ thay source sau khi task cụ thể được cho phép.
+6. **PLAN → IMPLEMENT → TEST → REVIEW**. Astra xử lý quyết định chưa rõ; Sol triển khai scope đã duyệt + test. Người dùng so acceptance với kết quả gắn commit/test rồi xác nhận DONE. AI báo hoàn tất thì chỉ NEEDS_REVIEW. Đưa kết quả và lỗi trở lại nguồn chứng cứ.
+
+## Duy trì backlog hữu hạn
+- Cùng nguyên nhân và phiên bản cập nhật evidence của proposal cũ. Chỉ tách khi biện pháp, repo hoặc dải phiên bản thay đổi đáng kể. Tôn trọng quyết định bác, không mở lại nếu không có chứng cứ mới; lưu supersedes nếu làm mới.
+- Tối đa 15 đề xuất đang mở, tối đa 5 mục mới đưa ra duyệt mỗi tuần, WIP phát triển chính = 1. Phần còn lại ở nguồn, hiển thị số đếm. Không tự sinh task “đọc tin”. Có dấu hiệu mất dữ liệu/CVE xác nhận thì đưa một mục lên đầu; chủ Lab chọn mục khác để hoãn nếu đã đầy.
+- Hạn xem lại đề xuất thường 30 ngày, JD 14 ngày hoặc sớm hơn nếu có hạn, advisory đang ảnh hưởng 7 ngày hoặc ngay khi lockfile đổi. Hết hạn chuyển NEEDS_REVALIDATION, chặn approve cho đến khi xác minh lại. Mỗi tháng đánh giá archive, giữ backlink và lịch sử quyết định, chỉ xóa sau export và xác nhận.
+- Không nhắc PROPOSED riêng lẻ. Digest theo project + kỳ + event fingerprint, lần gửi thành công mới đặt delivered. Quiet 22:00–08:00, cooldown 24h cho cùng lý do, snooze 15/30/60 phút và dismiss cho lần phát sinh đó. Kiểm lại predicate lúc giao, ở reset chỉ thông báo nếu có task đủ điều kiện và snapshot được xác nhận. Push lên màn hình khóa dùng mô tả chung, mở deep link để xem chi tiết.
+- Trình duyệt đóng: local timer không chạy. Worker hiện có chỉ nhận lịch tối thiểu đã đồng bộ từ trước; chưa thể đánh giá dữ liệu private mới khi app đóng. Dữ liệu thay đổi offline có thể khiến lịch đã gửi lên server lạc hậu; lần mở lại hủy/đồng bộ, nhãn giờ đồng bộ cuối. Không hứa thu hồi notification đã giao. Tắt push dùng inbox và lịch ICS. Feed lỗi dùng last-good có timestamp, thử lại có backoff và tôn trọng hạn mức/robots/quyền nguồn.
+- KPI theo tháng: số đề xuất có bằng chứng được chấp nhận, số việc đã qua test/review, tuổi đề xuất, số nhắc sai, thời gian duyệt thực tế, artifact dùng được cho JD. Với mẫu nhỏ ghi tử/mẫu, dữ liệu thiếu ghi “chưa đo”. Điều chỉnh ngưỡng sau bốn tuần theo chi phí thao tác và giá trị thực.

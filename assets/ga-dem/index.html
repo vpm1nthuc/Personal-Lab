@@ -1,0 +1,2171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6de">
+<meta name="description" content="Vườn Nhà, trò phòng thủ năm luống cỏ với đội mèo và chuột.">
+<title>Vườn Nhà · Biệt đội Mèo & Chuột</title>
+<script id="game-core">
+'use strict';
+
+// Chỉnh mọi thông số trận đấu ở đây. Thời gian tính bằng giây, vị trí tính bằng px logic.
+const CONFIG = {
+  field: { width: 1120, height: 630, lanes: 5, columns: 9, x: 132, y: 88, cellW: 103, cellH: 101, entry: 1112, exit: 88 },
+  timing: { frameCap: 0.05, step: 0.025, prepare: 15, warning: 4, notice: 5, forecast: 12 },
+  economy: { initial: 100, amount: 25, interval: [8, 10], lifetime: 10, blink: 2, fall: 0.82, hop: 0.52, flight: 0.56, refund: 0.25 },
+  physics: { baseSpeed: 23, contact: 39, projectileSpeed: 470, projectileRadius: 14, vaultTime: 0.62, vaultLanding: 0.57, sweepSpeed: 1160 },
+  rain: { pickups: 4, heal: 160, duration: 4, slow: 0.5 },
+  effects: { hitFlash: 0.08, recoil: 0.18, death: 0.42, particleLimit: 260, dustLife: 0.47, shake: 0.35 },
+  // Các thẻ theo thứ tự phím 1–6.
+  defenders: {
+    battery: { label: 'Chuột Phát Pin', short: 'Phát Pin', cost: 50, cooldown: 7, hp: 300, interval: 10, description: 'Tạo một viên pin 25 Điện sau mỗi 10 giây.' },
+    scout: { label: 'Mèo Làm Vườn', short: 'Canh Vườn', cost: 100, cooldown: 7, hp: 300, damage: 20, interval: 1.5, description: 'Bắn 20 sát thương mỗi 1,5 giây khi có địch phía trước.' },
+    shield: { label: 'Mèo Khiên Gốm', short: 'Khiên Gốm', cost: 50, cooldown: 20, hp: 2500, description: 'Chặn địch bằng tấm khiên 2.500 HP.' },
+    frost: { label: 'Chuột Băng', short: 'Chuột Băng', cost: 175, cooldown: 7, hp: 300, damage: 20, interval: 1.5, slow: 0.50, slowTime: 4, description: 'Bắn 20 sát thương. Giảm 50% tốc độ đi và đánh trong 4 giây.' },
+    twins: { label: 'Mèo Song Nòng', short: 'Song Nòng', cost: 200, cooldown: 7, hp: 300, damage: 20, interval: 1.5, burstDelay: 0.16, description: 'Bắn liên tiếp hai viên, mỗi viên 20 sát thương.' },
+    pulse: { label: 'Chuột Xung Kích', short: 'Xung Kích', cost: 150, cooldown: 35, hp: 300, fuse: 0.8, damage: 1800, radius: 1, description: 'Sau 0,8 giây, gây 1.800 sát thương trong vùng 3×3 ô.' }
+  },
+  enemies: {
+    soot: { label: 'Bọ Muội', hp: 200, armor: 0, speed: 1, damage: 40, strike: 1 },
+    brass: { label: 'Mặt Nạ Đồng', hp: 200, armor: 360, speed: 0.94, damage: 40, strike: 1, shell: 'brass' },
+    iron: { label: 'Giáp Sắt', hp: 200, armor: 1100, speed: 0.83, damage: 40, strike: 1, shell: 'iron' },
+    vault: { label: 'Bọ Nhảy Rào', hp: 340, armor: 0, speed: 1.8, afterVault: 1, damage: 40, strike: 1 },
+    engine: { label: 'Bọ Vua Thiếc', hp: 1800, armor: 0, speed: 0.63, damage: 250, strike: 1.6 }
+  },
+  // Các màn dùng JSON. at là giây kể từ hết chuẩn bị. Mỗi lượt sinh quân là [giây từ đầu đợt, làn 0–4, loại địch].
+  levels: [
+    {
+      "id": "firefly", "name": "Hiên Nắng", "note": "Làm quen nhịp thu pin và chặn địch.", "theme": "amber",
+      "waves": [
+        { "at": 0, "spawns": [[0,2,"soot"],[9,1,"soot"],[18,3,"soot"],[27,2,"soot"],[34,0,"soot"]] },
+        { "at": 41, "spawns": [[0,4,"soot"],[4,2,"brass"],[10,0,"soot"],[16,1,"brass"],[22,3,"soot"],[28,4,"soot"]] },
+        { "at": 85, "huge": true, "final": true, "spawns": [[0,0,"brass"],[1,4,"brass"],[3,1,"soot"],[5,3,"soot"],[9,4,"soot"],[12,0,"soot"],[18,2,"engine"],[20,1,"brass"],[24,3,"brass"]] }
+      ]
+    },
+    {
+      "id": "clock", "name": "Vườn Bạc Hà", "note": "Giáp dày và kẻ địch có thể nhảy qua tuyến đầu.", "theme": "teal",
+      "waves": [
+        { "at": 0, "spawns": [[0,1,"soot"],[6,3,"soot"],[14,2,"soot"],[22,1,"brass"],[27,4,"soot"],[31,0,"soot"]] },
+        { "at": 38, "huge": true, "spawns": [[0,2,"iron"],[2,0,"brass"],[4,4,"brass"],[6,1,"vault"],[13,3,"vault"],[18,2,"soot"],[23,4,"soot"],[27,0,"soot"]] },
+        { "at": 78, "spawns": [[0,1,"brass"],[3,3,"brass"],[7,2,"iron"],[10,0,"soot"],[15,4,"vault"],[22,0,"vault"],[27,3,"soot"]] },
+        { "at": 118, "huge": true, "final": true, "spawns": [[0,0,"iron"],[1,4,"iron"],[3,1,"vault"],[5,3,"brass"],[7,2,"brass"],[10,4,"soot"],[14,0,"brass"],[18,3,"engine"],[21,1,"iron"],[24,2,"vault"]] }
+      ]
+    },
+    {
+      "id": "core", "name": "Đồi Hoa Giấy", "note": "Chia quân giữ làn trước hai Bọ Vua Thiếc cuối màn.", "theme": "violet",
+      "waves": [
+        { "at": 0, "spawns": [[0,2,"soot"],[5,0,"soot"],[10,4,"soot"],[17,2,"brass"],[22,3,"soot"],[26,1,"vault"],[30,0,"brass"]] },
+        { "at": 36, "huge": true, "spawns": [[0,1,"iron"],[1,3,"iron"],[4,4,"vault"],[8,0,"vault"],[11,2,"brass"],[16,1,"brass"],[19,3,"soot"],[24,4,"brass"],[28,2,"vault"]] },
+        { "at": 77, "spawns": [[0,0,"iron"],[3,4,"iron"],[5,2,"vault"],[8,1,"brass"],[11,3,"brass"],[16,2,"iron"],[21,0,"vault"],[25,4,"brass"],[28,1,"vault"]] },
+        { "at": 119, "huge": true, "final": true, "spawns": [[0,2,"iron"],[1,0,"iron"],[2,4,"iron"],[4,1,"vault"],[6,3,"vault"],[10,2,"brass"],[13,4,"vault"],[17,1,"engine"],[21,0,"brass"],[25,3,"engine"],[28,2,"iron"]] }
+      ]
+    }
+  ],
+  endless: {
+    id: 'endless', name: 'Vườn Vô Tận', note: 'Giữ vườn qua các đợt tấn công ngày càng dày.', theme: 'violet',
+    spacing: 36, hugeEvery: 3, bossEvery: 4, startCount: 5, extraCount: 2, maxCount: 20,
+    spawnSpan: 26, hpGain: 0.055, hpLimit: 2.4, speedGain: 0.016, speedLimit: 1.38
+  }
+};
+
+const FIELD = CONFIG.field;
+const UNIT_KEYS = Object.keys(CONFIG.defenders);
+const ALL_LEVELS = [...CONFIG.levels, CONFIG.endless];
+const cellX = column => FIELD.x + (column + 0.5) * FIELD.cellW;
+const cellY = row => FIELD.y + (row + 0.5) * FIELD.cellH;
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+function endlessWave(number) {
+  const cfg = CONFIG.endless;
+  const count = Math.min(cfg.maxCount, cfg.startCount + cfg.extraCount * (number - 1));
+  const spawns = Array.from({ length: count }, (_, i) => {
+    let type = 'soot';
+    if (number >= 3 && i % 5 === 3) type = 'iron';
+    else if (number >= 2 && i % 4 === 2) type = 'vault';
+    else if (number >= 2 && i % 3 === 1) type = 'brass';
+    if (number % cfg.bossEvery === 0 && i === count - 1) type = 'engine';
+    return [Math.min(cfg.spawnSpan, i * Math.min(5, cfg.spawnSpan / count)), (number + i * 2) % FIELD.lanes, type];
+  });
+  return { at: CONFIG.timing.prepare + (number - 1) * cfg.spacing, huge: number % cfg.hugeEvery === 0, spawns };
+}
+
+function orbPosition(orb, age = orb.age) {
+  const p = clamp(age / orb.travel, 0, 1);
+  if (orb.origin === 'sky') {
+    const fall = Math.min(1, p / 0.83);
+    const rebound = p > 0.83 ? Math.sin((p - 0.83) / 0.17 * Math.PI) * 7 : 0;
+    return { x: orb.x, y: -30 + (orb.y + 30) * fall * fall - rebound };
+  }
+  return { x: orb.x - 12 * (1 - p), y: orb.y - Math.sin(p * Math.PI) * 28 };
+}
+
+class GameState {
+  constructor(levelId, random = Math.random) {
+    this.level = ALL_LEVELS.find(level => level.id === levelId);
+    if (!this.level) throw new RangeError('Màn chơi không hợp lệ');
+    this.infinite = levelId === CONFIG.endless.id;
+    this.random = random;
+    this.time = 0;
+    this.phase = 'playing';
+    this.energy = CONFIG.economy.initial;
+    this.defenders = Array.from({ length: FIELD.lanes }, () => Array(FIELD.columns).fill(null));
+    this.enemies = Array.from({ length: FIELD.lanes }, () => []);
+    this.trains = Array.from({ length: FIELD.lanes }, () => ({ mode: 'ready', x: FIELD.exit - 22 }));
+    this.readyAt = Object.fromEntries(UNIT_KEYS.map(id => [id, 0]));
+    this.bullets = [];
+    this.orbs = [];
+    this.events = [];
+    this.serial = 0;
+    this.kills = 0;
+    this.water = 0;
+    this.rainUntil = Array(FIELD.lanes).fill(0);
+    this.clearedWaves = 0;
+    this.wave = 0;
+    this.lastWarning = -1;
+    this.nextSky = this.skyDelay();
+    this.waves = this.infinite ? [] : this.level.waves.map(wave => ({ ...wave, at: wave.at + CONFIG.timing.prepare }));
+    this.generated = new Map();
+    this.pending = [];
+    this.queueThrough = 0;
+    this.queueSpawns(this.infinite ? 1 : this.waves.length);
+  }
+
+  emit(type, details = {}) {
+    this.events.push({ type, ...details });
+    if (this.events.length > 2048) this.events.shift();
+  }
+
+  flushEvents() { return this.events.splice(0); }
+
+  skyDelay() {
+    const [min, max] = CONFIG.economy.interval;
+    return min + this.random() * (max - min);
+  }
+
+  queueSpawns(last) {
+    while (this.queueThrough < last) {
+      const number = ++this.queueThrough;
+      const wave = this.waveSpec(number);
+      for (const [offset, row, type] of wave.spawns) this.pending.push({ at: wave.at + offset, row, type, number });
+    }
+    this.pending.sort((a, b) => a.at - b.at);
+  }
+
+  waveSpec(number) {
+    if (!this.infinite) return this.waves[number - 1];
+    if (!this.generated.has(number)) this.generated.set(number, endlessWave(number));
+    return this.generated.get(number);
+  }
+
+  canPlace(id, row, column) {
+    if (this.phase !== 'playing') return 'ended';
+    if (!Object.hasOwn(CONFIG.defenders, id) || !Number.isInteger(row) || !Number.isInteger(column) ||
+        !this.defenders[row] || column < 0 || column >= FIELD.columns) return 'invalid';
+    if (this.defenders[row][column]) return 'occupied';
+    if (this.readyAt[id] > this.time + 1e-9) return 'cooldown';
+    if (this.energy < CONFIG.defenders[id].cost) return 'energy';
+    return 'ok';
+  }
+
+  place(id, row, column) {
+    const result = this.canPlace(id, row, column);
+    if (result !== 'ok') return result;
+    const type = CONFIG.defenders[id];
+    const unit = {
+      id: ++this.serial, type: id, row, column, x: cellX(column),
+      hp: type.hp, maxHp: type.hp, born: this.time,
+      nextShot: this.time, burstAt: null, recoilUntil: 0,
+      due: this.time + (type.fuse ?? type.interval ?? 0)
+    };
+    this.energy -= type.cost;
+    this.readyAt[id] = this.time + type.cooldown;
+    this.defenders[row][column] = unit;
+    this.emit('place', { row, x: unit.x });
+    return 'ok';
+  }
+
+  remove(row, column) {
+    if (this.phase !== 'playing') return null;
+    const unit = this.defenders[row]?.[column];
+    if (!unit) return null;
+    const refund = Math.floor(CONFIG.defenders[unit.type].cost * CONFIG.economy.refund);
+    this.defenders[row][column] = null;
+    this.energy += refund;
+    this.emit('remove', { row, x: unit.x });
+    return refund;
+  }
+
+  makeOrb(x, y, origin) {
+    const orb = { id: ++this.serial, x, y, origin, travel: CONFIG.economy[origin === 'sky' ? 'fall' : 'hop'], age: 0, flying: false };
+    this.orbs.push(orb);
+    return orb;
+  }
+
+  collect(id) {
+    if (this.phase !== 'playing') return false;
+    const orb = this.orbs.find(item => item.id === id && !item.flying);
+    if (!orb || orb.age >= orb.travel + CONFIG.economy.lifetime) return false;
+    const point = orbPosition(orb);
+    if (point.y < 8) return false;
+    orb.flying = true;
+    orb.from = point;
+    orb.air = 0;
+    this.emit('collect', point);
+    return true;
+  }
+
+  waterLane(row) {
+    const rain = CONFIG.rain;
+    if (this.phase !== 'playing' || !Number.isInteger(row) || row < 0 || row >= FIELD.lanes ||
+        this.water < rain.pickups) return false;
+    this.water = 0;
+    this.rainUntil[row] = this.time + rain.duration;
+    for (const unit of this.defenders[row]) {
+      if (unit) unit.hp = Math.min(unit.maxHp, unit.hp + rain.heal);
+    }
+    this.emit('rain', { row, x: cellX(4) });
+    return true;
+  }
+
+  spawn(type, row, wave = 1, x = FIELD.entry) {
+    const stats = CONFIG.enemies[type];
+    const rule = this.infinite ? CONFIG.endless : null;
+    const hpScale = rule ? Math.min(rule.hpLimit, 1 + (wave - 1) * rule.hpGain) : 1;
+    const speedScale = rule ? Math.min(rule.speedLimit, 1 + (wave - 1) * rule.speedGain) : 1;
+    const hp = Math.round(stats.hp * hpScale);
+    const armor = Math.round(stats.armor * hpScale);
+    const enemy = {
+      id: ++this.serial, type, row, x, hp, armor, maxHp: hp, maxArmor: armor, speedScale, wave,
+      state: 'WALKING', target: null, strikeCharge: 0, pose: 0, hitUntil: 0, slowUntil: 0,
+      slowFactor: 1, skipped: false, vault: null, jumpHeight: 0
+    };
+    this.enemies[row].push(enemy);
+    return enemy;
+  }
+
+  damage(enemy, damage, slow = null) {
+    if (enemy.hp <= 0) return;
+    let impact = 'hit';
+    if (enemy.armor > 0) {
+      const absorbed = Math.min(damage, enemy.armor);
+      enemy.armor -= absorbed;
+      damage -= absorbed;
+      impact = 'metal';
+      if (!enemy.armor) this.emit('armor', { x: enemy.x, row: enemy.row, shell: CONFIG.enemies[enemy.type].shell });
+    }
+    enemy.hp = Math.max(0, enemy.hp - damage);
+    enemy.hitUntil = this.time + CONFIG.effects.hitFlash;
+    this.emit(impact, { row: enemy.row, x: enemy.x });
+    if (slow && enemy.hp > 0) {
+      const newlySlowed = enemy.slowUntil <= this.time;
+      enemy.slowUntil = this.time + slow.time;
+      enemy.slowFactor = slow.factor;
+      if (newlySlowed) this.emit('freeze', { row: enemy.row, x: enemy.x });
+    }
+    if (!enemy.hp) {
+      this.kills++;
+      this.emit('death', { enemy: { ...enemy } });
+    }
+  }
+
+  fire(unit, stats) {
+    unit.recoilUntil = this.time + CONFIG.effects.recoil;
+    this.bullets.push({ x: unit.x + 12, row: unit.row, type: unit.type, damage: stats.damage,
+      slow: stats.slowTime ? { time: stats.slowTime, factor: stats.slow } : null });
+    this.emit('fire', { x: unit.x + 27, row: unit.row, weapon: unit.type });
+  }
+
+  updateDefenders() {
+    for (const units of this.defenders) {
+      for (const unit of units) {
+        if (!unit) continue;
+        const stats = CONFIG.defenders[unit.type];
+        if (unit.type === 'battery') {
+          if (this.time + 1e-9 >= unit.due) {
+            this.makeOrb(unit.x + 15, cellY(unit.row) - 19, 'unit');
+            unit.due += stats.interval;
+          }
+          continue;
+        }
+        if (unit.type === 'pulse') {
+          if (this.time + 1e-9 >= unit.due) this.explode(unit, stats);
+          continue;
+        }
+        if (!stats.damage) continue;
+        const hasTarget = this.enemies[unit.row].some(enemy => enemy.hp > 0 && enemy.x > unit.x);
+        if (unit.burstAt !== null && this.time >= unit.burstAt) {
+          if (hasTarget) this.fire(unit, stats);
+          unit.burstAt = null;
+        }
+        if (hasTarget && this.time + 1e-9 >= unit.nextShot) {
+          this.fire(unit, stats);
+          unit.nextShot = this.time + stats.interval;
+          if (stats.burstDelay) unit.burstAt = this.time + stats.burstDelay;
+        }
+      }
+    }
+  }
+
+  explode(unit, stats) {
+    this.defenders[unit.row][unit.column] = null;
+    const reach = (stats.radius + 0.5) * FIELD.cellW;
+    const left = Math.max(FIELD.x, unit.x - reach);
+    const right = Math.min(FIELD.x + FIELD.columns * FIELD.cellW, unit.x + reach);
+    for (let row = Math.max(0, unit.row - stats.radius); row <= Math.min(FIELD.lanes - 1, unit.row + stats.radius); row++) {
+      for (const enemy of this.enemies[row]) if (enemy.x >= left && enemy.x < right) this.damage(enemy, stats.damage);
+    }
+    this.emit('blast', { row: unit.row, x: unit.x, column: unit.column, radius: stats.radius });
+  }
+
+  updateBullets(dt) {
+    this.bullets = this.bullets.filter(bullet => {
+      const next = bullet.x + CONFIG.physics.projectileSpeed * dt;
+      let target = null;
+      const radius = CONFIG.physics.projectileRadius;
+      for (const enemy of this.enemies[bullet.row]) {
+        if (enemy.hp <= 0 || enemy.x + radius < bullet.x || enemy.x - radius > next) continue;
+        if (!target || enemy.x < target.x) target = enemy;
+      }
+      if (target) {
+        this.damage(target, bullet.damage, bullet.slow);
+        return false;
+      }
+      bullet.x = next;
+      return next <= FIELD.width + radius;
+    });
+  }
+
+  moveEnemy(enemy, dt) {
+    if (this.rainUntil[enemy.row] > this.time && enemy.hp > 0) {
+      enemy.slowUntil = Math.max(enemy.slowUntil, this.rainUntil[enemy.row]);
+      enemy.slowFactor = CONFIG.rain.slow;
+    }
+    const stats = CONFIG.enemies[enemy.type];
+    const chilled = enemy.slowUntil > this.time ? enemy.slowFactor : 1;
+    const pace = dt * chilled;
+    enemy.pose += pace;
+    if (enemy.vault) {
+      const leap = enemy.vault;
+      leap.elapsed += pace;
+      const p = Math.min(1, leap.elapsed / CONFIG.physics.vaultTime);
+      enemy.x = leap.start + (leap.end - leap.start) * p;
+      enemy.jumpHeight = 54 * Math.sin(p * Math.PI);
+      if (p === 1) { enemy.vault = null; enemy.jumpHeight = 0; enemy.state = 'WALKING'; }
+      return;
+    }
+    const base = enemy.skipped ? stats.afterVault : stats.speed;
+    const next = enemy.x - CONFIG.physics.baseSpeed * base * enemy.speedScale * pace;
+    const reach = CONFIG.physics.contact;
+    const units = this.defenders[enemy.row];
+    let blocker = null;
+    for (let col = FIELD.columns - 1; col >= 0; col--) {
+      const unit = units[col];
+      if (unit && unit.x <= enemy.x && next <= unit.x + reach + (unit.type === 'shield' ? 4 : 0)) {
+        blocker = unit;
+        break;
+      }
+    }
+    if (!blocker) {
+      enemy.x = next;
+      enemy.target = null;
+      enemy.strikeCharge = 0;
+      enemy.state = 'WALKING';
+      return;
+    }
+    if (stats.afterVault && !enemy.skipped) {
+      enemy.skipped = true;
+      enemy.state = 'VAULTING';
+      enemy.vault = { elapsed: 0, start: enemy.x, end: blocker.x - FIELD.cellW * CONFIG.physics.vaultLanding };
+      this.emit('vault', { row: enemy.row, x: enemy.x });
+      return;
+    }
+    enemy.state = 'ATTACKING';
+    if (enemy.target !== blocker.id) { enemy.target = blocker.id; enemy.strikeCharge = 0; }
+    enemy.strikeCharge += pace;
+    if (enemy.strikeCharge + 1e-9 >= stats.strike) {
+      enemy.strikeCharge -= stats.strike;
+      blocker.hp -= stats.damage;
+      this.emit('bite', { row: enemy.row, x: blocker.x });
+      if (blocker.hp <= 0) this.defenders[enemy.row][blocker.column] = null;
+    }
+  }
+
+  checkBreaches() {
+    for (let row = 0; row < FIELD.lanes; row++) {
+      const train = this.trains[row];
+      for (const enemy of this.enemies[row]) {
+        if (enemy.hp <= 0 || enemy.x > FIELD.exit) continue;
+        if (train.mode === 'ready') {
+          train.mode = 'sweeping';
+          train.x = FIELD.exit;
+          this.emit('sweep', { row, x: FIELD.exit });
+        } else if (train.mode === 'spent') {
+          this.phase = 'lost';
+          this.lostRow = row;
+          this.emit('lost', { row });
+          return;
+        }
+      }
+    }
+  }
+
+  updateTrains(dt) {
+    for (let row = 0; row < FIELD.lanes; row++) {
+      const train = this.trains[row];
+      if (train.mode !== 'sweeping') continue;
+      train.x += CONFIG.physics.sweepSpeed * dt;
+      for (const enemy of this.enemies[row]) {
+        if (enemy.hp > 0 && enemy.x <= train.x + 48) {
+          enemy.hp = 0;
+          this.kills++;
+          this.emit('death', { enemy: { ...enemy } });
+        }
+      }
+      if (train.x >= FIELD.width + 70) train.mode = 'spent';
+    }
+  }
+
+  updateDirector() {
+    const next = this.waveSpec(this.wave + 1);
+    if (next?.huge && this.time >= next.at - CONFIG.timing.warning && this.lastWarning !== this.wave + 1) {
+      this.lastWarning = this.wave + 1;
+      this.emit('warning', { final: Boolean(next.final), number: this.wave + 1 });
+    }
+    if (next && this.time + 1e-9 >= next.at) {
+      this.wave++;
+      this.emit('wave', { number: this.wave, final: Boolean(next.final), huge: Boolean(next.huge) });
+      if (this.infinite) {
+        this.queueSpawns(this.wave + 1);
+        this.generated.delete(this.wave - 1);
+      }
+    }
+    while (this.pending.length && this.pending[0].at <= this.time + 1e-9) {
+      const entry = this.pending.shift();
+      this.spawn(entry.type, entry.row, entry.number);
+    }
+  }
+
+  updateOrbs(dt) {
+    if (this.time + 1e-9 >= this.nextSky) {
+      const x = FIELD.x + 30 + this.random() * (FIELD.columns * FIELD.cellW - 60);
+      const y = FIELD.y + 29 + this.random() * (FIELD.lanes * FIELD.cellH - 58);
+      this.makeOrb(x, y, 'sky');
+      this.nextSky += this.skyDelay();
+    }
+    this.orbs = this.orbs.filter(orb => {
+      if (orb.flying) {
+        orb.air += dt;
+        if (orb.air + 1e-9 < CONFIG.economy.flight) return true;
+        this.energy += CONFIG.economy.amount;
+        this.water = Math.min(CONFIG.rain.pickups, this.water + 1);
+        this.emit('credit');
+        return false;
+      }
+      orb.age += dt;
+      return orb.age < orb.travel + CONFIG.economy.lifetime;
+    });
+  }
+
+  checkFinish() {
+    // Track contiguous cleared waves in endless mode without storing past enemies.
+    const active = this.enemies.flat();
+    const unfinished = Math.min(this.wave + 1, ...this.pending.map(entry => entry.number),
+      ...active.map(enemy => enemy.wave));
+    this.clearedWaves = Math.max(this.clearedWaves, unfinished - 1);
+    if (!this.infinite && this.wave === this.waves.length && !this.pending.length && !active.length) {
+      this.phase = 'won';
+      this.emit('won', { number: this.wave });
+    }
+  }
+
+  step(dt) {
+    if (this.phase !== 'playing' || !(dt > 0)) return;
+    this.time += dt;
+    this.updateDirector();
+    this.updateOrbs(dt);
+    this.updateDefenders();
+    this.updateBullets(dt);
+    for (const lane of this.enemies) for (const enemy of lane) if (enemy.hp > 0) this.moveEnemy(enemy, dt);
+    this.updateTrains(dt);
+    this.checkBreaches();
+    for (let i = 0; i < FIELD.lanes; i++) this.enemies[i] = this.enemies[i].filter(enemy => enemy.hp > 0);
+    if (this.phase === 'playing') this.checkFinish();
+  }
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --paper: #121728;
+  --panel: #1a2236;
+  --line: #38475b;
+  --ink: #faf6ec;
+  --muted: #b9c8d7;
+  --mint: #a4f0ce;
+  --warm: #ffce82;
+  --red: #ff9d9e;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); min-height: 100dvh; background: radial-gradient(ellipse at 48% 0%, #27354c 0, var(--paper) 64%); }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; font-weight: 720; background: #252e44; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; min-height: 42px; touch-action: manipulation; }
+button:hover:not(:disabled) { border-color: var(--mint); }
+button:disabled { cursor: default; opacity: .52; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+button[aria-pressed="true"] { border-color: #8bddbb; background: #23473f; color: #d5fff0; }
+.primary { color: #1e2c2d; background: linear-gradient(165deg, #fbe4a5, #ffc77c); border-color: #ffe9b0; box-shadow: 0 4px 0 #72472b; padding: 9px 18px; }
+.primary:hover:not(:disabled) { border-color: #fff; background: #ffe9b0; }
+.shell { width: min(100%, 1200px); margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) clamp(7px, 2vw, 22px) max(15px, env(safe-area-inset-bottom)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1px 0 9px; }
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand strong { font-weight: 880; letter-spacing: -.04em; font-size: 1.1rem; }
+.brand .mark { width: 34px; height: 34px; padding: 4px; border: 1px solid #5b6272; border-radius: 10px; color: var(--warm); background: #29364a; display: grid; place-items: center; }
+.mark svg { width: 100%; }
+.toolbar { display: flex; gap: 5px; align-items: center; }
+.toolbar button { white-space: nowrap; font-size: .82rem; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; border: 1px solid #4a566f;
+  min-height: clamp(245px, 38vw, 410px); display: grid; align-items: center;
+  background: #151c31; box-shadow: 0 12px 35px #08091163;
+}
+.hero canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 74% 50%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #121827fa 0%, #121827dc 27%, #12182738 56%, transparent 72%); }
+.hero-copy { padding: clamp(18px, 4vw, 43px); width: min(57%, 465px); }
+.hero h1 { color: #ffdfa6; font-family: Georgia, serif; font-size: clamp(3.4rem, 8.9vw, 7.6rem); margin: 0; line-height: .96; letter-spacing: -.075em; font-weight: 700; }
+.hero h1 span { display: block; }
+.hero-copy p { margin: 13px 0 0; line-height: 1.55; max-width: 35ch; color: #f8edda; font-size: clamp(.92rem, 1.7vw, 1.1rem); text-wrap: pretty; }
+.menu-footer { display: grid; gap: 10px; margin-top: 14px; }
+.menu-footer h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
+.levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.level { display: flex; min-width: 0; align-items: flex-start; gap: 8px; text-align: left; border-radius: 13px; min-height: 87px; padding: 10px; }
+.level .light { flex: 0 0 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--lens); box-shadow: 0 0 9px var(--lens); }
+.level strong { display: block; line-height: 1.24; }
+.level small { display: block; margin-top: 3px; color: #c4cfda; font-size: .78rem; line-height: 1.3; font-weight: 500; }
+.menu-depart { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#menu-record { font-size: .85rem; color: var(--muted); margin: 0; }
+.play-top { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.power { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 42px; border-radius: 12px; border: 1px solid #8a6b46; background: #332a36; color: #ffe2a1; font-variant-numeric: tabular-nums; }
+.power svg, .tool-icon { width: 19px; height: 19px; flex: 0 0 auto; }
+.power strong { font-size: 1.25rem; line-height: 1; min-width: 2ch; }
+.power .unit-label { font-size: .73rem; color: #ffdc9c; font-weight: 760; }
+.play-title { min-width: 0; flex: 1; font-size: .9rem; font-weight: 720; color: var(--muted); overflow-wrap: anywhere; }
+.play-title b { color: var(--ink); display: block; line-height: 1.2; }
+.play-title span { font-size: .75rem; }
+#speed { min-width: 44px; }
+.seed-bank { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 7px; }
+.seed {
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; display: grid;
+  grid-template-columns: minmax(27px, 46px) minmax(0, 1fr); align-items: center; gap: 3px; min-height: 59px;
+  text-align: left; padding: 3px 6px; background: linear-gradient(135deg, var(--card-bg), #232d43 90%);
+}
+.seed canvas { width: 100%; max-width: 46px; aspect-ratio: 1.12; display: block; }
+.seed strong { display: block; font-size: .83rem; line-height: 1.12; }
+.seed .price { color: var(--warm); font-size: .78rem; font-weight: 790; white-space: nowrap; }
+.seed .bind { position: absolute; top: 3px; left: 4px; color: #d6d8df; font: 740 .63rem system-ui; opacity: .8; }
+.seed.unaffordable:not([aria-pressed="true"]) { filter: saturate(.52); opacity: .66; }
+.seed .cool { position: absolute; z-index: 1; pointer-events: none; inset: 0; background: #081127ac; transform-origin: bottom; transform: scaleY(0); }
+.seed .wait { position: absolute; z-index: 2; right: 4px; top: 3px; font-size: .7rem; font-weight: 830; padding: 1px 4px; border-radius: 4px; background: #10182d; }
+.seed:not(.cooling) .wait { display: none; }
+.seed[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--mint); }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; isolation: isolate; border: 1px solid #596979; border-radius: 14px; overflow: hidden; background: #202235; box-shadow: 0 9px 24px #0a0b1761; }
+#field, #world-tiles, #world-orbs { position: absolute; inset: 0; width: 100%; height: 100%; }
+#field { display: block; pointer-events: none; }
+#world-tiles { inset: auto; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); }
+.tile {
+  width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; touch-action: manipulation;
+}
+.tile:focus-visible { outline-offset: -2px; outline-color: #f8dc9b; position: relative; z-index: 1; }
+#world-orbs { pointer-events: none; }
+.orb-hit { position: absolute; min-height: 0; padding: 0; width: clamp(29px, 5.25%, 54px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: auto; background: transparent; border: 0; border-radius: 50%; touch-action: manipulation; }
+.orb-hit:focus-visible { outline-offset: -2px; }
+.world-banner { position: absolute; z-index: 4; pointer-events: none; left: 50%; top: 2.5%; transform: translateX(-50%); width: max-content; max-width: 86%; text-align: center; padding: 5px 13px; border-radius: 10px; border: 1px solid #ffd197; background: #3b302dea; color: #ffe4b7; font-weight: 850; font-size: clamp(.71rem, 2.4vw, 1.06rem); line-height: 1.2; box-shadow: 0 3px 14px #06071580; }
+.world-banner[data-danger="true"] { background: #701f32f0; border-color: #ffabb1; color: #ffe7e4; }
+.dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(158px, 33%); gap: 6px 12px; align-items: center; margin-top: 8px; }
+.play-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+.play-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; font-size: .82rem; }
+#action-hint { grid-column: 1 / -1; margin: 0; min-height: 1.6em; font-size: .86rem; line-height: 1.44; color: var(--muted); }
+#action-hint[data-tone="alert"] { color: var(--red); }
+#action-hint[data-tone="good"] { color: var(--mint); }
+.wave-panel { min-width: 0; }
+.wave-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1px 5px; color: #d4e2e5; font-size: .77rem; font-weight: 740; margin-bottom: 4px; }
+.progress { height: 8px; background: #293249; border-radius: 99px; position: relative; border: 1px solid #566475; }
+#fill { height: 100%; width: 0; background: linear-gradient(90deg, #74b8a9, #b4f3c5); border-radius: inherit; }
+.flag-marker { position: absolute; bottom: 1px; color: #ffb18f; font-size: .95rem; line-height: 1; transform: translateX(-36%); }
+#air-pickups { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.air-orb { position: absolute; display: grid; place-items: center; background: #ffd483; border: 2px solid #fff2b7; color: #55422a; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 15px #ffce70a0; will-change: transform; }
+.air-orb svg { width: 15px; height: 15px; }
+dialog { padding: clamp(13px, 3vw, 22px); color: var(--ink); background: #1b2438; border: 1px solid #667184; width: min(490px, calc(100% - 20px)); max-height: calc(100dvh - 24px); border-radius: 17px; box-shadow: 0 20px 55px #080912a8; }
+dialog::backdrop { background: #09121ebf; }
+.dialog-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.dialog-top h2 { margin: 0; color: #ffe0a4; font-family: Georgia, serif; font-size: clamp(1.5rem, 4vw, 2rem); }
+.dialog-top button { min-height: 35px; flex: 0 0 auto; font-size: 1.2rem; }
+#dialog-content p, #dialog-content li { color: #d9e5ed; line-height: 1.5; }
+#dialog-content ul { padding-left: 1.2rem; }
+#dialog-content li + li { margin-top: 7px; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.result-stats span { display: block; padding: 9px 11px; background: #2d384a; border-radius: 11px; color: #d8e8e3; font-size: .85rem; }
+.result-stats b { display: block; color: var(--warm); font-size: 1.13rem; }
+@media (max-width: 720px) {
+  .hero { min-height: 255px; }
+  .hero-copy { width: min(67%, 390px); padding: 15px 18px; }
+  .hero h1 { font-size: clamp(3.1rem, 12vw, 5.2rem); }
+  .hero canvas { object-position: 65% 50%; }
+  .hero::before { background: linear-gradient(90deg, #121827f7 0%, #121827bf 43%, #12182745 66%, transparent 83%); }
+  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .level { min-height: 76px; }
+  .seed { grid-template-columns: 1fr; grid-template-rows: minmax(20px, 32px) auto; padding: 2px 1px 4px; text-align: center; gap: 0; justify-items: center; }
+  .seed canvas { width: min(100%, 41px); }
+  .seed strong { font-size: clamp(.56rem, 1.95vw, .74rem); white-space: nowrap; }
+  .seed .price { font-size: .68rem; }
+  .seed .bind { display: none; }
+  .dock { grid-template-columns: minmax(0, 1fr) minmax(94px, 34%); gap: 5px 7px; }
+  .play-tools button { padding: 4px 6px; font-size: .72rem; }
+  .play-tools .tool-icon { width: 15px; height: 15px; }
+  .stage { border-radius: 9px; }
+}
+@media (max-width: 390px) {
+  .play-top { gap: 4px; }
+  .power { padding-inline: 5px; gap: 3px; }
+  .play-top .toolbar { gap: 3px; }
+  .play-top .toolbar button { font-size: .69rem; padding-inline: 5px; min-height: 38px; }
+  .play-title { font-size: .75rem; }
+  .play-title span { font-size: .7rem; }
+  .seed-bank { gap: 3px; }
+  .menu-depart .primary { padding-inline: 10px; white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 630px) {
+  .shell.playing { width: min(100%, max(430px, calc((100dvh - 166px) * 16 / 9 + 25px))); }
+  .shell.playing { padding-top: 4px; padding-bottom: 4px; }
+  .shell.playing .seed { min-height: 47px; }
+  .shell.playing .seed canvas { width: min(100%, 38px); }
+  .shell.playing .play-tools button { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+:root {
+  color-scheme:light; --paper:#fff9e9; --panel:#fffdf3; --line:#c9d4ad; --ink:#294a3c;
+  --muted:#536854; --mint:#267651; --warm:#8c4c18; --red:#9e3940;
+  font-family:"Nunito",ui-rounded,"Avenir Next",system-ui,sans-serif;
+}
+body { background:radial-gradient(ellipse at 8% 8%,#e5f3d5,transparent 54%),radial-gradient(ellipse at 97% 80%,#ffead9,transparent 56%),#fffae9; }
+button { background:#fffdf2; border-radius:14px; transition:background .18s,box-shadow .18s,transform .18s; }
+button:not(.tile,.orb-hit):active { transform:translateY(2px); }
+button[aria-pressed="true"] { background:#dcf1cf; color:#264e38; border-color:#4f8766; }
+.primary { color:#fffef1; background:#326d50; border-color:#2e654a; box-shadow:0 3px 0 #224b39; }
+.primary:hover:not(:disabled) { color:white; background:#417e5f; border-color:#335f47; }
+.brand .mark { background:#f7d9bf; border-color:#d6ad90; color:#75513b; }
+.hero { background:#e3efd1; border:2px solid #b1caa4; border-radius:28px; box-shadow:0 9px 24px #64794b1c; }
+.hero::before { background:linear-gradient(90deg,#fff5dff0 0%,#fff5ded8 20%,#fff4dc40 43%,transparent 61%); }
+.hero h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(3.4rem,7.8vw,6.5rem); line-height:1; color:#304c38; letter-spacing:-.065em; text-shadow:0 2px #fff8dd; }
+.hero-copy p { color:#334c37; font-weight:620; }
+.level { border-radius:17px; box-shadow:0 3px #7890601a; align-items:center; }
+.level .light { width:36px; height:40px; flex-basis:36px; margin:0; background:var(--swatch,#f8e9ba); color:var(--stamp,#896137); border-radius:13px; display:grid; place-items:center; box-shadow:none; }
+.level .light svg { width:28px; height:28px; }
+.level[data-level="clock"] { --swatch:#d9efdb; --stamp:#467454; }
+.level[data-level="core"] { --swatch:#ffdfdf; --stamp:#a65870; }
+.level[data-level="endless"] { --swatch:#ebe0fa; --stamp:#755e91; }
+.level small,.wave-label { color:#536852; }
+.menu-footer { padding:clamp(10px,2vw,20px); border-radius:21px; background:#fffdf2cc; border:1px solid #d6dfbf; }
+.power { background:#ffebba; color:#70441a; border-color:#dbb871; }
+.power .unit-label,.seed .price { color:#79471f; }
+.seed { background:linear-gradient(150deg,var(--card-bg),#fffaf0 96%); border-color:#b9c6a8; }
+.seed .bind { color:#53644c; }
+.seed .wait { background:#435d53; color:#fff; }
+.seed .cool { background:#294e4e50; }
+.seed.unaffordable:not([aria-pressed="true"]) { opacity:.78; }
+.stage { border-color:#91b193; background:#c1d99d; box-shadow:0 6px 18px #486d542b; }
+#fill { background:linear-gradient(90deg,#71a976,#3f8865); }
+.progress { background:#e0e5ca; border-color:#aabc9c; }
+.flag-marker { color:#a44352; }
+dialog { background:#fffaf0; border:2px solid #a6bf9e; box-shadow:0 18px 56px #264c414a; }
+dialog::backdrop { background:#25463177; }
+.dialog-top h2 { color:#365740; }
+#dialog-content p,#dialog-content li { color:#405b47; }
+.result-stats span { background:#e4efd6; color:#405d49; }
+.blossoms { font-size:2.8rem; letter-spacing:.19em; color:#bb586e; text-align:center; }
+@media(prefers-reduced-motion:no-preference) {
+  .world-banner:not([hidden]),dialog[open] { animation:garden-arrive .25s ease-out; }
+  .blossoms { animation:garden-bloom .65s cubic-bezier(.2,1.6,.45,1); }
+  @keyframes garden-arrive { from {opacity:0;translate:0 6px} }
+  @keyframes garden-bloom { from {opacity:0;scale:.55;rotate:-7deg} }
+}
+.field-guide { display:grid; gap:7px; }
+.field-guide article { display:grid; grid-template-columns:54px 1fr; align-items:center; gap:8px; padding:7px; background:#f0f3dd; border-radius:12px; }
+.field-guide canvas { width:54px; height:52px; }
+.field-guide small { display:block; line-height:1.45; color:#48614d; }
+@media(max-width:720px) {
+ .hero::before { background:linear-gradient(90deg,#fff4ddd9,#fff3ded9 26%,#fff3de4d 55%,transparent 77%); }
+ .hero h1 {font-size:clamp(2.65rem,10.5vw,4.35rem);}
+ .hero-copy {width:58%;}
+ .level { gap:6px; }
+ .level .light {flex-basis:25px;width:25px;height:31px;}
+ .level .light svg {width:21px;height:21px;}
+ .menu-footer {padding:10px;}
+ .play-tools {gap:4px;}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs>
+    <symbol id="power-mark" viewBox="0 0 24 24"><path d="M13 1 3 14h8l-1 9 11-13h-8l1-9z" fill="currentColor"/></symbol>
+    <symbol id="rail-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="15" rx="4"/><path d="m7 17-3 5m13-5 3 5M5 9h14M8 21h8"/><path d="M9 13h.01m6 0h.01"/></g></symbol>
+    <symbol id="wrench-mark" viewBox="0 0 24 24"><path d="M20.7 4.5a6 6 0 0 1-7.5 8.4l-7 7a2 2 0 1 1-2.8-2.8l7-7A6 6 0 0 1 18.2 3L15 6.2l2.3 2.3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<main id="shell" class="shell">
+  <section id="menu" aria-labelledby="game-name">
+    <header class="top">
+      <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#rail-mark"/></svg></span><strong>Biệt đội Mèo & Chuột</strong></div>
+      <div class="toolbar"><button type="button" id="menu-sound" aria-pressed="false">Âm thanh</button><button type="button" data-help>Cách chơi</button></div>
+    </header>
+    <div class="hero">
+      <canvas id="hero-art" width="1120" height="405" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1 id="game-name">Vườn Nhà</h1>
+        <p>Mèo canh luống hoa, chuột sạc đầy pin. Cùng giữ khu vườn nhỏ trước đàn bọ máy tinh nghịch.</p>
+      </div>
+    </div>
+    <div class="menu-footer">
+      <div class="top"><h2>Chọn khu vườn</h2><button type="button" id="guide">Sổ tay khu vườn</button></div>
+      <div class="levels" id="levels" role="group" aria-label="Chọn màn chơi"></div>
+      <div class="menu-depart"><p id="menu-record"></p><button id="start-game" type="button" class="primary">Bắt đầu lượt giữ vườn</button></div>
+    </div>
+  </section>
+
+  <section id="play" aria-label="Trận phòng thủ Vườn Nhà" hidden>
+    <header class="play-top">
+      <div class="power" id="power" aria-label="Điện"><svg aria-hidden="true"><use href="#power-mark"/></svg><strong id="energy">100</strong><span class="unit-label">Điện</span></div>
+      <div class="play-title"><b id="active-level"></b><span id="clock"></span></div>
+      <div class="toolbar">
+        <button id="speed" type="button" aria-label="Tăng tốc 2 lần">1×</button>
+        <button id="pause" type="button">Tạm dừng</button>
+        <button id="play-sound" type="button" aria-pressed="false">Tắt tiếng</button>
+      </div>
+    </header>
+    <div id="seed-bank" class="seed-bank" role="group" aria-label="Chọn nhân vật phòng thủ"></div>
+    <div class="stage" id="stage">
+      <canvas id="field" width="1120" height="630" aria-hidden="true"></canvas>
+      <div id="world-tiles" role="group" aria-label="Sân phòng thủ 5 làn, 9 cột"></div>
+      <div id="world-orbs" role="group" aria-label="Pin trên sân"></div>
+      <div id="banner" class="world-banner" role="status" hidden></div>
+    </div>
+    <div class="dock">
+      <div class="play-tools">
+        <button id="rain" type="button" aria-pressed="false" title="Thu 4 pin để tưới một luống">Tưới 0/4</button>
+        <button id="remove" type="button" aria-pressed="false" title="Gỡ quân, hoàn 25% chi phí"><svg class="tool-icon" aria-hidden="true"><use href="#wrench-mark"/></svg>Gỡ quân</button>
+        <button id="auto" type="button" aria-pressed="false" title="Nhặt pin khi rê chuột qua">Rê để nhặt</button>
+        <button type="button" data-help>Cách chơi</button>
+      </div>
+      <div class="wave-panel">
+        <div class="wave-label"><span id="wave-label">Chuẩn bị</span><span id="defeated"></span></div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Tiến trình đợt tấn công" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div><div id="markers"></div></div>
+      </div>
+      <p id="action-hint" role="status"></p>
+    </div>
+  </section>
+</main>
+<div id="air-pickups" aria-hidden="true"></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-top"><h2 id="dialog-title"></h2><button type="button" id="close-dialog" aria-label="Đóng">×</button></div>
+  <div id="dialog-content"></div>
+</dialog>
+<script id="game-renderer">
+'use strict';
+
+const INK = '#1c2035';
+const ART = {
+  battery: { fur: '#c7bbdb', light: '#eee0f4', coat: '#4fafa5', seam: '#a7f0cf', card: '#d2efc5', mouse: true },
+  scout:   { fur: '#e8a877', light: '#ffe0a4', coat: '#9064b5', seam: '#e4c7ff', card: '#fde6c2', mouse: false },
+  shield:  { fur: '#a7b8d1', light: '#dce8ed', coat: '#668299', seam: '#92d8dc', card: '#d8e5e8', mouse: false },
+  frost:   { fur: '#abc7e6', light: '#e2f7ff', coat: '#4176a8', seam: '#b6efff', card: '#d3edff', mouse: true },
+  twins:   { fur: '#df8c81', light: '#ffe0a7', coat: '#a24f76', seam: '#ffc793', card: '#ffdfd3', mouse: false },
+  pulse:   { fur: '#db9ab7', light: '#ffe3d9', coat: '#955779', seam: '#ffce92', card: '#f2def3', mouse: true }
+};
+const MAP_ART = {
+  amber: { top: '#24293e', glow: '#f0bd7a', base: '#293747', rows: ['#384458', '#303c50'], metal: '#75808e', end: '#475244' },
+  teal: { top: '#1b2c3e', glow: '#7bdccc', base: '#273d47', rows: ['#36505a', '#2b4350'], metal: '#7a929a', end: '#366058' },
+  violet: { top: '#28263e', glow: '#cca1f3', base: '#363449', rows: ['#474460', '#3c3a52'], metal: '#8a819f', end: '#59445e' }
+};
+
+function rounded(g, x, y, w, h, r, fill, stroke, width = 2) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+  shade(g, fill, stroke, width);
+}
+
+function shade(g, fill, stroke, width = 2) {
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = width; g.stroke(); }
+}
+
+function oval(g, x, y, rx, ry, fill, stroke, width = 2) {
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  shade(g, fill, stroke, width);
+}
+
+function poly(g, points, fill, stroke, width = 2) {
+  g.beginPath();
+  g.moveTo(...points[0]);
+  for (let i = 1; i < points.length; i++) g.lineTo(...points[i]);
+  g.closePath();
+  shade(g, fill, stroke, width);
+}
+
+function stroke(g, points, color, width = 2) {
+  g.beginPath();
+  g.moveTo(...points[0]);
+  for (let i = 1; i < points.length; i++) g.lineTo(...points[i]);
+  shade(g, null, color, width);
+}
+
+function textOn(g, text, x, y, size, color, align = 'center', weight = '750') {
+  g.font = weight + ' ' + size + 'px system-ui, sans-serif';
+  g.textAlign = align;
+  g.textBaseline = 'middle';
+  g.fillStyle = color;
+  g.fillText(text, x, y);
+}
+
+function gradient(g, x, y, radius, center, edge) {
+  const color = g.createRadialGradient(x, y, 0, x, y, radius);
+  color.addColorStop(0, center);
+  color.addColorStop(1, edge);
+  return color;
+}
+
+function lightning(g, x, y, scale, color) {
+  g.save();
+  g.translate(x, y);
+  g.scale(scale, scale);
+  poly(g, [[2,-10],[-7,2],[-1,2],[-3,10],[8,-3],[1,-3]], color);
+  g.restore();
+}
+
+function drawPowerCell(g, x, y, t) {
+  const pulse = 1 + Math.sin(t * 6) * 0.07;
+  g.save();
+  g.translate(x, y);
+  g.scale(pulse, pulse);
+  oval(g, 0, 0, 49, 49, gradient(g, 0, 0, 49, '#ffc57378', '#ffc57300'));
+  oval(g, 0, 0, 22, 22, '#ffcd73', '#2f2937', 3);
+  oval(g, 0, 0, 17, 17, '#ffe8a3', '#fff1ba', 2);
+  lightning(g, 0, 0, 1.36, '#64523e');
+  oval(g, -10, -11, 3, 2, '#fff8d1');
+  g.restore();
+}
+
+function drawFace(g, colors) {
+  const { mouse, fur, light } = colors;
+  if (mouse) {
+    oval(g, -17, -41, 11, 12, fur, INK, 2.6);
+    oval(g, 11, -43, 11.8, 13, fur, INK, 2.6);
+    oval(g, -17, -42, 7, 7, '#cf89a5');
+    oval(g, 11, -44, 7, 8, '#dd9cb5');
+    g.beginPath();
+    g.moveTo(-22, -30);
+    g.bezierCurveTo(-21,-51,10,-53,21,-31);
+    g.bezierCurveTo(35,-26,33,-14,18,-12);
+    g.bezierCurveTo(2,-10,-26,-13,-22,-30);
+    shade(g, fur, INK, 2.7);
+  } else {
+    poly(g, [[-24,-33],[-28,-57],[-10,-48],[10,-48],[25,-57],[25,-29]], fur, INK, 2.8);
+    poly(g, [[-23,-48],[-22,-38],[-15,-43]], '#db8e98');
+    poly(g, [[20,-48],[14,-43],[21,-38]], '#db8e98');
+    rounded(g, -25, -45, 52, 34, 15, fur, INK, 2.7);
+  }
+  oval(g, 7, -20, mouse ? 18 : 19, 8, light);
+  const eyeX = mouse ? 1 : -5;
+  oval(g, eyeX, -30, 3.8, 4.9, INK);
+  oval(g, eyeX + 15, -30, 3.8, 4.9, INK);
+  oval(g, eyeX + 1.0, -31.5, 1.3, 1.45, '#fff6dc');
+  oval(g, eyeX + 16.0, -31.5, 1.3, 1.45, '#fff6dc');
+  oval(g, mouse ? 18 : 8, -23, 3.0, 2.1, '#723e57');
+  if (mouse) {
+    stroke(g, [[21,-20],[26,-18],[28,-20]], '#925d79', 1.15);
+  } else {
+    stroke(g, [[8,-21],[6,-17],[2,-18]], '#925d79', 1.2);
+    stroke(g, [[8,-21],[10,-17],[14,-18]], '#925d79', 1.2);
+    stroke(g, [[-21,-22],[-13,-21]], INK, 1.15);
+    stroke(g, [[23,-23],[29,-24]], INK, 1.15);
+  }
+}
+
+function drawDefender(g, unit, t, scale = 1) {
+  const colors = ART[unit.type];
+  const sway = Math.sin(t * 3.8 + (unit.id || 0)) * 1.75;
+  const recoil = clamp((unit.recoilUntil - t) / CONFIG.effects.recoil, 0, 1);
+  const damage = unit.hp / unit.maxHp;
+  g.save();
+  g.scale(scale, scale);
+  oval(g, 1, 2, 34, 8, '#11162764');
+  g.translate(-5 * recoil, sway);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(-20, -10);
+  g.bezierCurveTo(-37,-9,-45,-21,-42,-29 + sway);
+  g.bezierCurveTo(-39,-34,-32,-29,-32,-25 + sway);
+  shade(g, null, colors.fur, colors.mouse ? 3 : 7);
+  rounded(g, -22, -22, 41, 23, 9, colors.coat, INK, 2.5);
+  rounded(g, -21, -3, 16, 6, 3, colors.light, INK, 1.8);
+  rounded(g, 3, -3, 16, 6, 3, colors.light, INK, 1.8);
+  drawFace(g, colors);
+  rounded(g, -19, -16, 33, 5, 2, colors.seam, INK, 1.5);
+  if (unit.type === 'battery') {
+    rounded(g, -35, -29, 18, 25, 4, '#258078', INK, 2.6);
+    rounded(g, -30, -36, 8, 8, 2, '#f4d48f', INK, 1.4);
+    rounded(g, -31, -23, 10, 13, 2, '#b0f5c6');
+    lightning(g, -26, -17, 0.48, '#406448');
+    oval(g, 19, -4, 6, 4, colors.light, INK, 1.5);
+  } else if (unit.type === 'shield') {
+    const shell = damage < 0.33 ? '#7b8292' : '#a1c5cc';
+    poly(g, [[13,-34],[29,-39],[45,-33],[43,-11],[29,2],[13,-11]], shell, INK, 3.1);
+    poly(g, [[18,-30],[29,-35],[39,-30],[37,-13],[28,-5],[18,-15]], '#58788e', '#b9ebdf', 1.9);
+    poly(g, [[29,-27],[35,-20],[29,-12],[22,-20]], '#cde6d6', INK, 1.3);
+    if (damage < 0.66) stroke(g, [[43,-24],[34,-23],[31,-17],[25,-18],[21,-12]], '#442e3d', 2.4);
+    if (damage < 0.33) {
+      stroke(g, [[22,-34],[24,-29],[20,-24],[25,-18],[26,-7],[32,-2]], '#322f42', 2.7);
+      stroke(g, [[32,-19],[36,-16],[40,-12]], '#342f42', 2.4);
+      poly(g, [[39,-31],[43,-33],[43,-25]], '#333647');
+    }
+  } else if (unit.type === 'pulse') {
+    rounded(g, 8, -17, 25, 21, 6, '#67475f', INK, 2.45);
+    rounded(g, 13, -13, 15, 12, 4, '#df9288', '#f6b895', 1.2);
+    const light = Math.sin((t - unit.born) * 45) > 0 ? '#fff1b1' : '#ff8582';
+    oval(g, 20.5, -7, 3.5, 3.5, light);
+    stroke(g, [[26,-16],[34,-27],[40,-28]], '#f1b97f', 2.3);
+    oval(g, 40, -28, 3.6, 3.6, light, INK, 1.2);
+  } else {
+    const icy = unit.type === 'frost';
+    const double = unit.type === 'twins';
+    const housing = icy ? '#a3cee0' : double ? '#bba2bb' : '#b2a5c9';
+    if (double) {
+      rounded(g, 15, -22, 32, 7, 3, housing, INK, 2);
+      rounded(g, 40, -24, 9, 11, 2, '#6a4766', INK, 2);
+    }
+    rounded(g, 11, -13, 34, 10, 4, housing, INK, 2.5);
+    rounded(g, 36, -16, 12, 16, 4, icy ? '#4c8bb3' : '#655684', INK, 2.3);
+    oval(g, 45, -8, 2.4, 4.4, icy ? '#d1fbff' : '#ffe3a7');
+    oval(g, 16, -2, 7, 4, colors.light, INK, 1.4);
+  }
+  g.restore();
+}
+
+function drawEnemy(g, enemy, t, death = 0) {
+  const boss = enemy.type === 'engine';
+  const runner = enemy.type === 'vault';
+  const frozen = enemy.slowUntil > t;
+  const flash = enemy.hitUntil > t;
+  const walk = enemy.state === 'WALKING' || enemy.state === 'VAULTING';
+  const stride = Math.sin(enemy.pose * (runner && !enemy.skipped ? 17 : 11));
+  const wag = walk ? stride * 2.4 : Math.sin(enemy.pose * 8) * 1.6;
+  const body = flash ? '#fff5ee' : frozen ? '#497f9d' : boss ? '#624b76' : runner ? '#82567f' : '#544963';
+  const brim = flash ? '#fffdeb' : frozen ? '#b4ecfc' : boss ? '#bc8a99' : '#92809b';
+  g.save();
+  oval(g, 0, 3, boss ? 39 : 27, 7, '#13182c6f');
+  g.translate(0, wag - (enemy.jumpHeight || 0));
+  if (death) { g.rotate(-death * 1.05); g.translate(0, death * 8); }
+  if (boss) g.scale(1.34, 1.22);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    const foot = walk ? stride * side * 5.5 : 0;
+    stroke(g, [[side * 11,-12],[side * 13 + foot,-4],[side * 13 + foot - 5,-1]], INK, 6);
+    stroke(g, [[side * 11,-12],[side * 13 + foot,-4],[side * 13 + foot - 5,-1]], brim, 2.6);
+  }
+  const arm = enemy.state === 'ATTACKING' ? Math.sin(enemy.pose * (boss ? 7 : 10)) * 6 : stride * 2.2;
+  stroke(g, [[-18,-13],[-29 - arm,-12],[-34 - arm,-18]], INK, 6.8);
+  stroke(g, [[-18,-13],[-29 - arm,-12],[-34 - arm,-18]], brim, 2.7);
+  rounded(g, -20, -32, 42, 26, 9, body, INK, 2.9);
+  rounded(g, -25, -47, 48, 30, boss ? 5 : 10, body, INK, 2.9);
+  rounded(g, -23, -42, 37, 17, 8, '#23263d', INK, 1.9);
+  const glow = frozen ? '#b4f6ff' : boss || runner ? '#ffa18f' : '#c3faaa';
+  oval(g, -13, -33, 3.7, 4.2, glow);
+  oval(g, 1, -33, 3.7, 4.2, glow);
+  rounded(g, 6, -20, 9, 9, 2, brim, INK, 1.35);
+  if (enemy.armor > 0) {
+    const brass = enemy.type === 'brass';
+    const plate = flash ? '#fff6ed' : frozen ? '#9bd8ef' : brass ? '#c87d51' : '#9ea8be';
+    const edge = brass ? '#ffcc83' : '#e2e9e9';
+    poly(g, brass
+      ? [[-26,-41],[-22,-55],[7,-57],[25,-49],[24,-37],[13,-32],[10,-43],[-10,-44],[-20,-35]]
+      : [[-29,-41],[-28,-55],[-17,-62],[21,-59],[28,-49],[22,-38],[15,-40],[14,-47],[-18,-46],[-22,-38]], plate, INK, 3);
+    stroke(g, [[-22,-52],[-8,-54],[14,-52],[20,-49]], edge, 2.3);
+    for (const x of [-21, 19]) oval(g, x, -47, 2.4, 2.4, '#74627b', INK, 1);
+    if (enemy.armor < enemy.maxArmor * 0.40) stroke(g, [[4,-55],[1,-51],[6,-49],[1,-46]], '#5d4860', 1.6);
+  } else if (boss) {
+    rounded(g, 2, -61, 13, 16, 3, '#665674', INK, 2.5);
+    rounded(g, -3, -64, 23, 6, 3, '#a87988', INK, 1.7);
+    poly(g, [[-27,-42],[-23,-57],[-3,-53],[4,-43]], '#a16f80', INK, 2);
+    oval(g, -6, -32, 9, 9, '#684253', '#ffd7a0', 1.9);
+    lightning(g, -6, -32, 0.64, flash ? '#fff' : '#ffb09b');
+    rounded(g, -21, -21, 53, 8, 3, '#57405c', '#2d243b', 2.6);
+  } else {
+    stroke(g, [[9,-47],[14,-57]], brim, 2.6);
+    oval(g, 14, -58, 3, 3, glow, INK, 1.6);
+    if (runner) poly(g, [[8,-52],[28,-44],[26,-34],[20,-42],[9,-44]], '#d17d9e', INK, 1.9);
+  }
+  if (frozen) {
+    poly(g, [[22,-25],[30,-22],[28,-10],[20,-12]], '#91e4ea', '#dcfcfa', 1.2);
+    poly(g, [[-20,-47],[-12,-55],[-6,-48],[-11,-42]], '#9fdae7', '#ddfdff', 1.35);
+  }
+  g.restore();
+}
+
+function drawTrain(g, x, y, active = false) {
+  g.save();
+  g.translate(x, y);
+  oval(g, -5, 2, 32, 6, '#111728a8');
+  if (active) {
+    oval(g, 17, -19, 72, 42, gradient(g, 17,-19,72,'#a4ffcc89','#a4ffcc00'));
+    stroke(g, [[-28,-12],[-82,-12]], '#9beecd91', 5);
+    stroke(g, [[-28,-27],[-70,-27]], '#ffe4a178', 2);
+  }
+  stroke(g, [[16,-12],[34,-24],[40,-23]], '#596444',4);
+  for (let i=0;i<5;i++) {
+    const dx=-24+i*9, dy=-28-(i%2)*7;
+    stroke(g,[[dx,-15],[dx,dy]],'#60875b',2.4);
+    for(let j=0;j<5;j++) oval(g,dx+Math.cos(j*1.257)*3.9,dy+Math.sin(j*1.257)*3.9,3.6,3.6,i%2?'#ffe597':'#f6a5b7');
+    oval(g,dx,dy,2.5,2.5,'#a67444');
+  }
+  poly(g,[[-31,-21],[21,-21],[15,-5],[-24,-6]],'#df9a74','#725745',2.5);
+  stroke(g,[[-25,-16],[16,-16]],'#f6c295',2);
+  for (const wheel of [-20, 10]) {
+    oval(g, wheel, -3, 8, 8, '#2c3449', INK, 2);
+    oval(g, wheel, -3, 3, 3, '#9a8796');
+  }
+  g.restore();
+}
+
+const GARDENS = {
+  amber: {sky:'#a7dfec', lawn:['#c1df99','#b5d994'], leaf:'#75b68a', shade:'#57947c', bloom:'#ffcd79', roof:'#e99184', petal:'#fff3d1', accent:'#efa57a'},
+  teal: {sky:'#ace3d9', lawn:['#b6dea2','#a9d79d'], leaf:'#68b891', shade:'#488f79', bloom:'#f6a494', roof:'#8bc2bf', petal:'#fff5df', accent:'#e19591'},
+  violet: {sky:'#d9d7ed', lawn:['#c8dfa6','#bed79e'], leaf:'#91b29b', shade:'#688f84', bloom:'#d4acf1', roof:'#ac9ec9', petal:'#fff0d3', accent:'#c396bb'}
+};
+
+function yardFlower(g, x, y, size, petals, heart) {
+  for (let k = 0; k < 5; k++) {
+    const a = k * Math.PI * 0.4 - Math.PI / 2;
+    oval(g, x + size * .67 * Math.cos(a), y + size * .67 * Math.sin(a), size * .57, size * .57, petals);
+  }
+  oval(g, x, y, size * .44, size * .44, heart);
+}
+
+function yardCloud(g, x, y, s) {
+  for (const [dx, dy, radius] of [[-22,0,15],[0,-7,24],[25,0,17],[41,4,9]]) {
+    oval(g,x+dx*s,y+dy*s,radius*s,radius*s*.68,'#fffaf0dd');
+  }
+  rounded(g,x-31*s,y+2*s,80*s,7*s,4*s,'#fffaf0dd');
+}
+
+function cottage(g, x, y, scale, roof) {
+  g.save();
+  g.translate(x, y);
+  g.scale(scale, scale);
+  const edge = '#996e60';
+  rounded(g,62,-66,14,44,2,'#de9683',edge,2);
+  rounded(g,60,-67,18,7,2,'#ffc9a8',edge,2);
+  poly(g,[[-78,-12],[-16,-58],[23,-42],[77,-17],[77,68],[-78,68]],'#fff0c9',edge,2.8);
+  rounded(g,-77,-9,151,9,2,'#e4bd9e');
+  poly(g,[[-89,-12],[-35,-61],[30,-61],[88,-16],[81,-9],[26,-51],[-30,-51],[-80,-6]],roof,edge,3);
+  poly(g,[[-32,-56],[27,-56],[77,-15],[5,-15]],roof,edge,2);
+  for(let line=0; line<3; line++){
+    const bx=-24+line*11, by=-47+line*10;
+    stroke(g,[[bx,by],[32+line*12,by]],'#fff0d17d',2.5);
+  }
+  rounded(g,-57,3,37,32,4,'#a5d8cd',edge,2.7);
+  rounded(g,-61,35,45,5,2,'#c68f73',edge,1.7);
+  stroke(g,[[-38,4],[-38,34]],'#fff3ce',3);
+  stroke(g,[[-56,18],[-22,18]],'#fff3ce',3);
+  rounded(g,11,-1,36,68,12,'#89b8a7',edge,2.5);
+  rounded(g,17,5,24,24,6,'#cbe5d4',edge,1.7);
+  oval(g,39,38,2.7,2.7,'#996d53');
+  rounded(g,6,62,46,7,3,'#dca88c',edge,1.5);
+  for(let i=0;i<5;i++) yardFlower(g,-54+i*8,33+(i%2)*2,4.1,i%2?'#e49b97':'#fabf78','#ffe19e');
+  g.restore();
+}
+
+function yardFence(g,x0,y,width,s) {
+  for(const rail of [6,18]) rounded(g,x0,y+rail*s,width,5*s,2*s,'#d7b993');
+  for(let x=x0; x<x0+width; x+=23*s) {
+    poly(g,[[x,y+28*s],[x,y+2*s],[x+6*s,y-4*s],[x+12*s,y+2*s],[x+12*s,y+28*s]],'#fff2cf','#c9ab88',s);
+  }
+}
+
+function yardOrchard(g,x,y,s,p) {
+  g.save(); g.translate(x,y); g.scale(s,s);
+  poly(g,[[-10,4],[-8,-53],[-23,-67],[-18,-73],[-2,-60],[3,-91],[9,-87],[8,-64],[24,-79],[28,-73],[9,-49],[13,4]],'#ae866e','#917863',2.1);
+  const clusters=[[-30,-72,31],[-11,-99,34],[20,-96,28],[39,-75,29],[5,-71,40]];
+  for (const [dx,dy,r] of clusters) oval(g,dx,dy,r,r*.90,p.shade);
+  for (const [dx,dy,r] of clusters) oval(g,dx-2,dy-5,r*.94,r*.82,p.leaf);
+  for (let i=0;i<9;i++) {
+    const xx=-35+(i*23)%77, yy=-92+(i*13)%34;
+    oval(g,xx,yy,5,2.3,'#def0b377');
+    if (i%2===0) yardFlower(g,xx+1,yy+7,4,p.bloom,'#fff0c3');
+  }
+  g.restore();
+}
+
+// The yard is painted once per mission and cached by Renderer.
+function drawPlatform(g, themeName) {
+  const p=GARDENS[themeName] || GARDENS.amber;
+  g.fillStyle=p.sky; g.fillRect(0,0,FIELD.width,FIELD.height);
+  g.lineJoin='round'; g.lineCap='round';
+  const right=FIELD.x+FIELD.columns*FIELD.cellW;
+  const bottom=FIELD.y+FIELD.lanes*FIELD.cellH;
+  for(const x of [180,507,891]) yardCloud(g,x,18,.6);
+  for(let i=0;i<22;i++) oval(g,i*57,65+(i%3)*2,52,17+(i*11)%23,'#afd2a1');
+  cottage(g,50,38,.76,p.roof);
+  if(themeName==='teal'){
+    rounded(g,609,34,131,33,4,'#c3ead6','#82a99a',2);
+    poly(g,[[599,36],[629,13],[712,13],[751,36]],'#e2f3d8','#8cb3a4',2);
+    for(let i=0;i<5;i++) stroke(g,[[619+i*26,36],[619+i*26,66]],'#91b8aa',2.4);
+  } else if(themeName==='violet'){
+    for(let i=0;i<3;i++) yardOrchard(g,598+i*59,72,.44+(i%2)*.09,p);
+  } else {
+    cottage(g,674,42,.40,'#f3b7a4');
+  }
+  yardOrchard(g,1045,72,.66,p);
+  yardFence(g,112,56,1015,1);
+  g.fillStyle='#c4c79c'; g.fillRect(0,84,FIELD.width,FIELD.height-84);
+  g.fillStyle='#e6cfa7'; g.fillRect(0,88,FIELD.width,FIELD.height-88);
+  for(let row=0;row<FIELD.lanes;row++) {
+    const y=FIELD.y+row*FIELD.cellH;
+    rounded(g,8,y+2,FIELD.x-16,FIELD.cellH-4,14,'#f1d7ad','#caac8a',2);
+    rounded(g,15,y+10,92,FIELD.cellH-20,11,'#f7e5c5','#ead4ad',1.5);
+    rounded(g,15,y+9,24,19,9,'#718771');
+    textOn(g,String(row+1),27,y+19,14,'#fff8db');
+    for(let col=0;col<FIELD.columns;col++) {
+      const x=FIELD.x+col*FIELD.cellW, seed=row*173+col*61;
+      g.fillStyle=p.lawn[(row+col)%2]; g.fillRect(x,y,FIELD.cellW,FIELD.cellH);
+      stroke(g,[[x+1,y+FIELD.cellH-1],[x+FIELD.cellW-1,y+FIELD.cellH-1]],'#91bb826e',2);
+      stroke(g,[[x+1,y+2],[x+FIELD.cellW-1,y+2]],'#f3f6c97d',2);
+      for(let k=0;k<3;k++) {
+        const dx=x+13+(seed+37*k)%75, dy=y+13+(seed+29*k)%73;
+        stroke(g,[[dx-3,dy-3],[dx,dy+1],[dx+2,dy-4]],'#70a07145',1.8);
+      }
+      if((row*9+col)%7===2) yardFlower(g,x+84,y+80,2.8,'#fcf4cd9a','#debe7488');
+    }
+    for(let k=0;k<3;k++) {
+      const xx=right+13+k*13, yy=y+20+(row*11+k*19)%59;
+      oval(g,xx,yy,7,3,'#d6bb95');
+    }
+  }
+  rounded(g,FIELD.x-6,FIELD.y-5,right-FIELD.x+12,5,2,'#95ab80');
+  g.fillStyle='#a0c590'; g.fillRect(0,bottom,FIELD.width,FIELD.height-bottom);
+  for(let i=0;i<63;i++) {
+    const x=i*18-8, y=bottom+18+(i*13)%18;
+    oval(g,x,y,15,9,p.leaf);
+    if(i%2===0) yardFlower(g,x+5,y-7,3.4+(i%3),i%4===0?p.petal:p.bloom,'#e8aa63');
+  }
+}
+
+function drawHero(canvas) {
+  const g=canvas.getContext('2d'), p=GARDENS.amber;
+  g.save();
+  g.lineCap='round'; g.lineJoin='round';
+  const sky=g.createLinearGradient(0,0,0,405);
+  sky.addColorStop(0,'#a0dbe8'); sky.addColorStop(.62,'#ecf0cd'); sky.addColorStop(1,'#ffe7bf');
+  g.fillStyle=sky; g.fillRect(0,0,1120,405);
+  oval(g,787,80,88,88,gradient(g,787,80,88,'#fff2bfe0','#fff2bf00'));
+  oval(g,787,80,37,37,'#fff4c6');
+  [[100,77,.8],[470,52,.95],[897,41,.55],[1069,95,.7]].forEach(([x,y,s])=>yardCloud(g,x,y,s));
+  for(let i=0;i<12;i++) oval(g,i*111,228,130,48+(i*19)%47,i%2?'#b6cfa3':'#a9cba6');
+  cottage(g,475,157,1.19,'#ed998d');
+  yardOrchard(g,1042,220,1.89,p);
+  yardOrchard(g,103,238,1.58,p);
+  yardFence(g,-10,216,1150,1.57);
+  g.fillStyle='#b5d495'; g.fillRect(0,258,1120,147);
+  g.beginPath(); g.moveTo(0,323); g.bezierCurveTo(248,252,577,265,731,297);
+  g.bezierCurveTo(865,322,1016,295,1120,280); g.lineTo(1120,405);g.lineTo(0,405);g.closePath();shade(g,'#a2c98d');
+  // A winding stepping-stone path leads from the cottage to the vegetable beds.
+  for(const [x,y,rx,ry] of [[493,265,17,4],[510,276,22,5],[532,290,28,6],[550,310,35,8],[544,339,45,11],[510,382,58,15]]) {
+    oval(g,x,y+3,rx,ry,'#91af80');oval(g,x,y,rx,ry,'#e9cb9f');
+  }
+  for(let i=0;i<37;i++){
+    const x=(i*79+13)%1120, y=265+(i*37)%133;
+    stroke(g,[[x-4,y-4],[x,y],[x+3,y-6]],'#88ae7b',2.2);
+    if(i%4===0) yardFlower(g,x+7,y-5,3.7,'#fff3d3','#e8a865');
+  }
+  // A scalloped string of cloth pennants hangs between the house and the orchard.
+  g.beginPath();g.moveTo(380,-8);g.quadraticCurveTo(718,117,1040,-7);shade(g,null,'#9d8d72',2.5);
+  for(let i=1;i<14;i++) {
+    const t=i/14, u=1-t;
+    const x=u*u*380+2*u*t*718+t*t*1040, y=-8*u*u+2*u*t*117-7*t*t;
+    poly(g,[[x-7,y-1],[x+7,y+1],[x+1,y+14]],['#e9a49d','#f1d18a','#91c2ad','#b8a6cf'][i%4]);
+  }
+  for(const [x,y,type,scale] of [[848,348,'scout',3.43],[705,364,'battery',2.48]]) {
+    g.save();g.translate(x,y);drawDefender(g,{id:type==='scout'?1:2,type,hp:300,maxHp:300,recoilUntil:0},0,scale);g.restore();
+  }
+  // A sleepy watering can and a raised strawberry bed frame the foreground.
+  oval(g,998,346,39,11,'#86ab78');
+  oval(g,1021,311,11,19,null,'#6c998b',6);
+  poly(g,[[977,315],[956,307],[946,295],[940,298],[950,323],[977,341]],'#a2caba','#719c8f',2.5);
+  rounded(g,973,293,43,51,11,'#a1cbb8','#719c8f',3);
+  oval(g,994,295,18,4,'#759e90');yardFlower(g,996,318,7,'#fff2cb','#e5af70');
+  for(let i=0;i<17;i++){
+    const x=568+i*37, y=397+(i*11)%20;
+    oval(g,x,y-5,16,12,i%2?'#79ab84':'#85b689');
+    yardFlower(g,x+4,y-15,5+(i%3),i%3===0?'#ffa9a4':'#ffedc0','#e6ad6f');
+  }
+  g.restore();
+}
+
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d');
+    this.land = document.createElement('canvas');
+    this.land.width = FIELD.width;
+    this.land.height = FIELD.height;
+    this.particles = [];
+    this.deaths = [];
+    this.waves = [];
+    this.shake = 0;
+    this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.width = 0;
+    this.height = 0;
+  }
+
+  reset(theme) {
+    this.particles = [];
+    this.deaths = [];
+    this.waves = [];
+    this.shake = 0;
+    drawPlatform(this.land.getContext('2d'), theme);
+  }
+
+  addParticles(x, y, color, count, velocity = 95, size = 2) {
+    if (this.reduced.matches) count = Math.min(count, 5);
+    for (let i = 0; i < count; i++) {
+      if (this.particles.length >= CONFIG.effects.particleLimit) break;
+      const angle = Math.random() * Math.PI * 2;
+      const v = velocity * (0.35 + Math.random() * 0.65);
+      const life = CONFIG.effects.dustLife * (0.6 + Math.random() * 0.75);
+      this.particles.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v - 35, color,
+        size: size * (0.65 + Math.random()), life, total: life, angle });
+    }
+  }
+
+  cue(event) {
+    if (event.type === 'death') {
+      this.deaths.push({ enemy: event.enemy, age: 0 });
+      this.addParticles(event.enemy.x, cellY(event.enemy.row) - 6, '#c9a3bb', 9);
+      return;
+    }
+    if (event.type === 'rain') {
+      for (let col = 0; col < FIELD.columns; col++) this.addParticles(cellX(col),cellY(event.row),'#4db7cb',6,76,3);
+      return;
+    }
+    if (event.type === 'collect') {
+      this.addParticles(event.x,event.y,'#ffdb8d',14,97,2.6);
+      return;
+    }
+    if (event.row === undefined || event.x === undefined) return;
+    const y = cellY(event.row);
+    const color = { armor: event.shell === 'iron' ? '#e2e6ef' : '#f9c182', blast:'#ffc076', sweep:'#a3ffce',
+      freeze:'#a9edff', metal:'#ffd39a', hit:'#fff2c3', fire:event.weapon === 'frost'?'#a8eaff':'#ffce8a',
+      bite:'#ffc8ad', remove:'#f7ab9d', place:'#a0efc8', vault:'#e7b4e8' }[event.type];
+    if (!color) return;
+    if (event.type === 'blast' || event.type === 'sweep') {
+      this.waves.push({ event, y, age: 0 });
+      this.shake = CONFIG.effects.shake;
+    }
+    const count = { armor:18, blast:45, sweep:22, fire:3, metal:7, hit:5 }[event.type] || 9;
+    this.addParticles(event.x,y - 4,color,count,event.type === 'blast'?266:113,event.type === 'armor'?4:2.7);
+  }
+
+  advance(dt) {
+    this.shake = Math.max(0, this.shake - dt);
+    for (const p of this.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt; }
+    this.particles = this.particles.filter(p => p.life > 0);
+    for (const p of this.deaths) p.age += dt;
+    this.deaths = this.deaths.filter(p => p.age < CONFIG.effects.death);
+    for (const w of this.waves) w.age += dt;
+    this.waves = this.waves.filter(w => w.age < 0.5);
+  }
+
+  resize() {
+    const pixel = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(this.canvas.clientWidth * pixel);
+    const h = Math.round(this.canvas.clientHeight * pixel);
+    if (!w || !h || (w === this.width && h === this.height)) return;
+    this.width = this.canvas.width = w;
+    this.height = this.canvas.height = h;
+  }
+
+  draw(world, pointer, selection) {
+    const g = this.g, t = world.time;
+    this.resize();
+    g.setTransform(this.canvas.width / FIELD.width, 0, 0, this.canvas.height / FIELD.height, 0, 0);
+    g.drawImage(this.land, 0, 0);
+    g.save();
+    const shake = this.reduced.matches ? 0 : this.shake / CONFIG.effects.shake;
+    if (shake) g.translate(Math.sin(t*189)*4.6*shake, Math.cos(t*153)*2.7*shake);
+    if (pointer && selection) this.drawSelection(world, pointer, selection);
+    if (!this.reduced.matches) {
+      // Petals drift along the hedge, outside the playable tiles.
+      for (let i = 0; i < 14; i++) {
+        const x = (i*117 + t*(12+i%4)) % FIELD.width;
+        const y = 18 + (i%4)*12 + Math.sin(t*1.2+i)*7;
+        g.save(); g.translate(x,y); g.rotate(t*0.6+i);
+        oval(g,0,0,4.5,2.2,i%2 ? '#ffe5d9' : '#fff5ad'); g.restore();
+      }
+    }
+    this.drawForecast(world);
+    for (const [row, units] of world.defenders.entries()) {
+      const y = cellY(row) + 20;
+      if (world.rainUntil[row] > t) {
+        const top = FIELD.y + row*FIELD.cellH;
+        rounded(g,FIELD.x,top+2,FIELD.cellW*9,FIELD.cellH-4,12,'#ade6f177','#409dad',2);
+        for (let i=0; i<30; i++) {
+          const dx=FIELD.x+12+(i*83)%(FIELD.cellW*9-16);
+          const dy=top+8+((this.reduced.matches ? 0 : t*110)+i*31)%(FIELD.cellH-22);
+          stroke(g,[[dx,dy],[dx-3,dy+7]],'#3489a2',2.6);
+        }
+      }
+      const train = world.trains[row];
+      if (train.mode === 'ready') drawTrain(g, 60, y + 3);
+      else if (train.mode === 'spent') {
+        rounded(g, 35, y-8, 47, 9, 4, '#322e3f', '#83778b', 1.4);
+        stroke(g, [[47,y-19],[62,y-10]], '#dda2a1', 2.2);
+        stroke(g, [[62,y-19],[47,y-10]], '#dda2a1', 2.2);
+      }
+      const rowActors = [
+        ...units.filter(Boolean).map(unit => ({ x: unit.x, unit })),
+        ...world.enemies[row].map(enemy => ({ x: enemy.x, enemy })),
+        ...this.deaths.filter(ghost => ghost.enemy.row === row).map(ghost => ({ x: ghost.enemy.x, ghost }))
+      ].sort((a, b) => a.x - b.x);
+      for (const actor of rowActors) {
+        const unit = actor.unit;
+        const enemy = actor.enemy;
+        const dying = actor.ghost;
+        g.save();
+        g.translate(actor.x, y);
+        if (unit) {
+          drawDefender(g,unit,t);
+          this.health(unit.hp, unit.maxHp, -67, '#9cefc4');
+        } else if (enemy) {
+          drawEnemy(g,enemy,t);
+          this.health(enemy.hp + enemy.armor, enemy.maxHp + enemy.maxArmor,
+            enemy.type === 'engine' ? -81 : -67 - enemy.jumpHeight, '#ffae9e');
+        } else {
+          g.globalAlpha = 1 - dying.age / CONFIG.effects.death;
+          drawEnemy(g, dying.enemy, t, dying.age / CONFIG.effects.death);
+        }
+        g.restore();
+      }
+      if (train.mode === 'sweeping') drawTrain(g, train.x, y + 3, true);
+    }
+    for (const bullet of world.bullets) {
+      const y = cellY(bullet.row) + 12, icy = bullet.type === 'frost';
+      stroke(g, [[bullet.x-18,y],[bullet.x-3,y]], icy ? '#a0f6ff75' : '#ffda8b76', 4);
+      oval(g,bullet.x,y,8,5.2,icy?'#b6f0ff':'#ffcf85',ICY_STROKE[icy ? 1 : 0],1.25);
+      oval(g,bullet.x+2,y-1,2,1.4,'#fff7e1');
+    }
+    for (const orb of world.orbs) {
+      if (orb.flying) continue;
+      if (orb.age - orb.travel > CONFIG.economy.lifetime - CONFIG.economy.blink && !this.reduced.matches &&
+          Math.floor(t * 7) % 2 === 0) g.globalAlpha = 0.43;
+      const point = orbPosition(orb);
+      drawPowerCell(g,point.x,point.y,this.reduced.matches ? 0 : t);
+      g.globalAlpha = 1;
+    }
+    this.drawEffects();
+    g.restore();
+  }
+
+  drawSelection(world, { row, column }, selection) {
+    const g = this.g, x = FIELD.x + column * FIELD.cellW, y = FIELD.y + row * FIELD.cellH;
+    if (selection === 'rain') {
+      rounded(g,FIELD.x,y+2,FIELD.columns*FIELD.cellW,FIELD.cellH-4,12,'#c2f4ff88','#2487a0',3);
+      return;
+    }
+    const success = selection === 'remove' ? Boolean(world.defenders[row][column]) : world.canPlace(selection, row, column) === 'ok';
+    rounded(g,x+3,y+3,FIELD.cellW-6,FIELD.cellH-6,9,success?'#b2f5cc21':'#fc939225',success?'#c1fbd6':'#ffafaa',2.9);
+    if (selection !== 'remove') {
+      if (selection === 'pulse') {
+        const startRow = Math.max(0,row-1), endRow = Math.min(FIELD.lanes-1,row+1);
+        const startCol = Math.max(0,column-1), endCol = Math.min(FIELD.columns-1,column+1);
+        rounded(g, FIELD.x+startCol*FIELD.cellW+2, FIELD.y+startRow*FIELD.cellH+2,
+          (endCol-startCol+1)*FIELD.cellW-4, (endRow-startRow+1)*FIELD.cellH-4, 11, '#f49a6224', '#ffc194a1', 2);
+      }
+      g.save();
+      g.globalAlpha = success ? 0.56 : 0.32;
+      g.translate(cellX(column),cellY(row)+20);
+      drawDefender(g,{ id:0, type:selection, hp:1,maxHp:1,recoilUntil:0,born:world.time },world.time);
+      g.restore();
+    }
+  }
+
+  drawForecast(world) {
+    const g = this.g;
+    const next = Array(FIELD.lanes).fill(null);
+    for (const entry of world.pending) {
+      if (entry.at - world.time > CONFIG.timing.forecast) break;
+      next[entry.row] ??= entry;
+    }
+    for (let row = 0; row < FIELD.lanes; row++) {
+      if (!next[row]) continue;
+      const x = FIELD.width - 25, y = cellY(row) - 3;
+      oval(g,x,y,24,24,gradient(g,x,y,24,'#ffc19173','#ffc19100'));
+      rounded(g,x-18,y-13,36,26,7,'#423747','#e9b087',1.6);
+      textOn(g,String(Math.max(1,Math.ceil(next[row].at-world.time))),x,y,14,'#ffe2ad');
+    }
+  }
+
+  health(hp, max, y, color) {
+    if (hp >= max) return;
+    const g = this.g;
+    rounded(g,-24,y,48,6,3,'#27263c','#182034',1.4);
+    const fill = Math.max(0, hp/max) * 46;
+    if (fill > 0.5) rounded(g,-23,y+1,fill,4,2,color);
+  }
+
+  drawEffects() {
+    const g = this.g;
+    for (const wave of this.waves) {
+      const progress = wave.age / 0.5, { event } = wave;
+      g.save();
+      g.globalAlpha = (1 - progress) * 0.8;
+      if (event.type === 'blast') {
+        const r = 20 + progress * 143;
+        oval(g,event.x,wave.y,r,r*0.72,gradient(g,event.x,wave.y,r,'#fff5bdbb','#ffc58100'),'#ffc989',2.6);
+        oval(g,event.x,wave.y,r+20, (r+20)*0.72,null,'#ffb88d',2);
+      } else {
+        stroke(g,[[FIELD.exit,wave.y+10],[FIELD.width,wave.y+10]],'#c6ffdc', 12 * (1-progress) + 2);
+      }
+      g.restore();
+    }
+    for (const p of this.particles) {
+      g.save();
+      g.globalAlpha = p.life / p.total;
+      g.translate(p.x, p.y);
+      g.rotate(p.angle + p.life * 14);
+      rounded(g,-p.size,-p.size/2,p.size*2,p.size,0.8,p.color);
+      g.restore();
+    }
+  }
+}
+
+const ICY_STROKE = ['#69516a', '#43728e'];
+</script>
+<script id="game-audio">
+'use strict';
+
+class SoundManager {
+  constructor(muted) {
+    this.muted = muted;
+    this.context = null;
+    this.output = null;
+    this.buffer = null;
+    this.last = new Map();
+  }
+
+  unlock() {
+    if (this.muted) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!this.context) {
+        const context = this.context = new Audio();
+        const output = this.output = context.createGain();
+        output.gain.value = 0.45;
+        output.connect(context.destination);
+        this.buffer = context.createBuffer(1, Math.round(context.sampleRate * 0.48), context.sampleRate);
+        const samples = this.buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      }
+      if (this.context.state === 'suspended') this.context.resume().catch(() => {});
+    } catch {}
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (this.output) this.output.gain.value = muted ? 0 : 0.45;
+    if (!muted) this.unlock();
+  }
+
+  tone(frequency, end, length, type = 'sine', volume = 0.12, delay = 0) {
+    const context = this.context;
+    const at = context.currentTime + delay;
+    const tone = context.createOscillator(), gain = context.createGain();
+    tone.type = type;
+    tone.frequency.setValueAtTime(frequency, at);
+    tone.frequency.exponentialRampToValueAtTime(end, at + length);
+    gain.gain.setValueAtTime(0.001, at);
+    gain.gain.exponentialRampToValueAtTime(volume, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    tone.connect(gain).connect(this.output);
+    tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+    tone.start(at);
+    tone.stop(at + length + 0.01);
+  }
+
+  noise(length, frequency, volume) {
+    const context = this.context;
+    const at = context.currentTime;
+    const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+    source.buffer = this.buffer;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(frequency, at);
+    filter.frequency.exponentialRampToValueAtTime(75 + frequency * 0.17, at + length);
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    source.connect(filter).connect(gain).connect(this.output);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    source.start(at);
+    source.stop(at + length);
+  }
+
+  play(type) {
+    if (this.muted || this.context?.state !== 'running') return;
+    const t = this.context.currentTime;
+    const throttled = ['fire','hit','metal','bite','armor','freeze'].includes(type);
+    if (throttled && t - (this.last.get(type) ?? -1) < 0.09) return;
+    this.last.set(type, t);
+    switch (type) {
+      case 'rain': [660,880,1100].forEach((hz,i) => this.tone(hz,hz*0.8,0.17,'sine',0.08,i*0.10)); break;
+      case 'place': this.tone(360, 245, 0.108, 'triangle'); this.tone(620, 468, 0.085, 'sine', 0.09, 0.037); break;
+      case 'remove': this.tone(415, 180, 0.16, 'triangle'); break;
+      case 'collect': this.tone(620, 840, 0.14); this.tone(930, 1260, 0.21, 'sine', 0.12, 0.085); break;
+      case 'fire': this.tone(325, 108, 0.085, 'triangle', 0.064); break;
+      case 'hit': this.noise(0.067, 410, 0.085); break;
+      case 'metal': this.tone(1050, 740, 0.119, 'triangle', 0.07); this.tone(1850, 1690, 0.077, 'sine', 0.045); break;
+      case 'armor': this.noise(0.17, 2350, 0.09); this.tone(670, 270, 0.25, 'triangle'); break;
+      case 'freeze': this.tone(1160, 920, 0.19, 'sine', 0.085); this.tone(1700, 1260, 0.21, 'triangle', 0.04, 0.035); break;
+      case 'bite': this.tone(140, 82, 0.12, 'triangle', 0.069); break;
+      case 'blast': this.noise(0.44, 1850, 0.29); this.tone(112, 36, 0.37, 'triangle', 0.25); break;
+      case 'vault': this.tone(180, 470, 0.18, 'sine', 0.13); break;
+      case 'sweep': this.noise(0.42, 1150, 0.18); this.tone(220, 440, 0.31, 'triangle', 0.16); break;
+      case 'warning':
+        for (let i = 0; i < 4; i++) this.tone(i % 2 ? 460 : 675, i % 2 ? 650 : 455, 0.26, 'triangle', 0.17, i * 0.28);
+        break;
+      case 'won':
+        [392, 494, 587, 784, 988].forEach((hz,i) => this.tone(hz,hz, i === 4 ? 0.45 : 0.25,'triangle',0.12,i*0.13));
+        break;
+      case 'lost':
+        [440, 349, 294, 196].forEach((hz,i) => this.tone(hz,hz*0.92,0.34,'triangle',0.13,i*0.19));
+        break;
+    }
+  }
+}
+</script>
+
+<script id="game-app">
+'use strict';
+
+const byId = id => document.getElementById(id);
+const menu = byId('menu'), play = byId('play'), shell = byId('shell');
+const dialog = byId('dialog'), tiles = byId('world-tiles'), flyingLayer = byId('air-pickups');
+const fieldCanvas = byId('field');
+const renderer = new Renderer(fieldCanvas);
+const STORAGE = 'ga-dem-v1';
+const bolt = '<svg aria-hidden="true"><use href="#power-mark"/></svg>';
+let stored = {};
+try { stored = JSON.parse(window.localStorage.getItem(STORAGE)) || {}; } catch {}
+const flowers = Object.fromEntries(CONFIG.levels.map(({id}) => [id, clamp(Number(stored.flowers?.[id]) || 0, 0, 3)]));
+const completed = new Set(Array.isArray(stored.completed)
+  ? stored.completed.filter(id => CONFIG.levels.some(level => level.id === id)) : []);
+let best = Number.isInteger(stored.best) && stored.best > 0 ? stored.best : 0;
+let auto = stored.auto === true;
+const sound = new SoundManager(stored.muted === true);
+let chosenLevel = 'firefly';
+let world = null, selection = null, pointer = null, keyTile = 0, frameId = null;
+let previous = null, speed = 1, paused = false, dialogKind = '', wasPaused = false;
+let bannerUntil = -1, noteUntil = -1, finishAge = 0, lastWaveText = '', hudAt = -1;
+const groundButtons = new Map(), flightNodes = new Map();
+const cardNodes = new Map();
+const tileNodes = [];
+const CHANGE_REASONS = {
+  energy: 'Chưa đủ Điện. Thu pin vàng hoặc đặt Chuột Phát Pin.',
+  occupied: 'Ô này đã có đồng đội. Chọn ô trống khác.',
+  cooldown: 'Thẻ đang hồi. Chờ lớp phủ tối rút hết.',
+  invalid: 'Chọn một ô trên luống cỏ.',
+  ended: 'Lượt giữ vườn đã kết thúc.'
+};
+
+function savePrefs() {
+  try { window.localStorage.setItem(STORAGE, JSON.stringify({ completed: [...completed], flowers, best, auto, muted: sound.muted })); } catch {}
+}
+
+function setText(node, value) {
+  const text = String(value);
+  if (node.textContent !== text) node.textContent = text;
+}
+
+function soundLabel() {
+  for (const id of ['menu-sound', 'play-sound']) {
+    const button = byId(id);
+    button.textContent = sound.muted ? 'Bật tiếng' : 'Tắt tiếng';
+    button.setAttribute('aria-pressed', String(!sound.muted));
+  }
+}
+
+function updateMenu() {
+  for (const button of byId('levels').children) {
+    const level = ALL_LEVELS.find(l => l.id === button.dataset.level);
+    button.setAttribute('aria-pressed', String(level.id === chosenLevel));
+    button.querySelector('strong').textContent = level.name + (flowers[level.id] ? ' ' + '✿'.repeat(flowers[level.id]) : completed.has(level.id) ? ' ✓' : '');
+  }
+  const chosen = ALL_LEVELS.find(level => level.id === chosenLevel);
+  byId('start-game').textContent = 'Bắt đầu · ' + chosen.name;
+  byId('menu-record').textContent = chosen.id === CONFIG.endless.id
+    ? (best ? 'Kỷ lục: qua ' + best + ' đợt.' : 'Trụ lại qua nhiều đợt nhất có thể.')
+    : 'Đã giữ vườn ở ' + completed.size + '/' + CONFIG.levels.length + ' màn.';
+}
+
+function makeMenu() {
+  for (const level of ALL_LEVELS) {
+    const button = document.createElement('button');
+    button.className = 'level';
+    button.type = 'button';
+    button.dataset.level = level.id;
+    button.style.setProperty('--lens', MAP_ART[level.theme].glow);
+    const stamps = {
+      firefly: '<path d="M3 11 12 4l9 7M6 10v10h12V10M10 20v-6h4v6"/>',
+      clock: '<path d="M4 18c0-9 4-13 15-14 0 10-3 16-12 15m-3 2L16 8"/>',
+      core: '<path d="M12 11c-8-13-13 3-4 3-7 7 6 12 6 3 7 7 12-5 3-6 4-9-8-10-5 0Z"/><circle cx="12" cy="13" r="2"/>',
+      endless: '<path d="M12 12C4-2-2 22 8 17c3-1 5-9 8-10 10-4 9 17-1 8z"/>'
+    };
+    button.innerHTML = '<span class="light" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+stamps[level.id]+'</svg></span><span><strong></strong><small></small></span>';
+    button.querySelector('small').textContent = level.note;
+    button.onclick = () => { chosenLevel = level.id; updateMenu(); };
+    byId('levels').append(button);
+  }
+  updateMenu();
+  drawHero(byId('hero-art'));
+}
+
+function makeCards() {
+  for (const [i, id] of UNIT_KEYS.entries()) {
+    const stats = CONFIG.defenders[id];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'seed';
+    button.style.setProperty('--card-bg', ART[id].card);
+    button.setAttribute('aria-label', (i + 1) + '. ' + stats.label + ', ' + stats.cost + ' Điện');
+    button.title = stats.label + ' · ' + stats.description;
+    button.innerHTML = '<span class="bind" aria-hidden="true"></span><canvas width="96" height="78" aria-hidden="true"></canvas>' +
+      '<span><strong></strong><span class="price"></span></span><i class="cool" aria-hidden="true"></i><span class="wait" aria-hidden="true"></span>';
+    button.querySelector('.bind').textContent = i + 1;
+    button.querySelector('strong').textContent = stats.short;
+    button.querySelector('.price').textContent = '⚡ ' + stats.cost;
+    const icon = button.querySelector('canvas').getContext('2d');
+    icon.translate(45,70);
+    drawDefender(icon, { id: i, type: id, hp: stats.hp, maxHp: stats.hp, born: 0, recoilUntil: 0 }, 0, 0.93);
+    button.onclick = () => select(id);
+    byId('seed-bank').append(button);
+    cardNodes.set(id, { button, cool: button.querySelector('.cool'), wait: button.querySelector('.wait') });
+  }
+}
+
+function makeTiles() {
+  Object.assign(tiles.style, {
+    left: FIELD.x / FIELD.width * 100 + '%', top: FIELD.y / FIELD.height * 100 + '%',
+    width: FIELD.columns * FIELD.cellW / FIELD.width * 100 + '%',
+    height: FIELD.lanes * FIELD.cellH / FIELD.height * 100 + '%',
+  });
+  for (let row = 0; row < FIELD.lanes; row++) {
+    for (let column = 0; column < FIELD.columns; column++) {
+      const button = document.createElement('button');
+      button.className = 'tile';
+      button.type = 'button';
+      button.tabIndex = row === 0 && column === 0 ? 0 : -1;
+      button.dataset.index = tileNodes.length;
+      const location = { row, column };
+      button.onclick = () => actOnTile(location);
+      button.onpointerenter = () => { pointer = location; };
+      button.onpointerleave = () => { if (pointer === location) pointer = null; };
+      button.onfocus = () => {
+        tileNodes[keyTile].button.tabIndex = -1;
+        keyTile = Number(button.dataset.index);
+        button.tabIndex = 0;
+        pointer = location;
+      };
+      button.onblur = () => { if (pointer === location) pointer = null; };
+      tiles.append(button);
+      tileNodes.push({ button, ...location, last: -1 });
+    }
+  }
+  tiles.onkeydown = event => {
+    const item = tileNodes[keyTile];
+    const directions = { ArrowRight: [0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0] };
+    const dir = directions[event.key];
+    if (!dir) return;
+    event.preventDefault();
+    const row = clamp(item.row + dir[0], 0, FIELD.lanes - 1);
+    const column = clamp(item.column + dir[1], 0, FIELD.columns - 1);
+    tileNodes[row * FIELD.columns + column].button.focus({ preventScroll: true });
+  };
+}
+
+function updateTiles() {
+  for (const tile of tileNodes) {
+    const unit = world.defenders[tile.row][tile.column], n = unit?.id ?? 0;
+    if (tile.last === n) continue;
+    tile.last = n;
+    tile.button.setAttribute('aria-label', 'Làn ' + (tile.row + 1) + ', cột ' + (tile.column + 1) +
+      (unit ? ', ' + CONFIG.defenders[unit.type].label : ', ô trống'));
+  }
+}
+
+function describeSelection() {
+  if (selection === 'rain') return 'Chạm một luống để tưới. Hồi 160 HP cho mỗi đồng đội và làm chậm địch 4 giây.';
+  if (selection === 'remove') return 'Chọn đồng đội cần gỡ. Hoàn lại 25% giá (làm tròn xuống).';
+  if (selection) {
+    const unit = CONFIG.defenders[selection];
+    return unit.label + ' · ' + unit.description;
+  }
+  const entry = world?.pending[0];
+  if (world?.wave === 0 && entry) return 'Địch đầu tiên vào làn ' + (entry.row + 1) + '. Chọn thẻ rồi chạm ô để đặt đồng đội.';
+  return 'Thu pin vàng để đặt thêm quân. Kiểm tra đèn cuối luống cỏ để biết làn sắp có địch.';
+}
+
+function note(text, tone = '', time = 2.9) {
+  noteUntil = (world?.time || 0) + time;
+  const hint = byId('action-hint');
+  hint.textContent = text;
+  hint.dataset.tone = tone;
+}
+
+function select(id) {
+  if (!world || world.phase !== 'playing' || paused) return;
+  selection = id === selection ? null : id;
+  noteUntil = -1;
+  syncHUD();
+}
+
+function actOnTile(tile) {
+  if (!world || world.phase !== 'playing' || paused) return;
+  const { row, column } = tile;
+  if (selection === 'rain') {
+    if (world.waterLane(row)) {
+      selection = null;
+      note('Đã tưới luống ' + (row+1) + '. Đồng đội hồi máu, bọ máy chậm lại!', 'good');
+      syncHUD();
+    }
+    return;
+  }
+  if (!selection) {
+    const unit = world.defenders[row][column];
+    if (unit) note(CONFIG.defenders[unit.type].label + ' · ' + Math.ceil(unit.hp) + '/' + unit.maxHp + ' HP.');
+    else note('Chọn một thẻ ở trên, rồi chạm ô để đặt quân.');
+    return;
+  }
+  if (selection === 'remove') {
+    const refund = world.remove(row, column);
+    if (refund === null) note('Ô này đang trống.', 'alert');
+    else { selection = null; note('Đã gỡ quân. Hoàn ' + refund + ' Điện.', 'good'); syncHUD(); }
+    return;
+  }
+  const id = selection;
+  const result = world.place(id, row, column);
+  if (result !== 'ok') note(CHANGE_REASONS[result], 'alert');
+  else {
+    selection = null;
+    note('Đã đặt ' + CONFIG.defenders[id].label + ' ở làn ' + (row + 1) + '.', 'good');
+    syncHUD();
+  }
+}
+
+function syncHUD() {
+  hudAt = world.time;
+  const rain = byId('rain');
+  rain.disabled = world.water < CONFIG.rain.pickups;
+  rain.setAttribute('aria-pressed', String(selection === 'rain'));
+  setText(rain, rain.disabled ? 'Tưới ' + world.water + '/' + CONFIG.rain.pickups : 'Tưới luống ✦');
+  setText(byId('energy'), world.energy);
+  const seconds = CONFIG.timing.prepare - world.time;
+  const elapsed = Math.floor(world.time);
+  const clock = seconds > 0 ? 'Chuẩn bị ' + Math.ceil(seconds) + ' giây' :
+    Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2,'0');
+  setText(byId('clock'), clock);
+  for (const id of UNIT_KEYS) {
+    const item = cardNodes.get(id);
+    const stats = CONFIG.defenders[id];
+    const wait = Math.max(0, world.readyAt[id] - world.time);
+    const isSelected = selection === id;
+    const pressed = String(isSelected);
+    if (item.button.getAttribute('aria-pressed') !== pressed) item.button.setAttribute('aria-pressed', pressed);
+    item.button.classList.toggle('cooling', wait > 0);
+    item.button.classList.toggle('unaffordable', world.energy < stats.cost);
+    const transform = 'scaleY(' + (wait / stats.cooldown).toFixed(3) + ')';
+    if (item.cool.style.transform !== transform) item.cool.style.transform = transform;
+    if (wait > 0) setText(item.wait, Math.ceil(wait) + 's');
+  }
+  byId('remove').setAttribute('aria-pressed', String(selection === 'remove'));
+  byId('auto').setAttribute('aria-pressed', String(auto));
+  byId('speed').setAttribute('aria-label', speed === 1 ? 'Tăng tốc 2 lần' : 'Về tốc độ thường');
+  setText(byId('speed'), speed + '×');
+  if (!byId('banner').hidden && world.time >= bannerUntil) byId('banner').hidden = true;
+  if (noteUntil < world.time && world.phase === 'playing') {
+    const hint = byId('action-hint');
+    setText(hint, describeSelection());
+    if (hint.dataset.tone) hint.dataset.tone = '';
+  }
+  updateTiles();
+  updateProgress();
+}
+
+function levelSpan() {
+  const finalWave = world.waves[world.waves.length - 1];
+  return finalWave.at + finalWave.spawns.at(-1)[0];
+}
+
+function updateProgress() {
+  const wave = world.infinite
+    ? (world.wave ? 'Đợt ' + world.wave : 'Chuẩn bị')
+    : (world.wave ? 'Đợt ' + world.wave + '/' + world.waves.length : 'Chuẩn bị');
+  setText(byId('wave-label'), wave);
+  setText(byId('defeated'), world.kills + ' đã chặn');
+  let fraction;
+  if (world.infinite) {
+    const start = world.wave ? CONFIG.timing.prepare + (world.wave - 1) * CONFIG.endless.spacing : 0;
+    fraction = (world.time - start) / (world.wave ? CONFIG.endless.spacing : CONFIG.timing.prepare);
+  } else {
+    const totalEnemies = world.waves.reduce((sum, spec) => sum + spec.spawns.length, 0);
+    fraction = 0.9 * Math.min(1, world.time / levelSpan()) + 0.1 * world.kills / totalEnemies;
+  }
+  const percent = world.phase === 'won' ? 100 : clamp(fraction * 100, 0, 100);
+  const progress = byId('progress');
+  progress.setAttribute('aria-valuenow', String(Math.floor(percent)));
+  progress.setAttribute('aria-valuetext', wave);
+  byId('fill').style.width = percent.toFixed(2) + '%';
+  if (wave !== lastWaveText) {
+    lastWaveText = wave;
+    const markers = byId('markers');
+    markers.replaceChildren();
+    const alerts = world.infinite
+      ? (world.wave + 1) % CONFIG.endless.hugeEvery === 0 ? [{ at: 0.96, name: 'Đợt lớn kế tiếp' }] : []
+      : world.waves.flatMap((spec, i) => spec.huge ? [{ at: 0.9 * spec.at / levelSpan(), name: 'Đợt lớn ' + (i + 1) }] : []);
+    for (const info of alerts) {
+      const flag = document.createElement('span');
+      flag.className = 'flag-marker';
+      flag.title = info.name;
+      flag.textContent = '⚑';
+      flag.style.left = info.at * 100 + '%';
+      markers.append(flag);
+    }
+  }
+}
+
+function showBanner(event) {
+  const el = byId('banner');
+  el.hidden = false;
+  const danger = event.type === 'warning' || event.huge || event.final;
+  el.dataset.danger = String(Boolean(danger));
+  el.textContent = event.type === 'warning' ? (event.final ? '⚠ Đợt lớn cuối cùng sắp đến' : '⚠ Đợt lớn sắp đến') :
+    event.final ? 'Đợt cuối · ' + event.number : event.huge ? 'Đợt lớn · ' + event.number : 'Đợt ' + event.number;
+  bannerUntil = world.time + (event.type === 'warning' ? CONFIG.timing.warning : CONFIG.timing.notice);
+}
+
+function syncOrbs() {
+  if (!world.orbs.length && !groundButtons.size && !flightNodes.size) return;
+  const groundAlive = new Set(), flightAlive = new Set();
+  let stageBox, meter;
+  for (const orb of world.orbs) {
+    if (orb.flying) {
+      stageBox ??= fieldCanvas.getBoundingClientRect();
+      meter ??= byId('power').getBoundingClientRect();
+      const old = groundButtons.get(orb.id);
+      if (old) { old.remove(); groundButtons.delete(orb.id); }
+      flightAlive.add(orb.id);
+      let el = flightNodes.get(orb.id);
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'air-orb';
+        el.innerHTML = bolt;
+        flyingLayer.append(el);
+        flightNodes.set(orb.id, el);
+      }
+      const x0 = stageBox.left + orb.from.x / FIELD.width * stageBox.width;
+      const y0 = stageBox.top + orb.from.y / FIELD.height * stageBox.height;
+      const x1 = meter.left + meter.width / 2, y1 = meter.top + meter.height / 2;
+      const t = clamp(orb.air / CONFIG.economy.flight, 0, 1), p = 1 - t;
+      const midX = (x0 + x1) / 2 - 36, midY = Math.min(y0,y1) - 48;
+      const x = p*p*x0 + 2*p*t*midX + t*t*x1;
+      const y = p*p*y0 + 2*p*t*midY + t*t*y1;
+      el.style.transform = 'translate3d(' + (x-13) + 'px,' + (y-13) + 'px,0) scale(' + (1-0.36*t) + ')';
+      continue;
+    }
+    const pos = orbPosition(orb);
+    if (pos.y < 8) continue;
+    groundAlive.add(orb.id);
+    let button = groundButtons.get(orb.id);
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'orb-hit';
+      button.setAttribute('aria-label', 'Thu ' + CONFIG.economy.amount + ' Điện');
+      button.onclick = () => { if (!paused) world.collect(orb.id); };
+      button.onpointerenter = event => {
+        if (auto && !paused && event.pointerType !== 'touch') world.collect(orb.id);
+      };
+      byId('world-orbs').append(button);
+      groundButtons.set(orb.id, button);
+    }
+    button.style.left = (pos.x / FIELD.width * 100) + '%';
+    button.style.top = (pos.y / FIELD.height * 100) + '%';
+  }
+  for (const [id, node] of groundButtons) if (!groundAlive.has(id)) { node.remove(); groundButtons.delete(id); }
+  for (const [id, node] of flightNodes) if (!flightAlive.has(id)) { node.remove(); flightNodes.delete(id); }
+}
+
+function clearOrbs() {
+  flyingLayer.replaceChildren();
+  byId('world-orbs').replaceChildren();
+  groundButtons.clear();
+  flightNodes.clear();
+}
+
+function cancelFrame() {
+  if (frameId !== null) window.cancelAnimationFrame(frameId);
+  frameId = null;
+  previous = null;
+}
+
+function schedule() {
+  if (frameId === null && world && !paused && !document.hidden) frameId = window.requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  frameId = null;
+  if (!world || paused || document.hidden) { previous = null; return; }
+  const dt = previous === null ? 0 : clamp((now - previous) / 1000, 0, CONFIG.timing.frameCap);
+  previous = now;
+  let pendingTime = dt * speed;
+  while (pendingTime > 1e-7 && world.phase === 'playing') {
+    const step = Math.min(CONFIG.timing.step, pendingTime);
+    world.step(step);
+    pendingTime -= step;
+  }
+  renderer.advance(dt * speed);
+  const events = world.flushEvents();
+  for (const event of events) {
+    renderer.cue(event);
+    sound.play(event.type);
+    if (event.type === 'warning' || event.type === 'wave') showBanner(event);
+    else if (event.type === 'credit' && !renderer.reduced.matches && byId('power').animate) {
+      byId('power').animate([{ scale: 1.12 },{ scale: 1 }], { duration: 230 });
+    } else if (event.type === 'sweep') note('Xe kéo hoa làn ' + (event.row + 1) + ' đã xuất phát. Làn này hết một lần cứu.', 'alert', 4.5);
+    else if (event.type === 'won' || event.type === 'lost') showResult(event.type);
+  }
+  if (world.infinite && world.clearedWaves > best) {
+    best = world.clearedWaves;
+    savePrefs();
+  }
+  renderer.draw(world, pointer, selection);
+  if (world.time - hudAt >= 0.085 || events.some(event => event.type === 'credit' || event.type === 'won' || event.type === 'lost')) syncHUD();
+  if (world.phase === 'playing') syncOrbs();
+  else finishAge += dt;
+  if (world.phase === 'playing' || finishAge < 0.55) schedule();
+}
+
+function startLevel(id) {
+  if (dialog.open) dialog.close();
+  cancelFrame();
+  clearOrbs();
+  chosenLevel = id;
+  world = new GameState(id);
+  selection = pointer = null;
+  speed = 1;
+  paused = false;
+  finishAge = 0;
+  noteUntil = bannerUntil = -1;
+  lastWaveText = '';
+  byId('banner').hidden = true;
+  byId('active-level').textContent = world.level.name;
+  menu.hidden = true;
+  play.hidden = false;
+  shell.classList.add('playing');
+  renderer.reset(world.level.theme);
+  renderer.draw(world, pointer, selection);
+  syncHUD();
+  byId('pause').focus({ preventScroll: true });
+  schedule();
+}
+
+function toMenu() {
+  world = null;
+  cancelFrame();
+  clearOrbs();
+  play.hidden = true;
+  menu.hidden = false;
+  shell.classList.remove('playing');
+  paused = false;
+  if (dialog.open) dialog.close();
+  updateMenu();
+  byId('start-game').focus({ preventScroll: true });
+}
+
+function popup(kind, title, html, closable) {
+  dialogKind = kind;
+  byId('dialog-title').textContent = title;
+  byId('dialog-content').innerHTML = html;
+  byId('close-dialog').hidden = !closable;
+  if (!dialog.open) dialog.showModal();
+}
+
+function pauseGame(hidden = false) {
+  if (!world || world.phase !== 'playing' || paused) return;
+  paused = true;
+  cancelFrame();
+  popup('pause', 'Tạm dừng lượt giữ vườn',
+    '<p>' + (hidden ? 'Lượt giữ vườn đã dừng khi bạn rời tab.' : 'Sân, hồi thẻ và các đợt địch đang tạm dừng.') + '</p>' +
+    '<div class="dialog-actions"><button id="resume-game" class="primary" type="button">Chơi tiếp</button>' +
+    '<button id="restart-game" type="button">Chơi lại màn</button><button id="leave-game" type="button">Về chọn màn</button></div>', true);
+  byId('resume-game').onclick = () => dialog.close();
+  byId('restart-game').onclick = () => startLevel(world.level.id);
+  byId('leave-game').onclick = toMenu;
+  if (!hidden) byId('resume-game').focus();
+}
+
+function help() {
+  wasPaused = paused;
+  if (world && world.phase === 'playing') { paused = true; cancelFrame(); }
+  popup('help', 'Cách chơi Vườn Nhà',
+    '<ul><li>Chọn một thẻ, rồi bấm ô trống. Bạn có 100 Điện và 15 giây chuẩn bị. Đèn đếm ngược bên phải báo làn sắp có địch.</li>' +
+    '<li>Thu pin vàng để lấy 25 Điện. Chuột Phát Pin tạo thêm pin. Mèo Khiên Gốm chặn địch, Chuột Băng làm chậm. Chuột Xung Kích nổ trong 3×3 ô.</li>' +
+    '<li>Nhặt đủ 4 pin để nạp bình tưới. Bấm Tưới luống rồi chọn một hàng. Mưa hồi 160 HP cho đồng đội và làm chậm bọ trong 4 giây.</li>' +
+    '<li>Mỗi làn có một xe kéo hoa. Khi xe đã dùng hết, để địch tới vạch trái ở làn đó sẽ thua.</li>' +
+    '<li>Bấm <b>1–6</b> chọn thẻ, <b>S</b> gỡ quân, <b>Space</b> tạm dừng. Chuột phải hoặc <b>Esc</b> bỏ chọn. Dùng các phím mũi tên khi di chuyển giữa các ô.</li></ul>' +
+    '<div class="dialog-actions"><button id="help-done" class="primary" type="button">Đã rõ</button></div>', true);
+  byId('help-done').onclick = () => dialog.close();
+}
+
+function showResult(outcome) {
+  clearOrbs();
+  selection = null;
+  pointer = null;
+  const won = outcome === 'won';
+  const index = CONFIG.levels.findIndex(level => level.id === world.level.id);
+  const carts = world.trains.filter(cart => cart.mode === 'ready').length;
+  const award = won ? 1 + Number(carts >= 3) + Number(carts === FIELD.lanes) : 0;
+  if (won) {
+    completed.add(world.level.id);
+    flowers[world.level.id] = Math.max(award, flowers[world.level.id]);
+    savePrefs();
+  }
+  const nextLevel = won ? ALL_LEVELS[index + 1] : null;
+  const lead = won ? 'Luống hoa đã nở, các bạn nhỏ có thể trở về tổ.' :
+    'Địch đã vượt vạch ở làn ' + (world.lostRow + 1) + ' sau khi xe kéo hoa của làn đó đã chạy.';
+  popup('result', won ? 'Vườn lại nở hoa!' : 'Hẹn gặp ở mùa hoa sau',
+    (won ? '<div class="blossoms" aria-label="'+award+' trên 3 hoa">'+'✿'.repeat(award)+'</div><p>Giữ được '+carts+'/5 xe kéo hoa. Giữ ít nhất 3 xe để đạt hai hoa, đủ 5 xe để đạt ba hoa.</p>' : '') +
+    '<p>' + lead + '</p><div class="result-stats"><span><b>' + world.kills + '</b>Địch đã chặn</span>' +
+    '<span><b>' + world.clearedWaves + '</b>Đợt đã qua</span></div><div class="dialog-actions">' +
+    (nextLevel ? '<button id="next-level" class="primary" type="button"></button>' : '') +
+    '<button id="again" type="button"' + (!nextLevel ? ' class="primary"' : '') + '>Chơi lại</button>' +
+    '<button id="result-menu" type="button">Về chọn màn</button></div>', false);
+  byId('again').onclick = () => startLevel(world.level.id);
+  byId('result-menu').onclick = toMenu;
+  if (nextLevel) {
+    const next = byId('next-level');
+    next.textContent = index + 1 === CONFIG.levels.length ? 'Mở chế độ vô tận' : 'Sang màn tiếp';
+    next.onclick = () => startLevel(nextLevel.id);
+  }
+}
+
+dialog.addEventListener('close', () => {
+  const closed = dialogKind;
+  dialogKind = '';
+  if (world?.phase === 'playing' && (closed === 'pause' || closed === 'help' && !wasPaused)) {
+    paused = false;
+    previous = null;
+    schedule();
+  }
+});
+dialog.addEventListener('cancel', event => {
+  if (dialogKind === 'result') event.preventDefault();
+});
+function showGuide() {
+  popup('guide','Sổ tay khu vườn','<div class="field-guide"></div>',true);
+  const root=byId('dialog-content').firstElementChild;
+  const tactics={
+    soot:'Đi bộ thẳng theo luống. Đặt mèo canh từ sớm.',
+    brass:'Phá lớp giáp đồng trước khi đánh vào thân.',
+    iron:'Giáp dày. Kết hợp làm chậm và hai nòng.',
+    vault:'Nhảy qua đồng đội đầu tiên. Đặt khiên thứ hai phía sau.',
+    engine:'Đánh 250 HP mỗi nhát. Dành xung kích cho lúc xuất hiện.'
+  };
+  for (const [type,stats] of Object.entries({...CONFIG.defenders,...CONFIG.enemies})) {
+    const card=document.createElement('article');
+    const friendly=Object.hasOwn(CONFIG.defenders,type);
+    card.innerHTML='<canvas aria-hidden="true" width="108" height="104"></canvas><div><b></b><small></small></div>';
+    card.querySelector('b').textContent=stats.label;
+    card.querySelector('small').textContent=friendly ? stats.cost+' Điện · '+stats.description : stats.hp+' HP · '+tactics[type];
+    root.append(card);
+    const g=card.firstElementChild.getContext('2d');
+    g.translate(53,90); g.scale(1.14,1.14);
+    if (friendly) drawDefender(g,{id:1,type,hp:stats.hp,maxHp:stats.hp,recoilUntil:0,born:0},0);
+    else drawEnemy(g,{type,armor:stats.armor,maxArmor:stats.armor,pose:0,state:'WALKING',jumpHeight:0},0);
+  }
+}
+byId('guide').onclick=showGuide;
+byId('close-dialog').onclick = () => dialog.close();
+byId('start-game').onclick = () => startLevel(chosenLevel);
+for (const button of document.querySelectorAll('[data-help]')) button.onclick = help;
+byId('pause').onclick = () => pauseGame();
+byId('speed').onclick = () => { if (!paused && world?.phase === 'playing') { speed = speed === 1 ? 2 : 1; syncHUD(); } };
+byId('rain').onclick = () => select('rain');
+byId('remove').onclick = () => select('remove');
+byId('auto').onclick = () => {
+  auto = !auto;
+  savePrefs();
+  syncHUD();
+  note(auto ? 'Đã bật: rê chuột qua pin để thu. Trên màn hình cảm ứng, chạm pin.' : 'Chạm hoặc bấm vào pin vàng để thu.');
+};
+for (const id of ['menu-sound','play-sound']) byId(id).onclick = () => {
+  sound.setMuted(!sound.muted);
+  soundLabel();
+  savePrefs();
+};
+document.addEventListener('pointerdown', () => sound.unlock(), { passive: true });
+document.addEventListener('keydown', event => {
+  if (!event.repeat) sound.unlock();
+  if (!world || world.phase !== 'playing' || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.code === 'Space' && dialogKind !== 'help') {
+    event.preventDefault();
+    if (dialogKind === 'pause') dialog.close();
+    else if (!dialog.open) pauseGame();
+    return;
+  }
+  if (dialog.open) return;
+  if (event.key === 'Escape') { selection = null; noteUntil = -1; syncHUD(); return; }
+  if (event.key.toLowerCase() === 's') { event.preventDefault(); select('remove'); return; }
+  if (/^[1-6]$/.test(event.key)) { event.preventDefault(); select(UNIT_KEYS[Number(event.key)-1]); }
+});
+play.addEventListener('contextmenu', event => {
+  if (dialog.open) return;
+  event.preventDefault();
+  selection = null;
+  noteUntil = -1;
+  syncHUD();
+});
+document.addEventListener('visibilitychange', () => {
+  previous = null;
+  if (document.hidden && world?.phase === 'playing' && !paused) pauseGame(true);
+  else schedule();
+});
+
+makeMenu();
+makeCards();
+makeTiles();
+soundLabel();
+</script>
+</body>
+</html>

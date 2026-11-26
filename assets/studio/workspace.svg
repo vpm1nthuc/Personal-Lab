@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" fill="none">
+ <defs><linearGradient id="cover" x1="0" x2="1" y2="1"><stop stop-color="#b9ceb2"/><stop offset="1" stop-color="#739880"/></linearGradient><linearGradient id="tea" x2=".6" y2="1"><stop stop-color="#e6c08f"/><stop offset="1" stop-color="#bd8c5f"/></linearGradient></defs>
+ <g stroke="#85aa97" opacity=".36" stroke-dasharray="3 5"><path d="M4 129c41 7 58-7 67-22"/><path d="M242 63c17-22 39-26 63-20"/></g>
+ <ellipse cx="161" cy="164" rx="106" ry="12" fill="#19362c" opacity=".29"/>
+ <g transform="translate(75 48) rotate(-9 58 52)" stroke-linejoin="round">
+ <path d="m0 20 87-17 56 69-87 35L0 45Z" fill="#596c5e"/><path d="m1 23 85-14 55 62-84 29L1 42Z" fill="#e3d3ad" stroke="#8e9581" stroke-width="2"/>
+ <path d="m0 17 86-13 56 60-85 30L0 37Z" fill="url(#cover)" stroke="#597565" stroke-width="2.5"/>
+ <path d="m9 16 58 75" stroke="#b7c7a0" stroke-width="4"/><path d="m32 31 39-8 15 17-42 10Z" fill="#e9ddba"/><path d="m43 36 22-4" stroke="#91a98d" stroke-linecap="round" stroke-width="2.5"/><path d="m103 84 8 9 4-4 5 1-8-10Z" fill="#c78464"/>
+ </g>
+ <g transform="translate(191 74) rotate(6)" stroke-linejoin="round">
+ <path d="M35 10c16-2 18 17 3 20" stroke="#786b51" stroke-width="7"/><path d="M35 10c16-2 18 17 3 20" stroke="#dec69a" stroke-width="4"/>
+ <path d="M2 5c0 5 4 24 7 29 6 8 20 8 25 0 2-4 6-23 6-29Z" fill="url(#tea)" stroke="#8b795d" stroke-width="2"/><ellipse cx="21" cy="5" rx="19" ry="7" fill="#eadbb4" stroke="#8b795d" stroke-width="2"/><ellipse cx="21" cy="6" rx="13" ry="4" fill="#826544"/>
+ <path d="M17-7c-7-9 5-11 0-18m12 17c-5-6 3-10 0-15" stroke="#d6d3ae" stroke-width="2" stroke-linecap="round" opacity=".65"/></g>
+ <g transform="translate(112 148) rotate(-16)"><path d="m0 0 71-3 12 4-11 4L0 5Z" fill="#d59a74" stroke="#786a56" stroke-width="1.5"/><path d="m69-3 14 4-11 4Z" fill="#e6d1ab"/><path d="m79 0 4 1-4 2Z" fill="#3e5048"/></g>
+ <g fill="#cfa878"><path d="m57 43 1.5 4.5L63 49l-4.5 1.5L57 55l-1.5-4.5L51 49l4.5-1.5Z"/><circle cx="255" cy="121" r="2"/></g>
+</svg>

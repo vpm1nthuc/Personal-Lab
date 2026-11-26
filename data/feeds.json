@@ -1,0 +1,110 @@
+[
+  {
+    "id": "openai",
+    "title": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "hf",
+    "title": "Hugging Face",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "type": "rss",
+    "category": "AI / ML",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "github",
+    "title": "GitHub Changelog",
+    "url": "https://github.blog/changelog/feed/",
+    "type": "rss",
+    "category": "Software",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "google",
+    "title": "Google Research",
+    "url": "https://research.google/blog/rss/",
+    "type": "rss",
+    "category": "Research",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "msr",
+    "title": "Microsoft Research",
+    "url": "https://www.microsoft.com/en-us/research/feed/",
+    "type": "rss",
+    "category": "Research",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "arxiv",
+    "title": "arXiv cs.AI",
+    "url": "https://export.arxiv.org/rss/cs.AI",
+    "type": "rss",
+    "category": "Research",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "cloudflare",
+    "title": "Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/rss/",
+    "type": "rss",
+    "category": "Software",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "hn",
+    "title": "Hacker News",
+    "url": "https://news.ycombinator.com/",
+    "type": "hn",
+    "category": "Software",
+    "primary": false,
+    "enabled": true
+  },
+  {
+    "id": "dev",
+    "title": "DEV AI",
+    "url": "https://dev.to/api/articles?tag=ai",
+    "type": "devto",
+    "category": "AI / ML",
+    "primary": false,
+    "enabled": true
+  },
+  {
+    "id": "anthropic",
+    "title": "Anthropic",
+    "url": "https://www.anthropic.com/news",
+    "type": "manual",
+    "category": "LLM & Agents",
+    "primary": false,
+    "enabled": true
+  },
+  {
+    "id": "deepmind",
+    "title": "Google DeepMind",
+    "url": "https://deepmind.google/blog/",
+    "type": "manual",
+    "category": "Research",
+    "primary": false,
+    "enabled": true
+  },
+  {
+    "id": "trending",
+    "title": "GitHub Trending",
+    "url": "https://github.com/trending",
+    "type": "manual",
+    "category": "Software",
+    "primary": false,
+    "enabled": true
+  }
+]

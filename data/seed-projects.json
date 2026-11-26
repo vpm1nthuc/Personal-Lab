@@ -1,0 +1,167 @@
+[
+  {
+    "id": "facebook-comment-assistant",
+    "name": "Hộp thư nhóm",
+    "description": "Theo dõi email về bài mới trong các nhóm Facebook bạn chọn. AI lọc bài theo chủ đề, soạn bình luận tiếng Việt và giữ lại trạng thái gửi để bạn đối chiếu.",
+    "entryType": "project",
+    "cover": "code",
+    "category": "AI Agents",
+    "status": "Completed",
+    "asset": "group-inbox",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "Apps Script",
+      "OpenRouter",
+      "Facebook"
+    ],
+    "docs": "",
+    "notes": "",
+    "next": ""
+  },
+  {
+    "id": "ga-dem",
+    "name": "Vườn Nhà",
+    "description": "Mèo và chuột giữ năm luống hoa trước đàn bọ máy. Thu pin để nạp bình tưới, cứu đồng đội và giành ba bông hoa ở mỗi khu vườn. Có chế độ vô tận.",
+    "entryType": "game",
+    "cover": "rail",
+    "category": "Web Game",
+    "status": "Completed",
+    "asset": "ga-dem",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "Lane Defense",
+      "Canvas 2D",
+      "Web Audio",
+      "Offline"
+    ],
+    "notes": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "tram-do",
+    "name": "Trạm Dò",
+    "description": "Dò mìn dưới đáy biển với ba độ sâu, bàn thử thách theo ngày và Sonar giải thích nước đi. Các bàn được kiểm tra để có lời giải bằng suy luận. Ván và kỷ lục lưu trên máy.",
+    "entryType": "game",
+    "cover": "sonar",
+    "category": "Web Game",
+    "status": "Completed",
+    "asset": "tram-do",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "Dò mìn",
+      "Sonar logic",
+      "Daily Challenge",
+      "Local Save"
+    ],
+    "notes": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "bong-vong",
+    "name": "Bóng Vòng",
+    "description": "Bóng đá giải đố trên sân neon. Đặt hướng sút, chỉnh chốt rẽ và canh nhịp để đưa bóng qua các vòng sáng rồi vào lưới. 8 màn, có gợi ý, xem lại cú sút và lưu sao trên máy.",
+    "entryType": "game",
+    "cover": "football",
+    "category": "Web Game",
+    "status": "Completed",
+    "asset": "bong-vong",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "Canvas 2D",
+      "Giải đố",
+      "Web Audio",
+      "Local Save"
+    ],
+    "notes": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "dream-town",
+    "name": "Phố Mộng Mơ",
+    "description": "Cờ tỉ phú 2D cùng hội thú cưng. Ba bản đồ, mua và nâng cấp tiệm, đấu giá, giao dịch, nhiệm vụ và mùa thịnh vượng. Chơi cùng bot hoặc chuyền điện thoại cho 2–4 người.",
+    "entryType": "game",
+    "cover": "town",
+    "category": "Web Game",
+    "status": "Completed",
+    "asset": "dream-town",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "2D SVG",
+      "Vanilla JS",
+      "Bot",
+      "Local Save"
+    ],
+    "notes": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "wakeguard",
+    "name": "WakeGuard",
+    "description": "Đồ án Edge AI phân tích tín hiệu từ vùng mắt theo chuỗi thời gian để hỗ trợ phát hiện trạng thái buồn ngủ/mất tập trung của tài xế; thử nghiệm mô hình Attention-GRU và triển khai ONNX/Raspberry Pi.",
+    "category": "Edge AI",
+    "status": "In Progress",
+    "repo": "https://github.com/vpm1nthuc/driver_distraction_detection_hci",
+    "url": "",
+    "tech": [
+      "Python",
+      "MediaPipe",
+      "Attention-GRU",
+      "ONNX",
+      "Raspberry Pi"
+    ],
+    "notes": "",
+    "updatedAt": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "mood",
+    "name": "Daily Mood",
+    "description": "Pipeline ML khép kín gồm tiền xử lý dữ liệu, feature engineering, lựa chọn đặc trưng chống rò rỉ dữ liệu và NLP gọn nhẹ. So sánh đa mô hình bằng Cross-validation, Accuracy, Macro F1, Classification Reports và Confusion Matrices.",
+    "category": "Machine Learning",
+    "status": "In Progress",
+    "repo": "https://github.com/vpm1nthuc/daily-mood-classification",
+    "url": "",
+    "tech": [
+      "Python",
+      "Scikit-learn",
+      "Pandas",
+      "NumPy"
+    ],
+    "notes": "",
+    "updatedAt": "",
+    "next": "",
+    "docs": ""
+  },
+  {
+    "id": "chess",
+    "name": "Góc Cờ",
+    "description": "Cờ vua nhiều chế độ, tối ưu điện thoại. Đấu máy, chơi hai người và mời bạn bè vào phòng online.",
+    "category": "Web Game",
+    "status": "In Progress",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "HTML5",
+      "JavaScript",
+      "Chess.js",
+      "PeerJS/MQTT",
+      "Web Audio API",
+      "SVG Chibi"
+    ],
+    "notes": "",
+    "updatedAt": "",
+    "next": "",
+    "docs": "",
+    "asset": "chess"
+  }
+]

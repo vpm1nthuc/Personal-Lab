@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f1d">
+  <meta name="description" content="Bóng Vòng, giải đố bóng đá qua vòng sáng và chốt đổi hướng.">
+  <title>Bóng Vòng · AI Lab</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">◉</span><h1>Bóng Vòng</h1></div>
+    <div class="tools">
+      <button id="sound" type="button" aria-pressed="false">♫ Tắt</button>
+      <button id="help" type="button">Cách chơi</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="intro" aria-labelledby="level-name">
+      <div class="level-title">
+        <p id="level-number" class="eyebrow"></p>
+        <h2 id="level-name"></h2>
+      </div>
+      <button id="levels" type="button">Chọn màn</button>
+      <p id="brief"></p>
+    </section>
+    <section class="playfield" aria-label="Sân bóng">
+      <div class="field-head">
+        <span id="ring-count" aria-label="Số vòng đã qua">Vòng 0/0</span>
+        <span id="tick">Nhịp 0</span>
+      </div>
+      <div class="pitch">
+        <canvas id="field" width="540" height="660" aria-hidden="true"></canvas>
+        <div id="anchors"></div>
+      </div>
+      <div class="legend"><span><i class="ring"></i>Vòng bóng</span><span><i class="pad"></i>Chốt rẽ</span><span><i class="block"></i>Đối thủ</span></div>
+    </section>
+    <section class="controls" aria-label="Chuẩn bị cú sút">
+      <fieldset id="aims"><legend>Hướng sút</legend><div class="segments"></div></fieldset>
+      <fieldset id="delays" hidden><legend>Chờ trước khi sút</legend><div class="segments"></div></fieldset>
+      <p id="feedback" class="feedback" role="status"></p>
+      <button class="launch" id="shoot" type="button">Sút bóng</button>
+      <div class="secondary">
+        <button id="hint" type="button">Gợi ý</button>
+        <button id="replay" type="button" disabled>Xem lại</button>
+        <button id="next" type="button" hidden>Màn tiếp</button>
+      </div>
+      <p id="record" class="record"></p>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="modal-head"><h2 id="dialog-title"></h2><form method="dialog"><button type="submit" aria-label="Đóng">×</button></form></div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

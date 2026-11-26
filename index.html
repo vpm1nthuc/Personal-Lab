@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101b1b" />
+  <meta name="description" content="Không gian cá nhân để quản lý project, cập nhật AI/ML và nghiên cứu hướng tạo thu nhập bằng AI." />
+  <title>Vũ Phạm Minh Thức · Personal AI Lab</title>
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/studio.css" />
+  <link rel="stylesheet" href="/styles/workspace.css" />
+  <link rel="stylesheet" href="/styles/ai-usage.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/usage-icon-192.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div id="app"></div>
+  <input id="backup-file" type="file" accept=".json,application/json" hidden />
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

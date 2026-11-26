@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1000 500" role="img" aria-label="Mèo và chuột cùng bảo vệ vườn hoa trước hiên nhà">
+  <defs>
+    <linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#a6dfed"/><stop offset=".66" stop-color="#e8f3d9"/><stop offset="1" stop-color="#fff3cc"/></linearGradient>
+    <linearGradient id="lawn" x2="0%" y2="100%"><stop stop-color="#b9de99"/><stop offset="1" stop-color="#75bd91"/></linearGradient>
+    <linearGradient id="ginger" x2="70%" y2="100%"><stop stop-color="#ffd8a4"/><stop offset="1" stop-color="#eda97b"/></linearGradient>
+    <linearGradient id="apron" x2="10%" y2="100%"><stop stop-color="#9cddbd"/><stop offset="1" stop-color="#51aa9a"/></linearGradient>
+    <linearGradient id="mouse" x2="55%" y2="100%"><stop stop-color="#ede1f3"/><stop offset="1" stop-color="#beadc9"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fffbea"/><stop offset=".46" stop-color="#fff9d5" stop-opacity=".85"/><stop offset="1" stop-color="#fff5cb" stop-opacity="0"/></radialGradient>
+    <g id="cloud" fill="#fffdf3"><path d="M0 22C6 8 18 8 25 13 36-7 65-8 75 6 90-2 104 5 108 14 128 10 138 17 144 24 99 30 42 30 0 26Z"/></g>
+    <g id="picket" fill="#fff1d4" stroke="#c4ae91" stroke-width="2"><path d="M0 74V12L12 0l12 12v62Z"/><path d="M5 17v50" stroke="#fff9ed"/></g>
+    <pattern id="fence" patternUnits="userSpaceOnUse" width="37" height="83"><use href="#picket" transform="translate(3 5)"/></pattern>
+    <g id="daisy"><g fill="#fff7df"><ellipse cy="-7.5" rx="4.2" ry="7"/><ellipse cy="-7.5" rx="4.2" ry="7" transform="rotate(72)"/><ellipse cy="-7.5" rx="4.2" ry="7" transform="rotate(144)"/><ellipse cy="-7.5" rx="4.2" ry="7" transform="rotate(216)"/><ellipse cy="-7.5" rx="4.2" ry="7" transform="rotate(288)"/></g><circle r="4.8" fill="#e6a959"/></g>
+    <g id="bloom"><g fill="#f6a6ae"><circle cy="-5" r="6"/><circle cx="5" cy="0" r="6"/><circle cx="3" cy="5" r="6"/><circle cx="-4" cy="4" r="6"/><circle cx="-5" cy="-2" r="6"/></g><circle r="4" fill="#ffe7ac"/></g>
+    <g id="leaves"><path fill="#417f75" d="M0 0C-31-20-28-48-26-56-4-46 3-22 0 0Z"/><path fill="#559c7d" d="M0 0C0-32 17-55 26-58 32-31 12-11 0 0Z"/><path fill="#80bd8c" d="M2 1C21-21 40-21 47-20 36-3 21 3 2 1Z"/></g>
+    <g id="spark" fill="#fffce8"><path d="M0-9C1-3 3-1 9 0 3 1 1 3 0 9-1 3-3 1-9 0-3-1-1-3 0-9Z"/></g>
+    <g id="beetle" stroke="#62536b" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="none" d="m-19 6-7 8m14-5-3 9m21-9 6 9m4-14 9 8m-32-31-3-9m12 9 4-8"/>
+      <path fill="#aa9ab4" d="M-25 4q0-24 24-25Q20-21 24 0L17 8h-35Z"/>
+      <path fill="#6e637c" d="M-24-3q17-5 36-2l-4 10-26 1Z"/><path d="M-15 0h2m8 0h2" stroke="#ffe4a9"/>
+      <path d="M-3-18q11 3 12 10" stroke="#e2d3e5" fill="none"/>
+    </g>
+  </defs>
+  <rect width="1000" height="500" fill="url(#sky)"/>
+  <circle cx="556" cy="110" r="200" fill="url(#halo)"/>
+  <g opacity=".85"><use href="#cloud" transform="translate(101 53) scale(1.12)"/><use href="#cloud" transform="translate(408 36) scale(.66)"/><use href="#cloud" transform="translate(701 32) scale(.8)"/></g>
+  <path d="M0 210Q89 102 183 156 230 122 279 142 364 76 462 157 557 114 646 167 747 70 873 147 933 96 1000 137V272H0Z" fill="#99c9ae"/>
+  <path d="M0 224Q87 144 155 184 246 133 310 185 389 145 444 202 514 156 570 199 622 157 702 192 834 132 905 174 970 139 1000 159V277H0Z" fill="#85baa0"/>
+  <!-- A cottage, shutters and flower box sit behind the garden fence. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M733 196v-94l129-79 139 77v139Z" fill="#f7e4bd" stroke="#b98f81" stroke-width="4"/>
+    <path d="M743 126l115-76 143 76v-21L861 30l-118 65Z" fill="#e5c9a9"/>
+    <path d="M929 48V7h24v58" fill="#e6a389" stroke="#b38176" stroke-width="4"/>
+    <path d="M708 102 854 9q7-5 14-1l146 80 2 22-155-82-140 92Z" fill="#e99f90" stroke="#b78078" stroke-width="4"/>
+    <path d="m726 102 136-82 140 76" stroke="#ffd7b5" stroke-width="4" fill="none"/>
+    <path d="M816 101q0-27 25-27t25 27v36h-50Z" fill="#fdf5d9" stroke="#c19880" stroke-width="4"/>
+    <path d="M821 102q0-21 20-21t20 21v29h-40Z" fill="#97c4c0"/><path d="M841 82v47m-18-25h36" stroke="#ffefd3" stroke-width="5"/>
+    <path d="m786 96 23-6v45l-23-4Zm86-6 21 9v34l-21 2Z" fill="#91bca3" stroke="#6c9e8d" stroke-width="3"/>
+    <path d="M811 137h61l-6 17h-49Z" fill="#d29c7e"/><g><use href="#bloom" transform="translate(824 137) scale(.65)"/><use href="#daisy" transform="translate(842 134) scale(.75)"/><use href="#bloom" transform="translate(859 136) scale(.68)"/></g>
+    <path d="M918 217v-80q0-23 25-23t25 23v84" fill="#9bc2ae" stroke="#b38f76" stroke-width="5"/><circle cx="956" cy="162" r="3" fill="#ab7b62"/>
+  </g>
+  <path d="M0 207v-23l14-20q2-38 36-40 16-25 47-13 37-18 53 13 33 2 34 31 18 17 11 43Z" fill="#6bad93"/>
+  <rect x="0" y="166" width="1000" height="81" fill="url(#fence)"/>
+  <path d="M0 201h1000" stroke="#f6e6c8" stroke-width="8"/>
+  <path d="M0 232q234-43 492-12 257 19 508-16v296H0Z" fill="url(#lawn)"/>
+  <path d="M0 309q139-58 287-52l95 6Q189 280 0 362Zm0 113q181-92 362-115l163 2Q285 356 116 484H0Zm667 78q57-104 181-159 82-37 152-50v39q-165 54-225 170Z" fill="#d8e6a4" opacity=".66"/>
+  <path d="M1000 253q-121 10-161 46-36 32 17 52l144 45v-23l-104-35q-35-12-21-28 24-30 125-46Z" fill="#e6cdab"/>
+  <g fill="#f3eac6" stroke="#dbbd9d" stroke-width="2"><path d="m916 289 21-6 15 1-4 5-26 6Z"/><path d="m878 310 21-3 7 6-25 6-9-4Z"/><path d="m918 342 39 3 14 9-42-4Z"/></g>
+  <g opacity=".82"><use href="#beetle" transform="translate(891 294) rotate(-8) scale(.79)"/><use href="#beetle" transform="translate(954 280) rotate(5) scale(.48)"/></g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Cat in mint gardening dungarees, carrying a hand-pumped seed sprayer. -->
+    <ellipse cx="540" cy="397" rx="135" ry="22" fill="#5b997e" opacity=".36"/>
+    <g transform="translate(532 292)" stroke="#745950" stroke-width="5">
+      <path d="M-48 71q-70 59-94 10-9-19 6-24 8-3 14 10 10 16 36-9" fill="url(#ginger)"/>
+      <path d="M-55 45q-13 23-9 46l34 6 18-41m51-12 17 32q10 17-2 22l-34-3-16-41" fill="url(#ginger)"/>
+      <path d="M-35-5Q0-19 35-7q24 13 32 57l-7 21q-54 26-115 3l-12-21Q-59 15-35-5Z" fill="url(#apron)"/>
+      <path d="m-37-5 22 32 39-3L37-9l11 8-11 37-60 5-26-33Z" fill="#5b9c90" stroke-width="3"/>
+      <path d="m-32 39 53-3 1 17q-25 18-51 5Z" fill="#a7cfb0" stroke-width="3"/><circle cx="-24" cy="31" r="3" fill="#ffda87" stroke="none"/><circle cx="31" cy="26" r="3" fill="#ffda87" stroke="none"/>
+      <path d="M-81-82-89-158q0-9 9-7l57 31q22-5 44-2l55-37q8-4 10 6l-1 80q11 17 4 42Q79-5 22 2q-57 7-91-18-27-21-22-48Z" fill="url(#ginger)"/>
+      <path d="m-78-150 6 43 31-23ZM74-154l-35 25 32 14Z" fill="#e9a0a0" stroke="none"/>
+      <path d="m-28-128 7 17m11-19 6 19m12-20 1 15" stroke="#db9d77" fill="none" stroke-width="6"/>
+      <path d="M-55-63q11-13 31-5 9 6 20 3 13-3 23-10 24-8 37 6 14 15 7 27Q56-16 11-13q-53 5-68-16-9-16 2-34Z" fill="#ffe8c2" stroke="none"/>
+      <g fill="#584b4e" stroke="none"><ellipse cx="-19" cy="-77" rx="7" ry="10"/><ellipse cx="41" cy="-83" rx="7" ry="10"/><circle cx="-17" cy="-80" r="2.3" fill="#fff9e8"/><circle cx="43" cy="-86" r="2.3" fill="#fff9e8"/></g>
+      <path d="M7-61q7-5 14-2l-4 7Z" fill="#b57978" stroke-width="2"/><path d="M16-55q-3 12-13 7m13-7q5 8 12 2" fill="none" stroke-width="3"/>
+      <path d="m-74-67 16 3m-15 7 14 1m122-18 12-4m-10 13 12-2" stroke-width="2.5"/>
+      <g fill="#f4ab9a" stroke="none"><ellipse cx="-41" cy="-61" rx="9" ry="4"/><ellipse cx="60" cy="-71" rx="8" ry="4"/></g>
+      <path d="m-41-7 49 14 36-18 4 12-31 20-58-17Z" fill="#de8a84"/><path d="m-26 5-19 26 22-4 10-15" fill="#edaaa0" stroke-width="3"/>
+      <g transform="translate(68 29) rotate(-12)">
+        <path d="M-10 8q-40 15-35-19 3-12 16-11l9 7" fill="none" stroke-width="10"/><path d="M-10 8q-40 15-35-19 3-12 16-11l9 7" fill="none" stroke="#e9bb74" stroke-width="5"/>
+        <path d="m17-6 37-21 11 9-32 39Z" fill="#e1b787"/><path d="m47-29 14-8q17 2 20 17l-16 11Z" fill="#b37f76"/><ellipse cx="72" cy="-24" rx="5" ry="12" transform="rotate(-33 72 -24)" fill="#f6cc9a" stroke-width="3"/>
+        <rect x="-19" y="-20" width="53" height="46" rx="14" fill="#edb66e"/><path d="M-15-14h38" stroke="#ffdc94" stroke-width="5"/>
+      </g>
+      <ellipse cx="44" cy="45" rx="16" ry="12" fill="#ffdbab" transform="rotate(-22 44 45)"/>
+      <ellipse cx="-59" cy="35" rx="13" ry="20" fill="#f8c58f" transform="rotate(27 -59 35)"/>
+    </g>
+    <!-- Mouse with an oversized flower-shaped energy lamp and a canvas satchel. -->
+    <ellipse cx="332" cy="400" rx="86" ry="14" fill="#589780" opacity=".35"/>
+    <g transform="translate(335 330) rotate(-4)" stroke="#6e5e70" stroke-width="4">
+      <path d="M-31 42q-37 20-65-3-13-12-26-4" fill="none" stroke="#b48192" stroke-width="7"/>
+      <rect x="-51" y="-24" width="31" height="64" rx="11" fill="#cc9b7c"/>
+      <path d="M-26 33q-10 12-13 27l23 4 13-25m21-7 21 19q9 10 1 14l-23-2L0 40" fill="url(#mouse)"/>
+      <path d="M-31-12q23-18 47-6 27 10 26 62-27 18-69 4-17-17-4-60Z" fill="#9eb7d7"/>
+      <circle cx="-34" cy="-68" r="24" fill="url(#mouse)"/><circle cx="24" cy="-82" r="25" fill="url(#mouse)"/>
+      <circle cx="-34" cy="-68" r="13" fill="#e6b3c2" stroke="none"/><circle cx="24" cy="-82" r="14" fill="#e6b3c2" stroke="none"/>
+      <path d="M-41-54q8-24 39-24 32 0 45 23l14 10q4 8-8 13Q29-5-5-8q-42-1-41-30 0-7 5-16Z" fill="url(#mouse)"/>
+      <ellipse cx="-5" cy="-45" rx="4" ry="6" fill="#514855" stroke="none"/><ellipse cx="30" cy="-50" rx="4" ry="6" fill="#514855" stroke="none"/><ellipse cx="53" cy="-43" rx="6" ry="4" fill="#ab7682" stroke="none"/>
+      <path d="M34-30q7 2 14-6m-64-2-16-2m18 8-14 3" fill="none" stroke-width="2"/>
+      <ellipse cx="-19" cy="-34" rx="7" ry="3" fill="#e4a9b6" stroke="none"/>
+      <path d="m-25-13 19 6 24-7 2 8L3 6l-29-8Z" fill="#f2c676"/>
+      <path d="m-22-8 42 42-6 7-44-44Z" fill="#c0907a" stroke-width="2.5"/>
+      <rect x="5" y="26" width="30" height="23" rx="6" fill="#deb790" stroke-width="3"/>
+      <g transform="translate(-50 -4) rotate(-19)"><path d="M0 2v39" stroke="#816953" stroke-width="7"/><g fill="#ffda88" stroke="#a98a69" stroke-width="2"><circle cy="-8" r="8"/><circle cx="8" r="8"/><circle cx="5" cy="8" r="8"/><circle cx="-6" cy="7" r="8"/><circle cx="-9" cy="-2" r="8"/></g><circle r="8" fill="#fff2b3" stroke-width="2"/></g>
+      <ellipse cx="-35" cy="18" rx="12" ry="10" fill="#e4cfe1"/>
+    </g>
+  </g>
+  <g fill="#ffd476" stroke="#ba9474" stroke-width="2"><circle cx="697" cy="287" r="6"/><circle cx="722" cy="279" r="4"/></g>
+  <!-- The fence and garden beds frame the scene like a pop-up storybook. -->
+  <path d="M0 438q58-38 119-17 27-24 75-5 52-8 89 18 41-10 89 17 100-9 180 29 70-30 143-19 83-46 154-42 74-48 151-32v113H0Z" fill="#68a980"/>
+  <g><use href="#leaves" transform="translate(34 445) rotate(-11) scale(1.58)"/><use href="#leaves" transform="translate(132 436) rotate(10) scale(.75)"/><use href="#leaves" transform="translate(931 434) rotate(5) scale(1.28)"/><use href="#leaves" transform="translate(828 449) rotate(-17) scale(.8)"/></g>
+  <g><use href="#daisy" transform="translate(38 401) scale(1.24)"/><use href="#daisy" transform="translate(62 429) scale(.73)"/><use href="#bloom" transform="translate(105 418) scale(1.24)"/><use href="#daisy" transform="translate(156 435) scale(.6)"/><use href="#bloom" transform="translate(863 423)"/><use href="#daisy" transform="translate(915 411) scale(1.23)"/><use href="#bloom" transform="translate(962 402) scale(1.4)"/></g>
+  <g fill="none" stroke="#e2e7ac" stroke-width="2.3" stroke-linecap="round"><path d="m194 310 4 3 2-5m-79 56 4 3 2-7m598 21 5 2 2-5m59-60 4 1 2-4m-74 78 3 3 4-6m-495-5 4 3 3-5"/></g>
+  <g><use href="#spark" transform="translate(233 252)"/><use href="#spark" transform="translate(294 294) scale(.57)"/><use href="#spark" transform="translate(688 267) scale(.9)"/><use href="#spark" transform="translate(772 207) scale(.6)"/></g>
+  <path d="M0 0h47Q17 47 0 53Z" fill="#71a990"/><path d="M0 0h28Q18 21 0 29Z" fill="#92c3a1"/>
+</svg>

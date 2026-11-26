@@ -1,0 +1,21 @@
+name: Export private repo metadata (manual, private helper only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read allowed owner repositories
+        env:
+          GH_TOKEN: ${{ secrets.LAB_READ_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "Configure LAB_READ_TOKEN first"; exit 1; }
+          gh api --paginate 'user/repos?visibility=private&affiliation=owner&per_page=100' --jq '.[] | {id:(.id|tostring),name,html_url,description,language,pushed_at}' | jq -s '{repositories: .}' > private-repos.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-repos
+          path: private-repos.json
+          retention-days: 1

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071d22">
+  <meta name="description" content="Trạm Dò, trò dò mìn suy luận với sonar và thử thách hằng ngày.">
+  <title>Trạm Dò · AI Lab</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="layout">
+    <header class="header">
+      <div class="brand"><span class="radar" aria-hidden="true"></span><div><h1>Trạm Dò</h1><p>Dò mìn dưới đáy biển</p></div></div>
+      <div class="toolbar"><button id="sound" type="button" aria-pressed="false" aria-label="Bật âm thanh">♫</button><button id="help" type="button">Cách chơi</button></div>
+    </header>
+    <section class="station" aria-label="Bàn dò mìn">
+      <div class="modes" role="group" aria-label="Chế độ">
+        <button type="button" id="free" aria-pressed="true">Chơi tự do</button>
+        <button type="button" id="daily" aria-pressed="false">Thử thách ngày</button>
+      </div>
+      <div class="meters">
+        <div><span>Mìn còn đánh dấu</span><strong id="mine-count">8</strong></div>
+        <div><span>Ô đã mở</span><strong id="progress">0/56</strong></div>
+        <div><span>Thời gian</span><strong id="timer">0:00</strong></div>
+      </div>
+      <div class="bay"><div id="board" role="group" aria-label="Lưới dò mìn"></div></div>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="controls" aria-label="Điều khiển">
+      <label for="depth" id="depth-field">Độ sâu
+        <select id="depth"><option value="easy">Nông · 8 × 8</option><option value="medium">Sâu · 10 × 10</option><option value="hard">Vực · 12 × 12</option></select>
+      </label>
+      <p id="daily-date" hidden></p>
+      <div class="action-modes" role="group" aria-label="Thao tác với ô">
+        <button type="button" id="dig" aria-pressed="true">Mở ô</button><button type="button" id="mark" aria-pressed="false">⚑ Cắm cờ</button>
+      </div>
+      <div class="commands"><button id="sonar" type="button">◉ Sonar</button><button id="reset" type="button">Ván mới</button></div>
+      <p id="record"></p>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><form method="dialog"><button type="submit" aria-label="Đóng">×</button></form></div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
