@@ -1,3 +1,5 @@
+import {normalizeCapCutLink} from './capcut-bridge.js';
+
 export const stages = ['BACKLOG','READY','IN_PROGRESS','TESTING','DONE','BLOCKED','NEEDS_REVIEW','FAILED'];
 export const efforts = ['Medium','High','Extra High'];
 export const noticeTypes = {
@@ -89,6 +91,7 @@ export function normalizeUsage(raw, strict = false) {
     priority:num(a.priority,1,0,3), minutes:num(a.minutes,30,1,600), expected:num(a.expected,null,0,100),
     value:num(a.value,3,1,5), risk:num(a.risk,2,1,5), effort:pick(a.effort,efforts,'Medium'),
     dependencies:[...new Set(list(a.dependencies).map(id).filter(Boolean))].slice(0,50),
+    ...(normalizeCapCutLink(a.capcutBridge) ? {capcutBridge:normalizeCapCutLink(a.capcutBridge)} : {}),
     created:stamp(a.created), updated:stamp(a.updated), due:stamp(a.due), checkAt:stamp(a.checkAt),
     readyAt:stamp(a.readyAt), doneAt:stamp(a.doneAt), started:stamp(a.started), doneModel:str(a.doneModel,100),
     evidenceState:pick(a.evidenceState,['unverified','ai','human','tested'],'unverified'),

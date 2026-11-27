@@ -1,4 +1,6 @@
 import {createUsage} from './ai-usage.js';
+import {normalizeUsage} from './ai-usage-core.js';
+import {createCapCutBridge} from './capcut-ui.js';
 import {assetUrl} from './assets.js';
 import {exportPortable} from './portable.js';
 import {createGroupInbox} from './groups.js';
@@ -40,6 +42,17 @@ let earningFilter='Tất cả',toastTimer,newsLimit=20;
 const workspace=createWorkspace({state:()=>state,active:()=>active,ready:()=>initialized,
   save,render,notify,form:formShell,modal,close:closeModal,recovery});
 const usage=createUsage({state:()=>state,active:()=>active,ready:()=>initialized,save,render,notify,form:formShell,modal,close:closeModal,backup:()=>backupSnapshot(state)});
+const capcut=createCapCutBridge({usage:()=>state.aiUsage,form:formShell,close:closeModal,render,notify,apply:project=>{
+ if(!initialized||readError)throw Error('Lab cần đọc được dữ liệu hiện tại trước khi nhập.');
+ const latest=readState()??state;
+ const result=project(latest.aiUsage);
+ if(result.changed){
+   const next={...latest,aiUsage:normalizeUsage(result.usage,true)};
+   writeState(next);
+   state=next;
+ }
+ return result;
+}});
 const inbox=createGroupInbox({state:()=>state,active:()=>active,save,render,notify,modal,close:closeModal});
 function save(){
  if(readError || !initialized) return false;
@@ -68,7 +81,7 @@ function reposPage(){
 function newsRow(n){const saved=state.saved.some(x=>x.url===n.url);return `<article class="news-row"><div class="news-meta">${esc(n.source)} · ${date(n.date)} <span class="tag">${esc(n.origin||'Chưa xác minh')}</span></div>${link(n.url,n.title,'news-title')}<p>${esc(limit(n.summary,220))}</p><div class="news-actions"><span class="tag">${esc(n.category)}</span>${button(saved?'Đã lưu':'Đọc sau','saveArticle','text-btn','data-url="'+url(n.url)+'"')}${button('Gắn project','linkArticle','text-btn','data-url="'+url(n.url)+'"')}${button('ChatGPT','researchNews','text-btn','data-url="'+url(n.url)+'" data-title="'+esc(n.title)+'"')}</div></article>`}
 function radarPage(){const filtered=news.items.filter(n=>(newsCategory==='Tất cả'||n.category===newsCategory)&&[n.title,n.summary,n.source].join(' ').toLowerCase().includes(newsQuery.toLowerCase())&&(!savedOnly||state.saved.some(x=>x.url===n.url)));return container('Less noise. More signal.','AI, mã nguồn mở và kỹ thuật hữu ích. Nguồn gốc rõ ràng, cập nhật thực tế.',`<div class="toolbar"><label class="search"><span>⌕</span><input id="news-query" aria-label="Tìm tin" type="search" placeholder="Tìm model, thư viện, chủ đề…" value="${esc(newsQuery)}"></label>${button(news.loading?'Đang tải…':'Làm mới Radar','refreshNews','btn btn-primary',news.loading?'disabled':'')}${button(savedOnly?'Đang xem đã lưu':'Đọc sau ('+state.saved.length+')','toggleSaved','btn btn-quiet')}${button('Quản lý nguồn','sourceList','btn btn-quiet')}</div><div class="filter-row">${categories.map(c=>button(esc(c),'filterNews','chip-btn '+(c===newsCategory?'on':''),'data-id="'+esc(c)+'"')).join('')}</div><div class="news-status">${news.items.length} tín hiệu · ${news.okSources||0} nguồn live · Snapshot ${date(news.snapshotTime)} · Truy vấn ${date(news.lastLoaded)}${news.error?' · '+esc(news.error):''}</div><div class="news-layout"><section class="panel news-feed"><div class="panel-head"><h2>Tín hiệu đáng chú ý</h2><small>Điểm liên quan & độ mới</small></div>${filtered.slice(0,newsLimit).map(newsRow).join('')||'<p class="empty">Chưa có tin phù hợp. Thử đổi bộ lọc hoặc làm mới.</p>'}${filtered.length>newsLimit?button('Xem thêm tín hiệu','moreNews'):''}</section><aside class="side-column"><section class="panel"><div class="eyebrow">READ TO ACT</div><h2>Ưu tiên ứng dụng.</h2><p>Từ khóa kỹ thuật, tính ứng dụng, độ mới và nguồn gốc tạo điểm ưu tiên. Đây là heuristic, không phải AI xác minh bài viết.</p><p>Live API/RSS = vừa đọc nguồn. Snapshot = bản khi build. Cache = lần tải trên máy. Trích đoạn giữ ngôn ngữ gốc.</p>${button('Tóm tắt tiếng Việt với ChatGPT','briefing','btn btn-primary')}</section><section class="panel"><div class="panel-head"><h2>Nguồn đang theo dõi</h2>${button('+ Nguồn','addSource')}</div>${state.sources.slice(0,8).map(x=>externalBox(x.title,(news.sourceStates?.[x.id]?.status||x.type),x.url)).join('')}</section></aside></div>`)}
 
-function incomePage(){return incomeView(state,earningFilter)}
+function incomePage(){return incomeView(state,earningFilter,capcut.panel())}
 function workspacePage(){return `<section class="panel usage-launcher"><div><h2>AI Usage &amp; Workflow Center</h2><p>Theo dõi hạn mức Codex, chuẩn bị prompt và điều phối các phiên phát triển dự án.</p></div><a class="btn btn-primary" href="#/usage">Mở AI Usage</a></section>`+workspace.page()}
 function modal(html){const dlg=$('#modal');dlg.classList.remove('wide','game-modal');$('#modal-content').innerHTML=html;if(!dlg.open)dlg.showModal()}
 function closeModal(){const dialog=$('#modal');if(dialog.open)dialog.close()}
@@ -135,6 +148,7 @@ async function loadNews(force=false){
  }
 }
 function handle(action,target){
+ if(action.startsWith('capcut:')){capcut.handle(action.slice(7));return;}
  if(action.startsWith('usage:')){void usage.handle(action.slice(6),target);return;}
  if(action.startsWith('planner:')){workspace.handle(action.slice(8),target);return;}
  if(action.startsWith('inbox:')){inbox.handle(action.slice(6),target.dataset.id||'');return;}
@@ -325,4 +339,5 @@ window.addEventListener('storage',event=>{
 });
 
 document.addEventListener('submit',event=>{if(event.target.id==='usage-form'){event.preventDefault();void usage.submit(event.target)}});
+document.addEventListener('submit',event=>{if(/^capcut-(address|file|apply|empty)-form$/.test(event.target.id)){event.preventDefault();void capcut.submit(event.target)}});
 document.addEventListener('change',event=>usage.change(event.target));

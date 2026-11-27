@@ -8,7 +8,7 @@ Personal AI Lab là ứng dụng web cá nhân để quản lý dự án, theo d
 | --- | --- |
 | Projects & Games | Quản lý dự án, đồng bộ metadata repo GitHub công khai và chơi các game như Góc Cờ, Phố Mộng Mơ, Trạm Dò, Bóng Vòng và Ga Đêm. |
 | Tech Radar | Theo dõi nguồn công khai qua RSS/Atom, Hacker News, DEV và GitHub Releases. |
-| AI Income | Đọc nghiên cứu có dẫn nguồn và ghi lại thu nhập, chi phí, thời gian của các thử nghiệm. |
+| AI Income | Đọc nghiên cứu có dẫn nguồn, ghi số liệu thử nghiệm, mở CapCut Revenue Engine và nhập tác vụ đã duyệt. |
 | Hộp thư nhóm | Tổ chức nội dung cần xử lý. Có cầu nối Google Apps Script tùy chọn. |
 | Workspace | Quản lý task, prompt, ghi chú, lịch và phiên làm việc AI. Hỗ trợ sao lưu và khôi phục bằng JSON. |
 
@@ -31,6 +31,14 @@ npm run test:e2e
 ```
 
 `npm run check` chạy kiểm tra kiểu, ESLint, kiểm thử JavaScript và Python, rồi tạo bản build. Trên Windows, dùng `npm.cmd` nếu PowerShell chặn `npm.ps1`. Lệnh kiểm thử Python cần truy cập được qua tên `python3`.
+
+## CapCut Revenue Engine
+
+Vào **AI Income → CapCut Revenue Engine** để mở app trên máy đang chạy engine. Trên iPhone, dùng **Địa chỉ engine** để nhập HTTPS origin riêng mà bạn đã cấu hình. Lab mở địa chỉ trong tab mới.
+
+Trong engine, vào **Đề xuất → Xuất việc đã duyệt**. Trong Lab, chọn **Nhập tác vụ CapCut**, xem trước các dòng và xác nhận những mục cần đưa vào **AI Usage → Công việc**. Việc mới ở trạng thái BACKLOG. Khi nhập bản mới, Lab giữ trạng thái, kết quả, prompt, phụ thuộc và các chỉnh sửa cục bộ. Tệp nhập được xử lý trong trình duyệt.
+
+SQLite, ảnh, biên nhận, sổ tiền và mã ghép tiếp tục lưu trong engine cục bộ. Bản Lab trên Vercel chỉ chứa mã giao diện và cầu nhập tác vụ.
 
 ## Triển khai
 
