@@ -3,9 +3,7 @@
 .cr-page .panel, .cr-page aside > .panel { margin: 0; padding: clamp(14px, 2vw, 22px); }
 .cr-page h2 { font-size: 1.12rem; margin: 0 0 10px; }
 .cr-page .planner-section-head h2 { margin: 0; }
-.cr-page > .cr-intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 0; border: 0; background: none; min-height: 0; }
-.cr-intro h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0; }
-.cr-intro p { margin: 3px 0 0; max-width: none; font-size: .95rem; }
+.studio-shell .cr-page > .cr-intro { margin: 0; }
 .cr-intro .actions { margin: 0; justify-content: flex-start; }
 .cr-page .button-line, .cr-detail .button-line { align-items: center; }
 .cr-page .button-line .text-link { margin: 0; }
@@ -144,6 +142,7 @@ a.cr-tag:hover { text-decoration: underline; }
 
 @media (max-width: 1240px) { .cr-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cr-stats > :nth-child(-n+4) { border-bottom: 1px solid var(--hair); } .cr-stats > :nth-child(4) { border-right: 0; } }
 @media (max-width: 1070px) { .cr-layout { grid-template-columns: minmax(0, 1fr); } .cr-toolbar { flex-wrap: wrap; } .cr-toolbar .search { flex-basis: 100%; } .cr-toolbar label:not(.search) { flex: 1 1 140px; } .cr-toolbar select { width: 100%; } }
+@media (max-width: 710px) { .cr-page .cr-intro p { padding-right: 78px; } }
 @media (max-width: 640px) {
   .cr-page input, .cr-page select, .cr-detail select, .cr-detail input, .cr-detail textarea, form[id^="career-"] :is(input, select, textarea) { font-size: 16px; }
   .cr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

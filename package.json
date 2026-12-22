@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "typecheck": "tsc -p jsconfig.json",
-    "lint": "eslint src tests scripts workers usage-sw.js assets/dream-town assets/bong-vong assets/tram-do",
+    "lint": "eslint src tests scripts workers usage-sw.js assets/dream-town assets/bong-vong assets/tram-do assets/day-may",
     "test": "node --test tests/*.test.js",
     "test:feeds": "python3 -m unittest discover -s tests -p \"test_*.py\"",
     "build": "node scripts/build.mjs",

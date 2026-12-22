@@ -20,6 +20,27 @@
     "next": ""
   },
   {
+    "id": "day-may",
+    "name": "Dạy Máy",
+    "description": "Giải đố bằng cách huấn luyện một mạng nơ-ron thật ngay trong trình duyệt. Mười bài từ chỉnh trọng số bằng tay, chọn tốc độ học và số nơ-ron đến nhận ra lúc máy học vẹt.",
+    "entryType": "game",
+    "cover": "neuron",
+    "category": "Web Game",
+    "status": "Completed",
+    "asset": "day-may",
+    "repo": "",
+    "url": "",
+    "tech": [
+      "Mạng nơ-ron",
+      "Backpropagation",
+      "Canvas 2D",
+      "Offline"
+    ],
+    "notes": "",
+    "next": "",
+    "docs": ""
+  },
+  {
     "id": "ga-dem",
     "name": "Vườn Nhà",
     "description": "Mèo và chuột giữ năm luống hoa trước đàn bọ máy. Thu pin để nạp bình tưới, cứu đồng đội và giành ba bông hoa ở mỗi khu vườn. Có chế độ vô tận.",
@@ -64,7 +85,7 @@
   {
     "id": "bong-vong",
     "name": "Bóng Vòng",
-    "description": "Bóng đá giải đố trên sân neon. Đặt hướng sút, chỉnh chốt rẽ và canh nhịp để đưa bóng qua các vòng sáng rồi vào lưới. 8 màn, có gợi ý, xem lại cú sút và lưu sao trên máy.",
+    "description": "Bóng đá giải đố trên sân neon. Đặt hướng sút, chỉnh chốt rẽ và canh nhịp để đưa bóng qua các vòng sáng rồi vào lưới. 18 màn, có gợi ý, xem lại cú sút và lưu sao trên máy.",
     "entryType": "game",
     "cover": "football",
     "category": "Web Game",

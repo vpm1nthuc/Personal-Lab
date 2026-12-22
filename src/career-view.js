@@ -82,7 +82,7 @@ function jobsView(career, ctx) {
   const empty = !career.jobs.length ? `<div class="cr-empty"><h2>Chưa có tin tuyển dụng nào</h2><p>Bấm <b>Tìm việc mới</b> để hỏi các nguồn công khai, hoặc dán JD từ LinkedIn, ITviec, TopCV, VietnamWorks, Facebook.</p></div>` :
     `<div class="cr-empty"><h2>Không có tin khớp bộ lọc</h2><p>Đổi bộ lọc hoặc xem cả tin bị loại để biết lý do.</p>${act('Xem tất cả tin','showAll')}</div>`;
   const select = (key,label,items) => `<label><span class="planner-sr">${label}</span><select id="cr-${key}" aria-label="${label}">${options(items,ui[key])}</select></label>`;
-  return `${statStrip(stats,ui.preset)}
+  return `${career.jobs.length?statStrip(stats,ui.preset):''}
     <div class="toolbar cr-toolbar"><label class="search">${icon('search')}<input id="cr-query" type="search" aria-label="Tìm việc làm" placeholder="Tìm chức danh, công ty, kỹ năng…" value="${esc(ui.query)}"></label>
       ${select('bucket','Nhóm tin',[['fit','Tin nên xem'],['match','Đạt tiêu chí'],['stretch','Cân nhắc thêm'],['confirm','Cần xác nhận'],['saved','Đang quan tâm'],['excluded','Bị loại'],['all','Tất cả']])}
       ${select('mode','Hình thức làm việc',[['all','Mọi hình thức'],...Object.entries(workModes)])}

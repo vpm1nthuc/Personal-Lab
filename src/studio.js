@@ -39,7 +39,7 @@ export function studioIntro(title, subtitle, content, actions) {
   return `<div class="section-intro"><div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>${actions ? '<div class="actions">' + actions + '</div>' : ''}</div>${content}`;
 }
 
-const gameTypes = {chess:'Cờ vua', 'dream-town':'Cờ bàn', 'bong-vong':'Bóng đá', 'tram-do':'Dò mìn', 'ga-dem':'Phòng thủ'};
+const gameTypes = {chess:'Cờ vua', 'dream-town':'Cờ bàn', 'bong-vong':'Bóng đá', 'tram-do':'Dò mìn', 'ga-dem':'Phòng thủ', 'day-may':'Học máy'};
 
 function projectCover(project, game, id) {
   const inbox = project.asset === 'group-inbox';

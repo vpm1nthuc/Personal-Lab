@@ -21,5 +21,6 @@ function standaloneGame(directory, modules) {
 }
 standaloneGame('bong-vong', ['engine.js']);
 standaloneGame('tram-do', ['engine.js', 'fallback.js']);
+standaloneGame('day-may', ['engine.js']);
 const {buildPortable}=await import('./portable.mjs');
 buildPortable(out);

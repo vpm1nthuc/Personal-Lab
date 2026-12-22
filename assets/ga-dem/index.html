@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f6de">
 <meta name="description" content="Vườn Nhà, trò phòng thủ năm luống cỏ với đội mèo và chuột.">
-<title>Vườn Nhà · Biệt đội Mèo & Chuột</title>
+<title>Vườn Nhà · Phòng thủ khu vườn</title>
 <script id="game-core">
 'use strict';
 
@@ -72,6 +72,9 @@ const CONFIG = {
 const FIELD = CONFIG.field;
 const UNIT_KEYS = Object.keys(CONFIG.defenders);
 const ALL_LEVELS = [...CONFIG.levels, CONFIG.endless];
+const FIELD_SHAPES = { wide: { height: FIELD.height, cellH: FIELD.cellH }, tall: { height: 984, cellH: 172 } };
+// Portrait phones get taller rows. Only drawing and tap areas use the row height, so battles play the same.
+function shapeField(tall) { Object.assign(FIELD, FIELD_SHAPES[tall ? 'tall' : 'wide']); }
 const cellX = column => FIELD.x + (column + 0.5) * FIELD.cellW;
 const cellY = row => FIELD.y + (row + 0.5) * FIELD.cellH;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -645,6 +648,9 @@ dialog::backdrop { background: #09121ebf; }
   .shell.playing .seed canvas { width: min(100%, 38px); }
   .shell.playing .play-tools button { min-height: 32px; }
 }
+@media (min-height: 631px) {
+  .shell.playing:not(.tall) { width: min(100%, 1200px, max(430px, calc((100dvh - 232px) * 16 / 9 + 44px))); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
@@ -708,21 +714,37 @@ dialog::backdrop { background:#25463177; }
  .level .light svg {width:21px;height:21px;}
  .menu-footer {padding:10px;}
  .play-tools {gap:4px;}
+ .hero { min-height:0; display:block; padding-top:168px; border-radius:22px; }
+ .hero canvas { height:182px; object-position:76% 100%; }
+ .hero::before { inset:auto 0 0; height:calc(100% - 158px); background:linear-gradient(180deg,transparent,#fff5df 16px); }
+ .hero-copy { width:auto; padding:8px 16px 16px; }
+ .hero h1 { font-size:2.5rem; }
+ .hero h1 + p { margin-top:6px; max-width:none; }
 }
+.tall .stage { aspect-ratio:1120 / 984; }
+.tall .seed-bank { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.tall .seed { grid-template-columns:46px minmax(0,1fr); grid-template-rows:auto; text-align:left; justify-items:start; gap:5px; padding:3px 6px; min-height:56px; }
+.tall .seed canvas { width:46px; max-width:46px; }
+.tall .seed strong { font-size:.8rem; white-space:normal; }
+.tall .seed .wait { right:auto; left:4px; }
+.tall .seed .price { font-size:.78rem; }
+.tall .dock { grid-template-columns:minmax(0,1fr); gap:9px; }
+.tall .play-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.tall .play-tools button { min-height:44px; padding:4px 3px; font-size:.76rem; }
 </style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
   <defs>
     <symbol id="power-mark" viewBox="0 0 24 24"><path d="M13 1 3 14h8l-1 9 11-13h-8l1-9z" fill="currentColor"/></symbol>
-    <symbol id="rail-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="15" rx="4"/><path d="m7 17-3 5m13-5 3 5M5 9h14M8 21h8"/><path d="M9 13h.01m6 0h.01"/></g></symbol>
+    <symbol id="garden-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9c-6-9-10 2-3 2-5 5 4 9 4 2 5 5 9-3 2-3 3-6-5-8-3-1Z"/><path d="M12 15v7m0-2c-3 0-5-1-6-3m6 2c3 0 5-1 6-3"/></g></symbol>
     <symbol id="wrench-mark" viewBox="0 0 24 24"><path d="M20.7 4.5a6 6 0 0 1-7.5 8.4l-7 7a2 2 0 1 1-2.8-2.8l7-7A6 6 0 0 1 18.2 3L15 6.2l2.3 2.3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 <main id="shell" class="shell">
   <section id="menu" aria-labelledby="game-name">
     <header class="top">
-      <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#rail-mark"/></svg></span><strong>Biệt đội Mèo & Chuột</strong></div>
+      <div class="brand"><span class="mark"><svg aria-hidden="true"><use href="#garden-mark"/></svg></span><strong>Vườn Nhà</strong></div>
       <div class="toolbar"><button type="button" id="menu-sound" aria-pressed="false">Âm thanh</button><button type="button" data-help>Cách chơi</button></div>
     </header>
     <div class="hero">
@@ -1155,13 +1177,13 @@ function drawPlatform(g, themeName) {
       stroke(g,[[x+1,y+FIELD.cellH-1],[x+FIELD.cellW-1,y+FIELD.cellH-1]],'#91bb826e',2);
       stroke(g,[[x+1,y+2],[x+FIELD.cellW-1,y+2]],'#f3f6c97d',2);
       for(let k=0;k<3;k++) {
-        const dx=x+13+(seed+37*k)%75, dy=y+13+(seed+29*k)%73;
+        const dx=x+13+(seed+37*k)%75, dy=y+13+(seed+29*k)%(FIELD.cellH-28);
         stroke(g,[[dx-3,dy-3],[dx,dy+1],[dx+2,dy-4]],'#70a07145',1.8);
       }
-      if((row*9+col)%7===2) yardFlower(g,x+84,y+80,2.8,'#fcf4cd9a','#debe7488');
+      if((row*9+col)%7===2) yardFlower(g,x+84,y+FIELD.cellH-21,2.8,'#fcf4cd9a','#debe7488');
     }
     for(let k=0;k<3;k++) {
-      const xx=right+13+k*13, yy=y+20+(row*11+k*19)%59;
+      const xx=right+13+k*13, yy=y+20+(row*11+k*19)%(FIELD.cellH-42);
       oval(g,xx,yy,7,3,'#d6bb95');
     }
   }
@@ -1246,6 +1268,12 @@ class Renderer {
     this.deaths = [];
     this.waves = [];
     this.shake = 0;
+    this.repaint(theme);
+  }
+
+  repaint(theme) {
+    this.land.height = FIELD.height;
+    this.scale = FIELD.cellH > FIELD_SHAPES.wide.cellH ? 1.3 : 1;
     drawPlatform(this.land.getContext('2d'), theme);
   }
 
@@ -1328,7 +1356,7 @@ class Renderer {
     }
     this.drawForecast(world);
     for (const [row, units] of world.defenders.entries()) {
-      const y = cellY(row) + 20;
+      const y = cellY(row) + 20 * this.scale;
       if (world.rainUntil[row] > t) {
         const top = FIELD.y + row*FIELD.cellH;
         rounded(g,FIELD.x,top+2,FIELD.cellW*9,FIELD.cellH-4,12,'#ade6f177','#409dad',2);
@@ -1356,6 +1384,7 @@ class Renderer {
         const dying = actor.ghost;
         g.save();
         g.translate(actor.x, y);
+        g.scale(this.scale, this.scale);
         if (unit) {
           drawDefender(g,unit,t);
           this.health(unit.hp, unit.maxHp, -67, '#9cefc4');
@@ -1406,7 +1435,8 @@ class Renderer {
       }
       g.save();
       g.globalAlpha = success ? 0.56 : 0.32;
-      g.translate(cellX(column),cellY(row)+20);
+      g.translate(cellX(column),cellY(row)+20*this.scale);
+      g.scale(this.scale,this.scale);
       drawDefender(g,{ id:0, type:selection, hp:1,maxHp:1,recoilUntil:0,born:world.time },world.time);
       g.restore();
     }
@@ -1674,12 +1704,28 @@ function makeCards() {
   }
 }
 
-function makeTiles() {
+const upright = window.matchMedia('(orientation: portrait) and (max-width: 720px)');
+function fitField() {
+  const { y, cellH } = FIELD;
+  shapeField(upright.matches);
+  shell.classList.toggle('tall', upright.matches);
+  const place = point => { point.y = FIELD.y + (point.y - y) / cellH * FIELD.cellH; };
+  for (const orb of world?.orbs || []) { place(orb); if (orb.from) place(orb.from); }
   Object.assign(tiles.style, {
     left: FIELD.x / FIELD.width * 100 + '%', top: FIELD.y / FIELD.height * 100 + '%',
     width: FIELD.columns * FIELD.cellW / FIELD.width * 100 + '%',
     height: FIELD.lanes * FIELD.cellH / FIELD.height * 100 + '%',
   });
+}
+upright.addEventListener('change', () => {
+  fitField();
+  if (!world) return;
+  renderer.repaint(world.level.theme);
+  renderer.draw(world, pointer, selection);
+});
+
+function makeTiles() {
+  fitField();
   for (let row = 0; row < FIELD.lanes; row++) {
     for (let column = 0; column < FIELD.columns; column++) {
       const button = document.createElement('button');

@@ -10,6 +10,8 @@
 - Nút tải bản lưu bị lỗi trong Kho làm việc.
 - `npm run test:career:e2e`, đồng thời chạy trong `npm run test:e2e`.
 
+- Game **Dạy Máy**: mười bài huấn luyện một mạng nơ-ron chạy thật trong trình duyệt, từ chỉnh trọng số bằng tay đến nhận ra lúc máy học vẹt.
+- **Bóng Vòng** thêm 10 màn, tổng cộng 18. Sao của 8 màn cũ giữ nguyên.
 - Nút **Khôi phục dự án gốc** ở cuối trang chủ.
 - Thẻ dự án ghi rõ repo nào là fork.
 
@@ -18,6 +20,9 @@
 - Trang chủ đưa dự án lên trước trò chơi, dự án AI đứng đầu. Nút chính ở đầu trang là **Xem dự án**.
 - Tech Radar hiện ngay bản tổng hợp rồi thêm tin đọc trực tiếp. Lab không gọi các trang vốn chặn trình duyệt và ghi rõ tin nào lấy từ bản tổng hợp.
 - Career Lab: “Software Engineer” không còn kéo theo việc lập trình nhúng hoặc chỉ C++.
+- **Vườn Nhà**: bỏ tên cũ còn sót, sân cao hơn và thẻ dễ chạm hơn trên điện thoại dọc, phần điều khiển không còn bị cắt trên màn hình máy tính thấp.
+- Hàng tab trên điện thoại báo còn mục phía sau và luôn cuộn tới tab đang mở.
+- Workspace, AI Income và Career Lab đưa nội dung của bạn lên trước. Career Lab ẩn ô số khi chưa có tin.
 - Nhãn giao diện và trạng thái dùng tiếng Việt thống nhất. Dữ liệu đã lưu giữ nguyên.
 - Bỏ trang tổng quan cũ không còn đường vào và CSS không dùng.
 

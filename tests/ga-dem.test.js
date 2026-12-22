@@ -407,3 +407,16 @@ test('Rain charges once per credited pickup, heals one lane and slows enemies en
   advance(game, CONFIG.rain.duration);
   assert.ok(game.time > inside.slowUntil);
 });
+
+test('The tall portrait field changes drawing only, so a battle runs exactly the same', () => {
+  const run = tall => {
+    const box = vm.runInNewContext(source + '\n;({ GameState, FIELD, shapeField, cellY })');
+    box.shapeField(tall);
+    assert.ok(box.cellY(4) + box.FIELD.cellH / 2 < box.FIELD.height);
+    const game = new box.GameState('firefly', () => 0.5);
+    game.place('scout', 2, 1);
+    for (let i = 0; i < 2400; i++) game.step(DT);
+    return { phase: game.phase, kills: game.kills, wave: game.wave, enemies: game.enemies.flat().map(e => [e.type, e.row, e.x, e.hp]) };
+  };
+  assert.equal(JSON.stringify(run(true)), JSON.stringify(run(false)));
+});

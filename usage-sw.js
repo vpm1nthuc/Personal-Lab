@@ -1,7 +1,7 @@
-const cacheName='lab-usage-shell-v5';
+const cacheName='lab-usage-shell-v6';
 const shell=['/','/index.html','/favicon.svg','/manifest.webmanifest','/assets/usage-icon-192.png','/assets/usage-icon-512.png','/assets/studio/lucide.svg',
   ...['main','studio','workspace','ai-usage','career'].map(x=>'/styles/'+x+'.css'),
-  ...['main','store','core','data','catalog','studio','ui','assets','portable','api','income','calendar','focus',
+  ...['main','store','core','data','catalog','studio','ui','tabs','assets','portable','api','income','calendar','focus',
       'groups','group-ai','group-core','workspace','workspace-controller','ai-usage','ai-usage-core','ai-usage-push',
       'capcut-bridge','capcut-ui','claude',
       'career',...['model','view','text','skills','import','sources','filter','match','evidence','cv','letters','tracker','ai'].map(x=>'career-'+x)].map(x=>'/src/'+x+'.js'),

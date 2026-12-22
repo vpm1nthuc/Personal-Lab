@@ -6,7 +6,7 @@ Personal AI Lab là ứng dụng web cá nhân để quản lý dự án, theo d
 
 | Khu vực | Công dụng |
 | --- | --- |
-| Projects & Games | Quản lý dự án, đồng bộ metadata repo GitHub công khai và chơi các game như Góc Cờ, Phố Mộng Mơ, Trạm Dò, Bóng Vòng và Ga Đêm. |
+| Projects & Games | Quản lý dự án, đồng bộ metadata repo GitHub công khai và chơi các game như Góc Cờ, Phố Mộng Mơ, Trạm Dò, Bóng Vòng, Vườn Nhà và Dạy Máy. |
 | Tech Radar | Theo dõi nguồn công khai qua RSS/Atom, Hacker News, DEV và GitHub Releases. |
 | AI Income | Đọc nghiên cứu có dẫn nguồn, ghi số liệu thử nghiệm, mở CapCut Revenue Engine và nhập tác vụ đã duyệt. |
 | Hộp thư nhóm | Tổ chức nội dung cần xử lý. Có cầu nối Google Apps Script tùy chọn. |
@@ -45,7 +45,7 @@ SQLite, ảnh, biên nhận, sổ tiền và mã ghép tiếp tục lưu trong e
 
 Vercel đọc `vercel.json`, tạo bản build bằng `npm run build` và phục vụ `dist/`. Bản web chính chạy với cấu hình mặc định của repo. Web Push và cầu nối Gmail cần cấu hình riêng khi sử dụng. [Hướng dẫn triển khai và chuyển dữ liệu](docs/DEPLOYMENT.md)
 
-Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game độc lập được tạo trong `dist/assets/`, gồm `pho-mong-mo.html`, `bong-vong.html` và `tram-do.html`. [Luật chơi Phố Mộng Mơ](docs/DREAM_TOWN.md)
+Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game độc lập được tạo trong `dist/assets/`, gồm `pho-mong-mo.html`, `bong-vong.html`, `tram-do.html` và `day-may.html`. [Luật chơi Phố Mộng Mơ](docs/DREAM_TOWN.md)
 
 ## Cấu trúc và dữ liệu
 

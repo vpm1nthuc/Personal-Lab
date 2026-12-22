@@ -5,8 +5,9 @@ export const assetPaths = Object.freeze({
   'bong-vong': './assets/bong-vong/index.html',
   'tram-do': './assets/tram-do/index.html',
   'ga-dem': './assets/ga-dem/index.html',
+  'day-may': './assets/day-may/index.html',
 });
-const gameCovers = new Map([['chess','chess'], ['dream-town','town'], ['bong-vong','football'], ['tram-do','sonar'], ['ga-dem','rail']]);
+const gameCovers = new Map([['chess','chess'], ['dream-town','town'], ['bong-vong','football'], ['tram-do','sonar'], ['ga-dem','rail'], ['day-may','neuron']]);
 const storyCovers = new Set(['chess', 'town', 'football', 'sonar']);
 const allCovers = new Set([...gameCovers.values(), 'vision', 'mood', 'code']);
 
@@ -85,6 +86,15 @@ export function migrateCatalog(state, seeds) {
     if (entry) {
       if (!state.projects.some(project => project.id === entry.id)) state.projects.unshift(globalThis.structuredClone(entry));
       state.catalogRevision = 12;
+    }
+  }
+  if ((state.catalogRevision || 0) < 13) {
+    const entry = seeds.find(project => project.id === 'day-may');
+    if (entry) {
+      if (!state.projects.some(project => project.id === entry.id)) state.projects.unshift(globalThis.structuredClone(entry));
+      const puzzle = state.projects.find(project => project.id === 'bong-vong');
+      if (puzzle?.description) puzzle.description = puzzle.description.replace(' 8 màn, có gợi ý', ' 18 màn, có gợi ý');
+      state.catalogRevision = 13;
     }
   }
   return state;

@@ -4,8 +4,8 @@ import { LEVELS, simulate, bestPlan, starsFor } from '../assets/bong-vong/engine
 import { migrateCatalog } from '../src/catalog.js';
 import { validateBackup } from '../src/store.js';
 
-test('All eight football puzzles can earn three stars from an empty plan', () => {
-  assert.equal(LEVELS.length, 8);
+test('All football puzzles can earn three stars from an empty plan', () => {
+  assert.equal(LEVELS.length, 18);
   for (const level of LEVELS) {
     const plan = bestPlan(level);
     assert.ok(plan, level.name);
@@ -14,6 +14,25 @@ test('All eight football puzzles can earn three stars from an empty plan', () =>
     assert.equal(play.ring, level.gates.length, level.name);
     assert.equal(starsFor(level, play, plan.rotations), 3, level.name);
     assert.deepEqual(play, plan.play);
+  }
+});
+
+test('Added puzzles need every ring, their full number of turns and any wait they announce', () => {
+  for (const level of LEVELS.slice(8)) {
+    const cells = [level.start, ...level.gates, ...level.pads].map(p => p.x + ',' + p.y);
+    for (const wall of level.walls) assert.ok(!cells.includes(wall.x + ',' + wall.y), level.name);
+    let fewest = Infinity;
+    const waits = new Set();
+    for (let code = 0; code < 3 ** level.pads.length; code++) {
+      const rotations = level.pads.map((_, i) => [0, -1, 1][Math.floor(code / 3 ** i) % 3]);
+      for (let aim = 0; aim < 3; aim++) for (let delay = 0; delay <= (level.delays ? 2 : 0); delay++) {
+        if (simulate(level, aim, rotations, delay).outcome !== 'goal') continue;
+        fewest = Math.min(fewest, rotations.filter(Boolean).length);
+        waits.add(delay);
+      }
+    }
+    assert.equal(fewest, level.par, level.name);
+    if (level.delays) assert.ok(!waits.has(0), level.name);
   }
 });
 

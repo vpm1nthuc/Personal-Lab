@@ -311,7 +311,7 @@ function animate(time) {
     medals[stage] = Math.max(medals[stage], stars);
     const detail = stars < 3
       ? ' Ba sao cần tối đa ' + level.par + ' chốt rẽ và ' + level.best + ' bước bóng.'
-      : stage === LEVELS.length - 1 ? ' Bạn đã ghi bàn ở sân chung kết!' : '';
+      : stage === LEVELS.length - 1 ? ' Bạn đã ghi bàn ở trận siêu cúp!' : '';
     say('Vào lưới! ' + '★'.repeat(stars) + ' · ' + result.steps + ' bước bóng.' + detail, 'goal');
     tone([523, 659, 784, 1047]);
     if (!reduceMotion.matches) $('.pitch').animate([{ boxShadow: '0 0 45px #dbfa8aaa' }, { boxShadow: '0 0 22px #ad91ef22' }], { duration: 780 });

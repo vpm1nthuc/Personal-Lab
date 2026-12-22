@@ -68,6 +68,15 @@ dialog li + li { margin-top: 8px; }
 .level-list { display: grid; gap: 7px; padding-top: 12px; }
 .level-list button { display: flex; text-align: left; justify-content: space-between; gap: 8px; }
 .level-list span:last-child { color: var(--lime); white-space: nowrap; }
+@media (max-width: 759px) {
+  .playfield { width: min(100%, max(236px, calc((100dvh - var(--rest, 430px)) * .82)), 480px); }
+  .layout:has(#delays:not([hidden])) { --rest: 498px; }
+  .controls { display: flex; flex-wrap: wrap; }
+  .controls > :is(fieldset, .feedback, .record) { flex: 1 0 100%; }
+  .secondary { display: contents; }
+  .secondary button { flex: 1 1 0; min-height: 48px; }
+  .launch { flex: 1.5 1 0; padding: 4px; font-size: .92rem; }
+}
 @media (min-width: 760px) {
   .layout { grid-template-columns: minmax(175px, 1fr) minmax(280px, 480px) minmax(175px, 1fr); align-items: center; gap: clamp(14px, 3vw, 36px); padding-block: 20px; }
   .intro { grid-template-columns: 1fr; align-content: start; }

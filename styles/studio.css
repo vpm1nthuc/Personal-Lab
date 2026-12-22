@@ -262,10 +262,12 @@ textarea, .form-field input, .form-field select, .form-field textarea { border-r
 main[data-page="radar"] { --page-art: url("../assets/studio/radar.svg"); --page-wash: #213e35; --page-highlight: #b5e5be; }
 main[data-page="income"] { --page-art: url("../assets/studio/income.svg"); --page-wash: #3b382a; --page-highlight: #ecd19f; }
 main[data-page="workspace"] { --page-art: url("../assets/studio/workspace.svg"); --page-wash: #293c35; --page-highlight: #d1dcb9; }
+main[data-page="career"] { --page-art: url("../assets/studio/career.svg"); --page-wash: #20393c; --page-highlight: #b3dde0; }
 main[data-page="groups"] { --page-art: url("../assets/studio/inbox.svg"); --page-wash: #19443e; --page-highlight: #b6e5d2; }
 :root[data-theme="light"] main[data-page="radar"] { --page-wash: #daeada; --page-highlight: #396c4d; }
 :root[data-theme="light"] main[data-page="income"] { --page-wash: #f1e7ce; --page-highlight: #785624; }
 :root[data-theme="light"] main[data-page="workspace"] { --page-wash: #e3eadd; --page-highlight: #546b48; }
+:root[data-theme="light"] main[data-page="career"] { --page-wash: #dceaea; --page-highlight: #2c666c; }
 :root[data-theme="light"] main[data-page="groups"] { --page-wash: #dcebe1; --page-highlight: #286d55; }
 .studio-shell .section-intro {
   min-width: 0; display: grid; align-content: center; justify-items: start; justify-content: stretch;
@@ -291,6 +293,8 @@ main[data-page="groups"] .ib-head::after {
 .panel, .opportunity-list, .task-board > section { border-radius: var(--radius); border-color: var(--stroke); }
 .panel h2, .panel-head h2 { font-size: clamp(1.17rem, 1.8vw, 1.5rem); font-weight: 650; letter-spacing: -.036em; }
 .panel h3 { font-weight: 650; }
+.studio-shell .button-line { align-items: center; }
+.studio-shell .button-line > .text-link { margin: 0; }
 .panel .help-text, .help-text, .empty { font-size: .88rem; line-height: 1.66; }
 .studio-shell .filter-row { gap: 7px; }
 .studio-shell .filter-row :is(.btn,.chip-btn) { border-radius: 999px; font-size: .84rem; min-height: 38px; }

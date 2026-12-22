@@ -18,7 +18,7 @@ export function buildPortable(dist) {
   for(const file of ['data/seed-projects.json','data/news.json','assets/studio/inbox.svg',
     'assets/group-inbox/mail-bridge.gs','assets/group-inbox/Facebook_Comment_Assistant.zip',
     'assets/goc-co.html','assets/ga-dem/index.html'])add(file);
-  for(const [id,built] of [['dream-town','pho-mong-mo'],['tram-do','tram-do'],['bong-vong','bong-vong']])
+  for(const [id,built] of [['dream-town','pho-mong-mo'],['tram-do','tram-do'],['bong-vong','bong-vong'],['day-may','day-may']])
     add('assets/'+id+'/index.html','assets/'+built+'.html');
   const styles=['main','studio','workspace','ai-usage','career'].map(name=>fs.readFileSync(path.join(dist,'styles',name+'.css'),'utf8')
     .replace(/url\(\s*(["']?)([^)'"]+)\1\s*\)/g,(original,_q,url)=>{
