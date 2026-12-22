@@ -1,7 +1,7 @@
 // Rule-based screening against the user's criteria, and duplicate detection.
 import {canonical} from './core.js';
 import {fold, squeeze} from './career-text.js';
-import {afterApply, closedStages, beforeApply} from './career-model.js';
+import {closedStages, beforeApply} from './career-model.js';
 
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const hasWord = (folded, term) => {
@@ -22,11 +22,18 @@ export function titleTokens(value) {
   for (const [pattern,to] of synonyms) text = text.replace(pattern,String(to));
   return new Set(text.replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean));
 }
+// "Software Engineer" on its own should not bring in embedded and C++ openings. A role that
+// names the field ("Embedded Software Engineer") still does, and so does a title that also
+// names a web or AI stack.
+const deviceField = ['embedded','firmware','cpp','bootloader','autosar','rtos','telematics','hmi','fpga','plc','nhung'];
+const otherStack = ['python','backend','fullstack','web','cloud','data','java','ai','ml','llm','genai'];
+const deviceOnly = tokens => deviceField.some(word=>tokens.has(word)) && !otherStack.some(word=>tokens.has(word));
 const optional = new Set(['applied','application']);
 function roleFits(tokens, role) {
   const need = [...titleTokens(role)].filter(word=>!optional.has(word));
   // A tester of AI products is a QA opening, not an AI engineering one.
   if (tokens.has('qa') && !need.includes('qa')) return false;
+  if (deviceOnly(tokens) && need.every(word=>word==='software'||word==='eng')) return false;
   return need.length>0 && need.every(word=>tokens.has(word) || (word==='eng' && tokens.has('intern') && !tokens.has('analyst')) ||
     (word==='ai' && (tokens.has('genai')||tokens.has('llm'))) || (word==='genai' && tokens.has('llm')));
 }
@@ -73,7 +80,8 @@ export function screenJob(job, criteria, today) {
   }
   const role = criteria.excludedRoles.find(word=>hasWord(title,word));
   if (role && !(role==='Designer' && priority)) excluded.push('Vị trí loại trừ: '+role);
-  if (!priority && !role) notes.push('Chức danh ngoài danh sách ưu tiên');
+  if (!priority && !role && deviceOnly(titleTokens(job.title))) excluded.push('Lập trình nhúng/C++, ngoài các vị trí đã chọn');
+  else if (!priority && !role) notes.push('Chức danh ngoài danh sách ưu tiên');
 
   if (job.deadline && job.deadline < today) excluded.push('Đã hết hạn ngày '+job.deadline.split('-').reverse().join('/'));
   else if (job.status==='expired') excluded.push('Đã đánh dấu hết hạn');
@@ -212,4 +220,3 @@ export function expireJobs(jobs, today, now=new Date().toISOString()) {
   });
   return changed ? next : jobs;
 }
-export const isActive = job => afterApply.has(job.status);

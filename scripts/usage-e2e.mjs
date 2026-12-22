@@ -47,8 +47,8 @@ try{
     await page.getByLabel('Tên hồ sơ riêng').fill('AI Lab E2E');
     await page.getByLabel('Mục tiêu cuối').fill('Giữ dữ liệu cá nhân trên thiết bị');
     await getButton(page,'Lưu').click();
-    await getButton(page,'Thêm milestone').click();
-    await page.getByLabel('Tên milestone').fill('Kiểm thử');
+    await getButton(page,'Thêm mốc').click();
+    await page.getByLabel('Tên mốc').fill('Kiểm thử');
     await getButton(page,'Lưu').click();
     await getButton(page,'Thêm task').click();
     await page.getByLabel('Tên task').fill('Kiểm tra replay');
@@ -88,14 +88,14 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
     await page.clock.setFixedTime(new Date(when+46*MIN));
     await pane(page,'Tổng quan').click();
-    await expect(page.getByText('STALE · cần xác nhận',{exact:true})).toHaveCount(1);
+    await expect(page.getByText('Đã cũ · cần xác nhận',{exact:true})).toHaveCount(1);
     assert.deepEqual(errors,[]);
     if(label==='desktop'){
       await page.evaluate(async()=>{const reg=await navigator.serviceWorker.register('/usage-sw.js');if(!reg.active)await navigator.serviceWorker.ready});
       await context.setOffline(true);
       await page.reload();
       await expect(page.getByRole('heading',{name:'AI Usage & Workflow Center'})).toBeVisible();
-      await expect(page.getByText('STALE · cần xác nhận',{exact:true})).toHaveCount(1);
+      await expect(page.getByText('Đã cũ · cần xác nhận',{exact:true})).toHaveCount(1);
       await context.setOffline(false);
     }
     console.log(label+' · passed');

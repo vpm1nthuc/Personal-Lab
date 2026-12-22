@@ -10,6 +10,17 @@
 - Nút tải bản lưu bị lỗi trong Kho làm việc.
 - `npm run test:career:e2e`, đồng thời chạy trong `npm run test:e2e`.
 
+- Nút **Khôi phục dự án gốc** ở cuối trang chủ.
+- Thẻ dự án ghi rõ repo nào là fork.
+
+### Thay đổi
+
+- Trang chủ đưa dự án lên trước trò chơi, dự án AI đứng đầu. Nút chính ở đầu trang là **Xem dự án**.
+- Tech Radar hiện ngay bản tổng hợp rồi thêm tin đọc trực tiếp. Lab không gọi các trang vốn chặn trình duyệt và ghi rõ tin nào lấy từ bản tổng hợp.
+- Career Lab: “Software Engineer” không còn kéo theo việc lập trình nhúng hoặc chỉ C++.
+- Nhãn giao diện và trạng thái dùng tiếng Việt thống nhất. Dữ liệu đã lưu giữ nguyên.
+- Bỏ trang tổng quan cũ không còn đường vào và CSS không dùng.
+
 ### Bảo mật
 
 - Trang chính có Content-Security-Policy, không cho chạy script nội tuyến.
@@ -18,6 +29,8 @@
 
 ### Sửa
 
+- Career Lab không còn đọc ngân sách đào tạo, ăn trưa, đi lại thành mức lương; tin đã lưu được sửa khi mở Lab.
+- Các chỗ chữ dính số trong AI Income và Tech Radar.
 - Làm mới kho tin Tech Radar (bản trước dừng ở 20/11/2026).
 - Nâng `cross-spawn` để vá lỗ hổng trong công cụ phát triển.
 - `LAB_ORIGIN` mẫu của Worker nhắc việc trỏ tới địa chỉ Vercel hiện tại.

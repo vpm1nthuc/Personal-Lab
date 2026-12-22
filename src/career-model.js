@@ -3,7 +3,7 @@
 // an older Lab build keeps the unknown key untouched and a rollback loses nothing.
 import {cleanLink} from './core.js';
 import {isClock, isDay} from './calendar.js';
-import {cleanText, squeeze, validEmail} from './career-text.js';
+import {cleanText, isPerk, parseSalary, squeeze, validEmail} from './career-text.js';
 import {validateOutput} from './career-ai.js';
 
 export const careerSchema = 1;
@@ -111,7 +111,9 @@ export function normalizeJob(input) {
   return {
     id, company:text(raw.company,200), title:text(raw.title,240) || 'Chưa rõ chức danh', description:long(raw.description,limits.description),
     requirements:long(raw.requirements,6000), location:text(raw.location,300), workMode:pick(raw.workMode,workModes,'unknown'),
-    employmentType:pick(raw.employmentType,employmentTypes,'unknown'), level:text(raw.level,80), experience:experience(raw.experience), salary:salary(raw.salary),
+    employmentType:pick(raw.employmentType,employmentTypes,'unknown'), level:text(raw.level,80), experience:experience(raw.experience),
+    // Earlier versions could store a training budget as the salary. Read the post again in that case.
+    salary:salary(isPerk(raw.salary?.text) ? parseSalary(raw.description) : raw.salary),
     allowance:pick(raw.allowance,allowanceNames,'unknown'), allowanceText:text(raw.allowanceText,160),
     postedAt:day(raw.postedAt), deadline:day(raw.deadline), discoveredAt, verifiedAt:stamp(raw.verifiedAt), closedAt:stamp(raw.closedAt),
     url:cleanLink(raw.url), email:validEmail(raw.email), contact:text(raw.contact,240), reliability:pick(raw.reliability,reliabilityNames,'manual'),

@@ -1,14 +1,14 @@
 import {assetUrl} from './assets.js';
 import {esc} from './ui.js';
 import {coverPathFor, isGame} from './catalog.js';
-import {stale} from './core.js';
+import {stale, statusNames} from './core.js';
 import {claudeLinks} from './claude.js';
 
 export function studioIcon(id, size = 18) {
   return `<svg class="studio-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="${globalThis.__labAsset ? '' : './assets/studio/lucide.svg'}#${id}"></use></svg>`;
 }
 
-const plusProject = `<button class="btn btn-hero-secondary" type="button" data-action="addProject" aria-label="+ Project / Game">${studioIcon('plus',17)}Thêm dự án</button>`;
+const plusProject = `<button class="btn btn-hero-secondary" type="button" data-action="addProject" aria-label="Thêm dự án">${studioIcon('plus',17)}Thêm dự án</button>`;
 
 const wordmark = `<a class="brand" href="#/repos" aria-label="Personal AI Lab, trang chủ"><span class="studio-brand-mark" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28" fill="none"><path d="M6 21.4v-10L14.9 20l8.9-8.6v10" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.6 8.5 1.4-2.4 1.4 2.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Personal AI Lab<span class="brand-period">.</span></b></a>`;
 const routeNames = {repos:'Dự án & trò chơi', radar:'Tech Radar', income:'AI Income', workspace:'Workspace', groups:'Hộp thư nhóm',usage:'AI Usage & Workflow',career:'Career Lab'};
@@ -59,14 +59,15 @@ export function studioProjectCard(p, helpers) {
   const game = isGame(p), id = esc(p.id);
   const actionId = `data-id="${id}"`;
   const status = [
-    !game && p.status && `<span class="studio-status">${esc(p.status)}</span>`,
+    !game && p.status && `<span class="studio-status">${esc(statusNames[p.status] || p.status)}</span>`,
+    p.fork && '<span>Fork</span>',
     p.private && '<span>Riêng tư</span>',
     stale(p) && '<span>Cần xem lại</span>',
     p.newUpdate && '<span>Cập nhật mới</span>'
   ].filter(Boolean).join('');
   const technologies = (p.tech || []).slice(0, 3).map(t => `<span>${esc(t)}</span>`).join('');
   const sources = [
-    link(p.repo, 'Repository'), !game && link(p.url, 'Mở sản phẩm'), link(p.docs, 'Tài liệu')
+    link(p.repo, 'Mã nguồn'), !game && link(p.url, 'Mở sản phẩm'), link(p.docs, 'Tài liệu')
   ].filter(Boolean).join('');
   const canLaunch = Boolean(p.html || p.asset || (game && p.url));
   const edit = button(studioIcon('more',20), 'projectEdit', 'mini studio-edit', `${actionId} aria-label="Sửa ${esc(p.name)}" title="Sửa dự án"`);
@@ -88,33 +89,33 @@ export function studioProjectCard(p, helpers) {
 
 function homeHero() {
   return `<section class="studio-hero" aria-labelledby="studio-name"><div class="studio-hero-art" aria-hidden="true"></div>
-    <div class="studio-hero-copy"><span class="studio-location">${studioIcon('pin',14)}Ho Chi Minh City, Vietnam</span>
+    <div class="studio-hero-copy"><span class="studio-location">${studioIcon('pin',14)}TP. Hồ Chí Minh, Việt Nam</span>
       <h1 id="studio-name">Vũ Phạm <span>Minh Thức</span></h1>
       <p>AI/ML Engineer <span aria-hidden="true">·</span> LLM &amp; AI Agents</p>
-      <div class="hero-actions"><a class="btn btn-hero-primary" href="#/groups">${studioIcon('groups',18)}Hộp thư nhóm${studioIcon('go',16)}</a>${plusProject}</div>
+      <div class="hero-actions"><button class="btn btn-hero-primary" type="button" data-action="showProjects">${studioIcon('folder',18)}Xem dự án${studioIcon('go',16)}</button>${plusProject}</div>
     </div></section>`;
 }
 
 function collectionSection({id, all, visible}, expanded, card) {
   const games = id === 'games';
   const count = all.length;
-  const expand = count > 3 ? `<button class="btn collection-more" type="button" data-action="expandCatalog" data-group="${id}" aria-expanded="${Boolean(expanded[id])}" aria-controls="grid-${id}">${expanded[id] ? 'Thu gọn' : 'See more'}<span class="more-locale">${expanded[id] ? '' : ' · Xem tất cả'}</span>${studioIcon(expanded[id] ? 'collapse' : 'go',16)}</button>` : '';
+  const expand = count > 3 ? `<button class="btn collection-more" type="button" data-action="expandCatalog" data-group="${id}" aria-expanded="${Boolean(expanded[id])}" aria-controls="grid-${id}">${expanded[id] ? 'Thu gọn' : 'Xem tất cả'}${studioIcon(expanded[id] ? 'collapse' : 'go',16)}</button>` : '';
   return `<section class="catalog-section" id="catalog-${id}" aria-labelledby="title-${id}">
-    <div class="catalog-heading"><div class="collection-title"><span class="collection-mark">${studioIcon(games ? 'game' : 'folder',22)}</span><h2 id="title-${id}">${games ? 'Góc trò chơi' : 'Dự án GitHub'}</h2><span class="collection-count">${count}</span></div>${expand}</div>
+    <div class="catalog-heading"><div class="collection-title"><span class="collection-mark">${studioIcon(games ? 'game' : 'folder',22)}</span><h2 id="title-${id}" tabindex="-1">${games ? 'Góc trò chơi' : 'Dự án AI & GitHub'}</h2><span class="collection-count">${count}</span></div>${expand}</div>
     <div class="project-grid catalog-grid" id="grid-${id}">${visible.map(card).join('') || '<p class="empty">Chưa có mục phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.</p>'}</div>
   </section>`;
 }
 
 export function studioHome({groups, expanded, card, projects, statuses, status, category, query, syncing, githubSyncAt, date}) {
-  const option = (value, current) => `<option value="${esc(value)}"${current === value ? ' selected' : ''}>${esc(value)}</option>`;
+  const option = (value, current, label = value) => `<option value="${esc(value)}"${current === value ? ' selected' : ''}>${esc(label)}</option>`;
   const categories = [...new Set(projects.map(p => p.category).filter(Boolean))];
   return `${homeHero()}<div class="studio-toolbar toolbar" aria-label="Bộ lọc dự án">
-    <label class="search">${studioIcon('search',19)}<input id="project-query" aria-label="Tìm project" type="search" placeholder="Tìm game, dự án, công nghệ…" value="${esc(query)}"></label>
-    <select id="project-status" aria-label="Lọc trạng thái"><option value="all">Mọi trạng thái</option>${statuses.map(v => option(v,status)).join('')}</select>
+    <label class="search">${studioIcon('search',19)}<input id="project-query" aria-label="Tìm dự án" type="search" placeholder="Tìm game, dự án, công nghệ…" value="${esc(query)}"></label>
+    <select id="project-status" aria-label="Lọc trạng thái"><option value="all">Mọi trạng thái</option>${statuses.map(v => option(v,status,statusNames[v])).join('')}</select>
     <select id="project-category" aria-label="Lọc lĩnh vực"><option value="all">Mọi lĩnh vực</option>${categories.map(v => option(v,category)).join('')}</select>
   </div>${groups.map(g => collectionSection(g,expanded,card)).join('')}
-  <div class="studio-source-tools"><div><span class="studio-source-symbol">${studioIcon('git',20)}</span><div><strong>Nguồn GitHub</strong><small>${githubSyncAt ? 'Đồng bộ gần nhất ' + esc(date(githubSyncAt)) : 'Đồng bộ repository công khai'}</small></div></div>
-    <div class="studio-sync-actions"><button type="button" class="btn btn-quiet" data-action="syncGithub"${syncing ? ' disabled' : ''}>${studioIcon('sync',15)}${syncing ? 'Đang đồng bộ…' : 'Đồng bộ GitHub'}</button><button type="button" class="text-btn" data-action="githubUser">Kết nối GitHub</button></div></div>`;
+  <div class="studio-source-tools"><div><span class="studio-source-symbol">${studioIcon('git',20)}</span><div><strong>Nguồn GitHub</strong><small>${githubSyncAt ? 'Đồng bộ gần nhất ' + esc(date(githubSyncAt)) : 'Đồng bộ các dự án công khai'}</small></div></div>
+    <div class="studio-sync-actions"><button type="button" class="btn btn-quiet" data-action="syncGithub"${syncing ? ' disabled' : ''}>${studioIcon('sync',15)}${syncing ? 'Đang đồng bộ…' : 'Đồng bộ GitHub'}</button><button type="button" class="text-btn" data-action="githubUser">Kết nối GitHub</button><button type="button" class="text-btn" data-action="restoreProjects">Khôi phục dự án gốc</button></div></div>`;
 }
 
 export function enableStudioMotion() {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {parseJobInput, suspicious} from '../src/career-import.js';
 import {parseSalary, parseDay, parseAllowance, parseExperience} from '../src/career-text.js';
 import {defaultCareer, defaultCriteria, defaultWeights, normalizeEvidence, normalizeJob, normalizeWeights} from '../src/career-model.js';
-import {compareJobs, expireJobs, mergeJobs, remoteEligibility, screenJob, urlKey, verifyListed} from '../src/career-filter.js';
+import {compareJobs, expireJobs, matchesRole, mergeJobs, remoteEligibility, screenJob, urlKey, verifyListed} from '../src/career-filter.js';
 import {matchJob} from '../src/career-match.js';
 import {adapters, fetchSource, sourceDue} from '../src/career-sources.js';
 
@@ -52,6 +52,30 @@ test('A post without deadline or salary keeps both empty', () => {
   assert.equal(parseSalary('Lương: thỏa thuận'),null);
   assert.equal(parseDay('Hạn nộp 15/01'),'');
 });
+test('A training, meal or travel budget is not a salary', () => {
+  const perk = '- Personal learning and development budget of USD 2,000 per year';
+  for (const line of [perk,'Travel allowance: $500','Phụ cấp ăn trưa 730.000 VND','Ngân sách đào tạo 10 triệu/năm']) assert.equal(parseSalary(line),null,line);
+  assert.equal(parseSalary(perk+'\nSalary: $1,000 - $1,500 per month').max,1500);
+  assert.equal(parseSalary('Lương 15 triệu, hỗ trợ chứng chỉ').min,15e6);
+  assert.equal(parseSalary('Trợ cấp thực tập 4 triệu/tháng').min,4e6);
+  // A record saved by an earlier version drops the wrong figure and picks up the real one if stated.
+  const wrong = {min:2000,max:2000,currency:'USD',period:'year',text:perk};
+  assert.equal(normalizeJob({title:'AI Engineer',salary:wrong,description:perk}).salary,null);
+  assert.equal(normalizeJob({title:'AI Engineer',salary:wrong,description:perk+'\nLương: 20 triệu'}).salary.min,20e6);
+  assert.equal(normalizeJob({title:'AI Engineer',salary:{min:1000,max:1000,currency:'USD',period:'month',text:'1000 USD'}}).salary.min,1000);
+});
+
+test('“Software Engineer” does not bring in embedded or C++ openings unless a role asks for them', () => {
+  const criteria = defaultCriteria();
+  for (const title of ['Embedded Software Engineer','HMI Software Developer (C++)','Software Engineer - Telematics','Flash Bootloader Software Engineer','C/C++ Software Developer','Kỹ sư phần mềm nhúng'])
+    assert.equal(matchesRole(title,criteria),false,title);
+  for (const title of ['Software Engineer','Software Engineer (Python/C++)','Backend Software Engineer, C++','Computer Vision Engineer (C++)','Embedded AI Engineer','Python Backend Developer'])
+    assert.equal(matchesRole(title,criteria),true,title);
+  assert.equal(matchesRole('Embedded Software Engineer',{...criteria,secondaryRoles:['Embedded Software Engineer']}),true);
+  const saved = normalizeJob({title:'Embedded Software Engineer',company:'X',location:'Hồ Chí Minh'});
+  assert.match(screenJob(saved,criteria,'2026-12-22').excluded.join(),/nhúng/);
+});
+
 test('JobPosting data in saved HTML and a bookmarklet capture are both read', () => {
   const ld = {'@type':'JobPosting',title:'LLM Engineer',hiringOrganization:{name:'Acme &amp; Co'},description:'<p>Build with <b>Python</b></p>',validThrough:'2027-02-01',employmentType:'FULL_TIME',
     jobLocation:{address:{addressLocality:'Hồ Chí Minh',addressCountry:'VN'}},baseSalary:{currency:'USD',value:{minValue:800,maxValue:1200,unitText:'MONTH'}},url:'https://jobs.example.com/1'};

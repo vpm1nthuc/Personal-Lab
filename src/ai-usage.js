@@ -13,9 +13,10 @@ const panes={overview:'Tổng quan', projects:'Dự án', workflow:'Hàng công 
 const modes={confirm:'Cập nhật hai số liệu từ Claude để nhận đề xuất theo usage.',schedule:'Ngoài khung giờ rảnh đã chọn.',
   weekly:'Hạn mức tuần thấp. Ưu tiên việc khẩn hoặc gần deadline.',reserve:'Giữ dung lượng cho việc đang chạy và kiểm thử/sửa lỗi.',
   near:'Gần reset và vẫn có thời gian dành cho một việc đã sẵn sàng.',normal:'Ưu tiên theo giá trị, deadline, thời gian rảnh và dung lượng dự phòng.'};
-const statusLabels={UNKNOWN:'Chưa có dữ liệu',FRESH:'Tự nhập · còn mới',STALE:'STALE · cần xác nhận',ESTIMATE:'Ước tính · không dùng để nhắc'};
+const statusLabels={UNKNOWN:'Chưa có dữ liệu',FRESH:'Tự nhập · còn mới',STALE:'Đã cũ · cần xác nhận',ESTIMATE:'Ước tính · không dùng để nhắc'};
 const evidenceLabels={unverified:'Chưa có bằng chứng',ai:'AI báo đã làm',human:'Người dùng đã nghiệm thu',tested:'Test pass có bằng chứng'};
-const testLabels={unknown:'Chưa xác nhận',pass:'Pass',fail:'Fail'};
+const testLabels={unknown:'Chưa xác nhận',pass:'Đạt',fail:'Chưa đạt'};
+const stageNames={BACKLOG:'Chờ xếp',READY:'Sẵn sàng',IN_PROGRESS:'Đang làm',TESTING:'Đang kiểm thử',NEEDS_REVIEW:'Cần duyệt',BLOCKED:'Bị chặn',FAILED:'Thất bại',DONE:'Hoàn thành'};
 const newStamp=()=>new Date().toISOString();
 const btn=(label,action,cls='',id='')=>`<button type="button" class="btn ${cls}" data-action="usage:${action}"${id?` data-id="${esc(id)}"`:''}>${esc(label)}</button>`;
 const route=(view='',id='')=>'#/usage'+(view?'?view='+view:'')+(id?'&task='+encodeURIComponent(id):'');
@@ -109,7 +110,7 @@ export function createUsage(api) {
     return rows.length?`<details><summary>Xem ${rows.length} mốc gần nhất</summary>${rows.map(x=>`<p><strong>${esc(x.label)} · ${x.remaining}%</strong> ·
       ${x.provider==='codex'?'Codex (cũ) · ':''}${esc({manual:'Tự nhập',copied:'Đã đối chiếu',estimate:'Ước tính'}[x.source])} · ${esc(time(x.observed))} → ${esc(time(x.reset))}</p>`).join('')}</details>`:empty('Chưa có mốc đã ghi.');
   }
-  const recommendation=item=>item?`<h3>${esc(item.task.title)}</h3><p>${esc(project(item.task.projectId).name)} · ${esc(item.model)} / ${esc(item.task.effort)} · ${item.minutes} phút${item.usageKnown?' · dự trù '+item.task.expected+' điểm %':''}</p>${a('Mở task & prompt',route('workflow',item.task.id),'btn btn-primary')}`:empty('Chưa có việc phù hợp. Có thể chuẩn bị task bằng cách ghi tiêu chí, thời lượng và dependencies.');
+  const recommendation=item=>item?`<h3>${esc(item.task.title)}</h3><p>${esc(project(item.task.projectId).name)} · ${esc(item.model)} / ${esc(item.task.effort)} · ${item.minutes} phút${item.usageKnown?' · dự trù '+item.task.expected+' điểm %':''}</p>${a('Mở task & prompt',route('workflow',item.task.id),'btn btn-primary')}`:empty('Chưa có việc phù hợp. Có thể chuẩn bị task bằng cách ghi tiêu chí, thời lượng và phụ thuộc.');
   function projectPane(){
     const rows=projects().map(p=>{
       const ts=get().tasks.filter(t=>t.projectId===p.id), finished=ts.filter(t=>t.status==='DONE').length;
@@ -117,9 +118,9 @@ export function createUsage(api) {
       const milestones=(p.milestones||[]).map(m=>`<li><button type="button" class="text-btn" data-action="usage:milestone" data-id="${esc(p.id)}" data-extra="${esc(m.id)}">${m.done?'✓':'○'} ${esc(m.title)}</button> <small>${esc(time(m.due))}</small></li>`).join('');
       const onTrack=p.due?Date.parse(p.due)<now()&&finished<ts.length?'Trễ kế hoạch':'Mốc '+time(p.due):'Chưa đặt mốc dự án';
       return card(p.name,`<p>${esc(p.objective||p.description||'Chưa ghi mục tiêu.')}</p><small>${esc(p.stage||'Chưa ghi trạng thái')} · ${esc(onTrack)}</small>
-        <progress value="${finished}" max="${Math.max(1,ts.length)}" aria-label="Tiến độ dự án"></progress><p>${finished}/${ts.length} đã nghiệm thu · ${ts.filter(t=>t.bug&&t.status!=='DONE').length} lỗi · ${ts.filter(t=>t.status==='BLOCKED').length} blocker</p>
+        <progress value="${finished}" max="${Math.max(1,ts.length)}" aria-label="Tiến độ dự án"></progress><p>${finished}/${ts.length} đã nghiệm thu · ${ts.filter(t=>t.bug&&t.status!=='DONE').length} lỗi · ${ts.filter(t=>t.status==='BLOCKED').length} bị chặn</p>
         ${p.next?`<p>Tiếp theo · ${esc(p.next)}</p>`:''}${p.risks?`<p>Rủi ro · ${esc(p.risks)}</p>`:''}<p>Phiên cuối · ${esc(time(last))}</p>
-        ${milestones?`<ul class="usage-milestones">${milestones}</ul>`:''}<div class="button-line">${btn('Thêm milestone','milestone','btn-quiet',p.id)}${btn('Thêm task','add-task','btn-primary',p.id)}${out('Repository',p.repo)}${out('Tài liệu',p.docs)}</div>`,btn('Sửa hồ sơ','project','btn-quiet',p.id));
+        ${milestones?`<ul class="usage-milestones">${milestones}</ul>`:''}<div class="button-line">${btn('Thêm mốc','milestone','btn-quiet',p.id)}${btn('Thêm task','add-task','btn-primary',p.id)}${out('Mã nguồn',p.repo)}${out('Tài liệu',p.docs)}</div>`,btn('Sửa hồ sơ','project','btn-quiet',p.id));
     }).join('');
     return card('Dự án đang theo dõi', '<p>Liên kết với danh mục Projects hiện có hoặc tạo hồ sơ chỉ lưu trên máy.</p>',btn('Theo dõi dự án','project','btn-primary'))+
       `<div class="usage-grid">${rows||empty('Chưa có hồ sơ workflow. Chọn một dự án sẵn có để bắt đầu.')}</div>`;
@@ -128,14 +129,14 @@ export function createUsage(api) {
     const p=project(t.projectId), active=current(), deps=t.dependencies.map(task);
     const unresolved=deps.filter(d=>d?.status!=='DONE').length;
     const parents=task(t.parent), milestone=p.milestones?.find(m=>m.id===t.milestone);
-    return `<article class="usage-task${selected?' usage-selected':''}"><div class="usage-task-head"><div><small>${esc(p.name)} · ${esc(t.id)}</small><h3>${esc(t.title)}</h3></div><span class="tag" data-stage="${t.status}">${t.status}</span></div>
+    return `<article class="usage-task${selected?' usage-selected':''}"><div class="usage-task-head"><div><small>${esc(p.name)} · ${esc(t.id)}</small><h3>${esc(t.title)}</h3></div><span class="tag" data-stage="${t.status}">${stageNames[t.status]}</span></div>
     <p>${esc(modelFor(t))} / ${esc(t.effort)} · ${t.minutes} phút · ${esc(priorityLabels[t.priority])}${t.due?' · hạn '+esc(time(t.due)):''}</p>
     ${selected?`<dl class="usage-details"><dt>Mục tiêu</dt><dd>${esc(t.objective||t.title)}</dd><dt>Tiêu chí</dt><dd>${esc(t.criteria||'Chưa ghi')}</dd>
     <dt>Nghiệm thu</dt><dd>${esc(evidenceLabels[t.evidenceState])} · ${esc(testLabels[t.test])}${t.evidence?' · '+esc(t.evidence):''}</dd>
     ${parents?`<dt>Task cha</dt><dd>${a(parents.title,route('workflow',parents.id),'text-link')}</dd>`:''}
-    ${milestone?`<dt>Milestone</dt><dd>${esc(milestone.title)}</dd>`:''}
-    ${deps.length?`<dt>Dependencies</dt><dd>${deps.map(d=>d?a(d.title+' · '+d.status,route('workflow',d.id),'text-link'):'Thiếu task').join(' · ')}</dd>`:''}
-    ${t.blocker?`<dt>Blocker</dt><dd>${esc(t.blocker)}</dd>`:''}${t.bug?`<dt>Lỗi</dt><dd>${esc(t.bug)}</dd>`:''}
+    ${milestone?`<dt>Mốc</dt><dd>${esc(milestone.title)}</dd>`:''}
+    ${deps.length?`<dt>Phụ thuộc</dt><dd>${deps.map(d=>d?a(d.title+' · '+stageNames[d.status],route('workflow',d.id),'text-link'):'Thiếu task').join(' · ')}</dd>`:''}
+    ${t.blocker?`<dt>Vướng mắc</dt><dd>${esc(t.blocker)}</dd>`:''}${t.bug?`<dt>Lỗi</dt><dd>${esc(t.bug)}</dd>`:''}
     ${t.result?`<dt>Kết quả</dt><dd>${esc(t.result)}</dd>`:''}${t.next?`<dt>Tiếp theo</dt><dd>${esc(t.next)}</dd>`:''}
     ${t.link?`<dt>Commit / PR</dt><dd>${out('Mở liên kết',t.link)}</dd>`:''}</dl>`:''}
     ${unresolved?`<small>${unresolved} dependency chưa hoàn tất</small>`:''}<div class="button-line">
@@ -190,10 +191,10 @@ export function createUsage(api) {
     <div class="button-line">${btn('JSON Lab','backup')}${btn('CSV phiên','csv')}${btn('Markdown','md')}</div>`)+
     both(card('Usage quan sát',totals+'<p>Chênh lệch chỉ tính khi có hai snapshot cùng mốc reset. Số dư là mốc quan sát gần nhất. Có thể bao gồm hoạt động ngoài phiên.</p>'),
       card('Kết quả & tốc độ',`<div class="usage-stat"><strong>${r.done.length} / ${r.attempted}</strong><span>Task nghiệm thu trong kỳ · ${percent} của số task có trạng thái kết quả</span></div>
-      <p>${r.sessions.length} phiên · ${r.pass} pass / ${r.fail} fail · trung bình ${fmtMin(r.avgMinutes)}/phiên</p><p>READY → DONE ${fmtMin(r.cycleMinutes)} · làm lại ${r.fixes} · lỗi tái xuất hiện ${r.repeats}</p>
+      <p>${r.sessions.length} phiên · ${r.pass} đạt / ${r.fail} chưa đạt · trung bình ${fmtMin(r.avgMinutes)}/phiên</p><p>Từ Sẵn sàng đến Hoàn thành ${fmtMin(r.cycleMinutes)} · làm lại ${r.fixes} · lỗi tái xuất hiện ${r.repeats}</p>
       <p>Can thiệp ${fmtMin(r.humanMinutes)} · ${r.humanSamples} phiên có số liệu</p>`))+
     both(card('Theo model',bars||empty('Chưa có phiên trong kỳ.')),card('Tiến độ hiện tại',`<p>${r.allDone}/${r.tasks.length} task đã nghiệm thu. Hồ sơ dự án có mục tiêu, mốc và rủi ro.</p>`+
-      rows.map(t=>`<p>${a(t.title,route('workflow',t.id),'text-link')} · ${t.status}${t.link?' · '+out('Commit / PR',t.link):''}</p>`).join('')));
+      rows.map(t=>`<p>${a(t.title,route('workflow',t.id),'text-link')} · ${stageNames[t.status]}${t.link?' · '+out('Commit / PR',t.link):''}</p>`).join('')));
   }
   function notifications(){
     const p=prefs(), push=pushSupport(), visible=get().inbox.filter(x=>!x.dismissed).slice(0,60);
@@ -260,7 +261,7 @@ export function createUsage(api) {
   }
   function milestoneForm(id,mid){
     const m=project(id).milestones?.find(x=>x.id===mid)||{};
-    editForm('Milestone · '+project(id).name,'milestone',id,field('title','Tên milestone',m.title,'text','required maxlength="160"')+
+    editForm('Mốc · '+project(id).name,'milestone',id,field('title','Tên mốc',m.title,'text','required maxlength="160"')+
       dateField('due','Thời hạn',m.due)+check('done','Đã hoàn thành',m.done)+`<input type="hidden" name="milestoneId" value="${esc(mid||'')}">`);
   }
   function taskForm(id,projectId){
@@ -270,10 +271,10 @@ export function createUsage(api) {
     editForm(id?'Sửa task '+id:'Thêm task','task',id,
       field('title','Tên task',t.title,'text','required maxlength="160"')+grid(
         select('projectId','Dự án',t.projectId||projectId||taskFilter||linked[0]?.id,linked.map(x=>[x.id,x.name]))+
-        select('status','Trạng thái',t.status||'BACKLOG',stages.map(x=>[x,x]))+
+        select('status','Trạng thái',t.status||'BACKLOG',stages.map(x=>[x,stageNames[x]]))+
         select('priority','Ưu tiên',t.priority??1,priorityLabels.map((x,i)=>[i,x]))+
         select('template','Loại công việc',t.template||'implement',Object.entries(templates).map(([k,[m,l]])=>[k,m+' · '+l]))+
-        field('model','Model khác hoặc để tự chọn',t.model,'text','maxlength="80"')+select('effort','Reasoning effort',t.effort||'Medium',efforts.map(x=>[x,x]))+
+        field('model','Model khác hoặc để tự chọn',t.model,'text','maxlength="80"')+select('effort','Mức suy luận',t.effort||'Medium',efforts.map(x=>[x,x]))+
         dateField('due','Thời hạn',t.due)+dateField('checkAt','Giờ nhắc kiểm tra',t.checkAt)+
         field('minutes','Dự kiến phút',t.minutes||30,'number','required min="1" max="600"')+
         field('expected','Dự trù usage (điểm %, tùy chọn)',t.expected??'','number','min="0" max="100" step="0.1"')+
@@ -282,7 +283,7 @@ export function createUsage(api) {
       area('criteria','Tiêu chí nghiệm thu',t.criteria)+area('objective','Mục tiêu',t.objective)+
       `<details class="usage-form-detail"><summary>Dependency, phạm vi và kiểm thử</summary>${grid(
         select('parent','Task cha (cùng dự án)',t.parent||'',[['','Không'],...get().tasks.filter(x=>x.id!==id).map(x=>[x.id,x.id+' · '+x.title])])+
-        select('milestone','Milestone của hồ sơ hiện tại',t.milestone||'',[['','Không'],...(p.milestones||[]).map(x=>[x.id,x.title])]))}
+        select('milestone','Mốc của hồ sơ hiện tại',t.milestone||'',[['','Không'],...(p.milestones||[]).map(x=>[x.id,x.title])]))}
         ${field('dependencies','ID dependencies, cách nhau bằng dấu phẩy',t.dependencies?.join(', ')||'','text','list="usage-deps" autocomplete="off"')}
         <datalist id="usage-deps">${get().tasks.filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</datalist>
         ${area('scope','Phạm vi được sửa',t.scope)}${area('exclusions','Ngoài phạm vi',t.exclusions)}
@@ -291,9 +292,9 @@ export function createUsage(api) {
         ${area('stop','Điều kiện dừng',t.stop)}</details>
       <details class="usage-form-detail"${t.status==='NEEDS_REVIEW'?' open':''}><summary>Kết quả, lỗi và nghiệm thu</summary>${grid(
         select('evidenceState','Nguồn xác nhận',t.evidenceState||'unverified',Object.entries(evidenceLabels))+
-        select('test','Test status',t.test||'unknown',Object.entries(testLabels)))}
+        select('test','Kết quả test',t.test||'unknown',Object.entries(testLabels)))}
         ${area('evidence','Bằng chứng test / kiểm tra',t.evidence)}${field('link','Link commit hoặc PR',t.link,'url')}
-        ${area('blocker','Blocker',t.blocker)}${area('bug','Lỗi',t.bug)}${area('result','Kết quả quan sát',t.result)}${area('next','Bước tiếp theo',t.next)}
+        ${area('blocker','Vướng mắc',t.blocker)}${area('bug','Lỗi',t.bug)}${area('result','Kết quả quan sát',t.result)}${area('next','Bước tiếp theo',t.next)}
         ${grid(field('repeats','Số lần lỗi tái xuất hiện',t.repeats||0,'number','min="0" max="10000"')+
           field('rework','Số lần làm lại',t.rework||0,'number','min="0" max="10000"'))}</details>`);
   }
@@ -312,10 +313,10 @@ export function createUsage(api) {
     const t=task(id), c=current();
     if(c?.taskId===id) return finishForm();
     if(c) throw Error('Kết thúc phiên đang chạy trước khi chuyển task.');
-    if(!t||!['READY','IN_PROGRESS','TESTING'].includes(t.status)||t.blocker) throw Error('Task cần ở READY, IN_PROGRESS hoặc TESTING và đã gỡ blocker.');
+    if(!t||!['READY','IN_PROGRESS','TESTING'].includes(t.status)||t.blocker) throw Error('Task cần ở trạng thái Sẵn sàng, Đang làm hoặc Đang kiểm thử và không còn vướng mắc.');
     requireTransition({...t,status:'IN_PROGRESS'},get().tasks);
     editForm('Bắt đầu phiên · '+t.title,'begin',id,grid(field('model','Model thực tế',modelFor(t),'text','required maxlength="80"')+
-      select('effort','Reasoning thực tế',t.effort,efforts.map(x=>[x,x])))+
+      select('effort','Mức suy luận thực tế',t.effort,efforts.map(x=>[x,x])))+
       '<p>Lab lấy snapshot còn mới làm mốc đầu phiên. Mở tab Claude không tự bắt đầu phiên.</p>','Bắt đầu phiên');
   }
   function finishForm(){
@@ -383,14 +384,14 @@ export function createUsage(api) {
   function saveTask(d,id){
     if(!d.title.trim())throw Error('Nhập tên task.');
     if(d.link&&!cleanLink(d.link))throw Error('Link commit / PR không hợp lệ.');
-    if(d.milestone&&!project(d.projectId).milestones?.some(x=>x.id===d.milestone))throw Error('Milestone cần thuộc cùng dự án.');
+    if(d.milestone&&!project(d.projectId).milestones?.some(x=>x.id===d.milestone))throw Error('Mốc cần thuộc cùng dự án.');
     const old=task(id), timestamp=newStamp(), key=id||'AI-'+makeId().slice(0,8).toUpperCase();
     const t={...old,...d,id:key, created:old?.created||timestamp, updated:timestamp, effort:d.effort,
       due:parseDate(d.due,'Thời hạn'),checkAt:parseDate(d.checkAt,'Giờ nhắc'),
       readyAt:old?.readyAt||(d.status==='READY'?timestamp:''),doneAt:d.status==='DONE'?old?.doneAt||timestamp:'',
       doneModel:d.status==='DONE'?(old?.doneModel||get().sessions.find(s=>s.taskId===key&&s.end)?.model||''):'',
       dependencies:[...new Set(d.dependencies.split(',').map(x=>x.trim()).filter(Boolean))]};
-    if(d.status==='DONE'&&d.blocker)throw Error('Gỡ blocker trước khi nghiệm thu.');
+    if(d.status==='DONE'&&d.blocker)throw Error('Gỡ vướng mắc trước khi nghiệm thu.');
     requireTransition(t,get().tasks);
     persist(s=>put(s.tasks,withActivity(t,old)));
     location.hash=route('workflow',key);
@@ -455,7 +456,7 @@ export function createUsage(api) {
   function markdown(r){
     const lines=['# Báo cáo AI Usage & Workflow','',`Kỳ UTC ${r.from} đến ${r.to}`,`Phạm vi ${r.projectId?project(r.projectId).name:'Tất cả dự án'}`,'',
       `- Phiên ${r.sessions.length}, đã kết thúc ${r.ended}, pass ${r.pass}, fail ${r.fail}.`,
-      `- Nghiệm thu ${r.done.length}/${r.attempted} task có trạng thái kết quả. Trung bình phiên ${fmtMin(r.avgMinutes)}. READY → DONE ${fmtMin(r.cycleMinutes)}.`,
+      `- Nghiệm thu ${r.done.length}/${r.attempted} task có trạng thái kết quả. Trung bình phiên ${fmtMin(r.avgMinutes)}. Từ Sẵn sàng đến Hoàn thành ${fmtMin(r.cycleMinutes)}.`,
       `- Làm lại ${r.fixes}, lỗi tái xuất hiện ${r.repeats}, thời gian can thiệp ${fmtMin(r.humanMinutes)} (${r.humanSamples} phiên).`];
     for(const [k,name] of [['short','Cửa sổ ngắn'],['week','Cửa sổ tuần']]){
       const w=r[k];lines.push(`- ${name} · chênh lệch quan sát ${w.delta??'chưa biết'} điểm %, ${w.known} cặp cùng cửa sổ, thiếu ${w.missing}.`);
@@ -467,8 +468,8 @@ export function createUsage(api) {
       lines.push('## '+p.name,'',p.objective||p.description||'Chưa ghi mục tiêu.',
         `- Giai đoạn ${p.stage||'chưa ghi'} · deadline ${time(p.due)} · ưu tiên ${p.next||'chưa ghi'}`,
         `- Rủi ro ${p.risks||'chưa ghi'}`,
-        ...(p.milestones||[]).map(m=>`- Milestone ${m.title} · ${m.done?'đã đạt':'đang xử lý'} · ${time(m.due)}`),
-        ...r.tasks.filter(t=>t.projectId===p.id).map(t=>`- ${t.id} ${t.title} · ${t.status} · test ${testLabels[t.test]}${t.blocker?' · blocker '+t.blocker:''}${t.bug?' · lỗi '+t.bug:''}${t.link?' · '+t.link:''}`),'');
+        ...(p.milestones||[]).map(m=>`- Mốc ${m.title} · ${m.done?'đã đạt':'đang xử lý'} · ${time(m.due)}`),
+        ...r.tasks.filter(t=>t.projectId===p.id).map(t=>`- ${t.id} ${t.title} · ${stageNames[t.status]} · test ${testLabels[t.test]}${t.blocker?' · vướng mắc: '+t.blocker:''}${t.bug?' · lỗi '+t.bug:''}${t.link?' · '+t.link:''}`),'');
     }
     return lines.join('\n');
   }

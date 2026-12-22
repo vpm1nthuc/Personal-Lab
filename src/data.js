@@ -242,12 +242,12 @@ export const research={
       "title": "YouTube monetization policies",
       "url": "https://support.google.com/youtube/answer/1311392",
       "type": "official",
-      "finding": "Inauthentic content bao gồm nội dung lặp lại/sản xuất hàng loạt; đổi tên từ15/7/2025.",
+      "finding": "Inauthentic content bao gồm nội dung lặp lại/sản xuất hàng loạt; đổi tên từ 15/7/2025.",
       "checkedAt": "2026-11-19"
     },
     {
       "id": "video-s3",
-      "title": "TeamYouTube clarification July2025",
+      "title": "TeamYouTube clarification July 2025",
       "url": "https://support.google.com/youtube/thread/356734251/response-to-creator-questions-about-ypp-policies-july-2025?hl=en-GB",
       "type": "official",
       "finding": "AI không bị cấm kiếm tiền như một nhóm; nội dung vẫn phải đáp ứng chính sách.",
@@ -258,7 +258,7 @@ export const research={
       "title": "YouTube Partner Program eligibility",
       "url": "https://support.google.com/youtube/answer/72851",
       "type": "official",
-      "finding": "Ads eligibility:1.000subs+4.000watchhours/12mo hoặc10MShorts/90d; cần review.",
+      "finding": "Điều kiện nhận quảng cáo: 1.000 người đăng ký và 4.000 giờ xem trong 12 tháng, hoặc 10 triệu lượt xem Shorts trong 90 ngày; cần xét duyệt.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -266,7 +266,7 @@ export const research={
       "title": "YouTube partner earnings overview",
       "url": "https://support.google.com/youtube/answer/72902",
       "type": "official",
-      "finding": "Watch-page55%netad revenue;Shorts45%allocatedCreatorPool revenue;không phải RPM cố định.",
+      "finding": "Trang xem: 55% doanh thu quảng cáo ròng. Shorts: 45% phần doanh thu được chia từ Creator Pool. Không phải RPM cố định.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -283,7 +283,7 @@ export const research={
       "url": "https://support.google.com/youtube/answer/12504220",
       "type": "official",
       "effectiveAt": "2027-02-01",
-      "finding": "Trang công bố thay đổi hiệu lực1/2/2027 về10MqualifiedShortsviews/90d cho revenue sharing từng tháng.",
+      "finding": "Trang công bố thay đổi hiệu lực 1/2/2027 về mức 10 triệu lượt xem Shorts đủ điều kiện trong 90 ngày để được chia doanh thu từng tháng.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -299,7 +299,7 @@ export const research={
       "title": "ShortGPT installation",
       "url": "https://github.com/RayVentura/ShortGPT/blob/stable/installation-notes.md",
       "type": "official-repository",
-      "finding": "Setup có OpenAI/ElevenLabs API keys;subscription giao diện chat không thay API key.",
+      "finding": "Setup có OpenAI/ElevenLabs API keys; gói thuê bao giao diện chat không thay cho API key.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -315,7 +315,7 @@ export const research={
       "title": "MoviePy",
       "url": "https://github.com/Zulko/moviepy",
       "type": "official-repository",
-      "finding": "Video editing Python,MIT; sử dụng FFmpeg.",
+      "finding": "Video editing Python, MIT; sử dụng FFmpeg.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -331,7 +331,7 @@ export const research={
       "title": "Whisper",
       "url": "https://github.com/openai/whisper",
       "type": "official-repository",
-      "finding": "Local ASR, code và modelweights MIT; vẫn tốn compute.",
+      "finding": "Local ASR, code và model weights MIT; vẫn tốn compute.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -358,7 +358,7 @@ export const research={
       "publishedAt": "2025-02-22",
       "revenue": "$1M ARR (launch run-rate, self-reported)",
       "verifiedRevenue": false,
-      "finding": "Tác giả tự công bố$1MARR sau17ngày; doanh thu quy năm, không phải tiền đã nhận hoặc lợi nhuận.",
+      "finding": "Tác giả tự công bố $1M ARR sau 17 ngày; doanh thu quy năm, không phải tiền đã nhận hoặc lợi nhuận.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -396,7 +396,7 @@ export const research={
       "title": "itch.io payments",
       "url": "https://itch.io/docs/creators/payments",
       "type": "official",
-      "finding": "Open revenue share0–100%, ví dụ mặc định10%, thêm phí payment processor.",
+      "finding": "Open revenue share 0–100%, ví dụ mặc định 10%, thêm phí payment processor.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -404,7 +404,7 @@ export const research={
       "title": "Roblox DevEx",
       "url": "https://create.roblox.com/docs/production/monetization/developer-exchange",
       "type": "official",
-      "finding": "Standard$0.0038/EarnedRobux,min30k,13+,email/tax/payment verification. Payout không bảo đảm chỉ vì có balance.",
+      "finding": "Mức chuẩn $0.0038 mỗi Earned Robux, tối thiểu 30.000, từ 13 tuổi, cần xác minh email, thuế và thanh toán. Payout không bảo đảm chỉ vì có balance.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -412,7 +412,7 @@ export const research={
       "title": "Steam Direct Fee",
       "url": "https://partner.steamgames.com/doc/gettingstarted/appfee",
       "type": "official",
-      "finding": "$100/app;recoup sau$1.000adjustedgrossrevenue; không zero-upfront.",
+      "finding": "$100 mỗi app; được hoàn khi doanh thu gộp điều chỉnh đạt $1.000; vẫn phải trả trước.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -420,7 +420,7 @@ export const research={
       "title": "Apple Developer membership",
       "url": "https://developer.apple.com/programs/whats-included/",
       "type": "official",
-      "finding": "$99USD/membershipyear hoặc giá nội tệ khả dụng.",
+      "finding": "US$99 mỗi năm hoặc giá nội tệ khả dụng.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -428,7 +428,7 @@ export const research={
       "title": "Google Play Console setup",
       "url": "https://support.google.com/googleplay/android-developer/answer/6112435",
       "type": "official",
-      "finding": "Registration$25USD một lần; không phải miễn phí phát hành Play.",
+      "finding": "Phí đăng ký US$25 một lần; không phải miễn phí phát hành Play.",
       "checkedAt": "2026-11-19"
     },
     {
@@ -876,7 +876,7 @@ export const research={
       "initialBudget": "0đ nếu dùng máy/host có sẵn và itch.io; estimate, không tính công lao động",
       "operatingBudget": "Web/itch.io có thể 0đ phí cố định. Steam $100/app; Play $25 đăng ký một lần; Apple $99/năm. Roblox cần đạt DevEx. Chi phí backend tăng theo sử dụng.",
       "firstProduct": "7–14 ngày (giả định)",
-      "weeklyHours": "2–4giờ/tuần cho thử nghiệm nhỏ; assumption cần đo thực tế",
+      "weeklyHours": "2–4 giờ/tuần cho thử nghiệm nhỏ (giả định, cần đo thực tế)",
       "customers": "Giả thuyết: giáo viên/developer cần source/template giáo dục.",
       "marketing": "Vẫn cần audience, phân phối và phản hồi. Không tự có traffic.",
       "customerContact": "Playtest, bugfix, hoàn tiền và hỗ trợ giấy phép.",
@@ -914,7 +914,7 @@ export const research={
         "video-s20",
         "video-s25"
       ],
-      "stopRule": "14ngày,20giờbuild,0đthêm;≥5targettesters,≥2repeat/usefulrequests,≥1evidenced willingness-to-pay. Đây là ngưỡng thử nghiệm đặt ra,không market benchmark.",
+      "stopRule": "14 ngày, 20 giờ làm, 0đ thêm. Tiếp tục khi có ít nhất 5 người thử đúng nhóm, 2 yêu cầu dùng lại hoặc góp ý hữu ích và 1 bằng chứng sẵn sàng trả tiền. Đây là ngưỡng tự đặt cho thử nghiệm, không phải chuẩn thị trường.",
       "fitRationale": "Phù hợp thử nghiệm nhỏ bằng Claude và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
     },
     {
@@ -936,10 +936,10 @@ export const research={
         "recurrence": 2,
         "skillFit": 3
       },
-      "initialBudget": "0đthêm với công cụ/máy hiện có; render local; không hứa generativevideo unlimited",
+      "initialBudget": "0đ thêm với công cụ và máy hiện có; dựng video trên máy; không hứa tạo video AI không giới hạn",
       "operatingBudget": "FFmpeg/MoviePy/Whisper chạy máy sẵn có; asset/voice cần giấy phép. MoneyPrinterTurbo/ShortGPT có provider và dependencies riêng; Plus không bao API.",
       "firstProduct": "7–14 ngày (giả định)",
-      "weeklyHours": "4–8giờ/video giải thích ngắn; assumption cần log",
+      "weeklyHours": "4–8 giờ/video giải thích ngắn (giả định, cần ghi lại thực tế)",
       "customers": "Người học AI/IT cần demo kỹ thuật nguyên bản.",
       "marketing": "Vẫn cần audience, phân phối và phản hồi. Không tự có traffic.",
       "customerContact": "Phản hồi người xem, kiểm tra thông tin và chính sách.",
@@ -982,7 +982,7 @@ export const research={
         "video-s18",
         "video-s19"
       ],
-      "stopRule": "3video trong14ngày,12–18giờtổng,0đthêm;đo retention tương đối,qualifiedcomments,democlicks vàgiờ/video;không dự báo adsincome.",
+      "stopRule": "3 video trong 14 ngày, tổng 12–18 giờ, 0đ thêm. Đo tỉ lệ giữ người xem, bình luận có chất lượng, lượt bấm demo và số giờ mỗi video; không dự báo thu nhập quảng cáo.",
       "fitRationale": "Phù hợp thử nghiệm nhỏ bằng Claude và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
     }
   ],
@@ -1124,7 +1124,6 @@ export const initialSources=[
 ];
 export const categories=['Tất cả','LLM & Agents','AI / ML','Vision & Edge','Research','Software','Industry'];
 export const opportunities=research.opportunities.map(o=>({...o,score:scoreOpportunity(o.scores)})).sort((a,b)=>b.score-a.score).map((o,i)=>({...o,rank:i+1}));
-export const communityFindings=[];
 export const promptTemplates = [
   {id:'news',label:'Tổng hợp tin AI quan trọng',text:'Hãy đóng vai AI research analyst. Tổng hợp các diễn biến AI/ML, LLM, AI Agents, coding tools và open-source quan trọng trong 7 ngày gần nhất. Sử dụng web để kiểm chứng; với mỗi tin ghi rõ ngày, nguồn gốc, tác động đối với sinh viên IT chuyên AI, cơ hội thực hành và link nguồn. Phân biệt thông tin đã xác minh và nhận định. Ưu tiên tối đa 8 tin có ích, không quảng cáo.'},
   {id:'opportunities',label:'Tìm cơ hội thu nhập ít vận hành',text:'Hãy tìm các cách tạo thu nhập từ kỹ năng IT/AI với ngân sách ban đầu 0đ, ưu tiên sản phẩm số hoặc web tool hoạt động ít phải bảo trì. Nghiên cứu thảo luận Reddit, Facebook công khai, Threads, YouTube cùng tài liệu chính thống. Với mỗi ý tưởng đánh giá nhu cầu thực, bằng chứng trả tiền, phân phối, rủi ro và số giờ vận hành hàng tuần; không hứa hẹn thu nhập. Chọn một thí nghiệm 7 ngày khả thi nhất.'},

@@ -238,31 +238,30 @@ function taskBoard(state) {
 
 function resources(state) {
   return `<div class="two-col">
-      <section class="panel"><div class="panel-head"><h2>Prompt library</h2>${button('+ Prompt','promptForm')}</div>
+      <section class="panel"><div class="panel-head"><h2>Thư viện prompt</h2>${button('+ Prompt','promptForm')}</div>
         ${state.prompts.map(prompt=>`<div class="prompt-row"><div><strong>${esc(prompt.title)}</strong><small>${esc(prompt.text.slice(0,100))}</small>
           <small>${prompt.tests.length?prompt.tests.filter(test=>test.pass).length+'/'+prompt.tests.length+' đạt theo đánh giá thủ công':'Chưa đánh giá'}</small></div>
           <div class="button-line">${button('Dùng','useSavedPrompt',attrs(prompt.id))}${button('Sửa','promptForm',attrs(prompt.id))}</div></div>`).join('')||
-          '<p class="empty">Lưu prompt, failure cases và nhận xét sau khi thử trong Claude.</p>'}
+          '<p class="empty">Lưu prompt, trường hợp lỗi và nhận xét sau khi thử trong Claude.</p>'}
         ${button('Thêm prompt mẫu','starterPrompts')}
       </section>
       <section class="panel"><div class="panel-head"><h2>Tài liệu & kết quả nghiên cứu</h2>${button('+ Tài liệu','document')}</div>
         ${state.documents.map(doc=>`<div class="source-row"><div><b>${esc(doc.title)}</b><small>${esc(doc.text.slice(0,100))}</small></div>${button('Mở','document',attrs(doc.id))}</div>`).join('')||'<p class="empty">Dán câu trả lời hoặc Markdown từ Claude để tiếp tục lần sau.</p>'}
       </section></div>
     <section class="panel"><div class="panel-head"><h2>Đọc sau · ${state.saved.length}</h2></div>
-      ${state.saved.map(item=>`<div class="source-row"><div>${link(item.url,item.title)}<small>${esc(state.projects.find(project=>project.id===item.projectId)?.name||'Chưa gắn project')}</small></div><div class="button-line">${action('Xếp lịch đọc','readLater',actionId(item.id))}${button('Gỡ','removeSaved',attrs(item.id))}</div></div>`).join('')||'<p class="empty">Lưu bài từ Tech Radar.</p>'}</section>`;
+      ${state.saved.map(item=>`<div class="source-row"><div>${link(item.url,item.title)}<small>${esc(state.projects.find(project=>project.id===item.projectId)?.name||'Chưa gắn dự án')}</small></div><div class="button-line">${action('Xếp lịch đọc','readLater',actionId(item.id))}${button('Gỡ','removeSaved',attrs(item.id))}</div></div>`).join('')||'<p class="empty">Lưu bài từ Tech Radar.</p>'}</section>`;
 }
 
 function libraryPane(state) {
-  return `<section class="panel planner-notes"><div class="panel-head"><div><h2>Ghi chú nhanh</h2><small>Tự động lưu trên máy</small></div>${button('Chuẩn bị context','workspaceContext')}</div>
+  return `<section class="panel planner-notes"><div class="panel-head"><div><h2>Ghi chú nhanh</h2><small>Tự động lưu trên máy</small></div>${button('Gửi việc đang làm cho Claude','workspaceContext')}</div>
     <textarea id="notes" rows="5" aria-label="Ghi chú cá nhân" placeholder="Hôm nay cần tiếp tục từ đâu?">${esc(state.notes)}</textarea></section>
     ${taskBoard(state)}${resources(state)}
     <section class="panel"><h2>Sao lưu & triển khai</h2>
       <div class="button-line">${button('Tải index.html','portable')}${button('Xuất JSON','export')}${button('Nhập JSON v1 / v2 / v3','import')}
         ${button('Khôi phục trước lần nhập/xóa','restoreBackup')}${button('Xuất cấu hình nguồn','exportSources')}${state.legacy?button('Xuất nguyên dữ liệu cũ','exportLegacy'):''}${unreadableCopy()?button('Tải bản lưu bị lỗi','exportUnreadable'):''}</div>
       <p class="help-text">Lịch, phiên tập trung và dữ liệu cá nhân lưu trên trình duyệt. Dùng JSON để sao lưu và chuyển sang thiết bị khác.</p>
-      <div class="button-line">${['DEPLOYMENT','AI_INCOME_RESEARCH','AUDIT','QA','PRIVATE_GITHUB'].map(name=>
-        `<a class="text-link" href="${esc(assetUrl('./docs/'+name+'.md'))}" target="_blank" rel="noopener noreferrer">${name.replaceAll('_',' ')}</a>`).join('')}</div>
-      <p class="help-text">Trên iPhone, bạn có thể đưa file HTML lên Netlify Drop. <a class="text-link" href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer">Mở Netlify Drop</a></p>
+      <div class="button-line">${[['DEPLOYMENT','Hướng dẫn triển khai'],['CAREER_LAB','Hướng dẫn Career Lab'],['AI_INCOME_RESEARCH','Báo cáo nghiên cứu thu nhập'],['PRIVATE_GITHUB','Nhập repo riêng tư']].map(([name,label])=>
+        `<a class="text-link" href="${esc(assetUrl('./docs/'+name+'.md'))}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</div>
     </section>`;
 }
 

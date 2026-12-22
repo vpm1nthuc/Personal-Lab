@@ -132,6 +132,27 @@ test('Radar fallback only displays selected sources, including snapshots created
   assert.equal(calls.length, 2);
 });
 
+test('Snapshot stories show before a slow live source, and blocked sites are never called', async t => {
+  const sources = [{id:'openai',type:'rss',title:'OpenAI',url:'https://openai.com/news/rss.xml'}, {id:'hf',type:'rss',title:'HF',url:'https://huggingface.co/blog/feed.xml'},
+    {id:'dev',type:'devto',title:'DEV',url:'https://dev.to/api/articles?tag=ai'}];
+  const calls = [], order = [];
+  let release;
+  t.mock.method(globalThis,'fetch',async url => {
+    calls.push(url);
+    if (url === './data/news.json') return {ok:true,json:async () => ({generatedAt:'2026-12-22T09:00:00Z',items:[{sourceId:'openai',title:'Story',url:'https://example.org/a'}]})};
+    await new Promise(done => {release = done;});
+    return {ok:true,json:async () => [{title:'Live',url:'https://dev.to/live',published_at:'2026-12-20'}]};
+  });
+  const feed = await fetchNews(sources, early => {
+    order.push(early.items.map(item => item.title).join(), early.sourceStates.openai.status, early.sourceStates.dev.status);
+    release();
+  });
+  assert.deepEqual(order, ['Story','snapshot','loading']);
+  assert.deepEqual(feed.items.map(item => item.title).sort(), ['Live','Story']);
+  assert.deepEqual([feed.sourceStates.dev.status,feed.sourceStates.hf.status,feed.okSources], ['ok','error',1]);
+  assert.equal(calls.length, 2);
+});
+
 test('Workspace noise and income category buttons announce their active state on rerender', () => {
   const state = defaultState();
   assert.match(workspacePage(state, {view:'focus',noiseActive:true}), /id="noise-button" aria-pressed="true">White noise: bật/);

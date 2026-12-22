@@ -92,6 +92,14 @@ const patterns = {
 };
 const salaryWord = /luong|salary|thu nhap|compensation|remuneration|\bpay\b|tro cap|stipend|allowance|phu cap/;
 
+/** A budget for training, meals, travel… is a benefit, not pay. A line that also names a salary is still read.
+ * @param {unknown} value */
+export function isPerk(value) {
+  const text = fold(value), money = 'budget|allowance|stipend|fund|reimburse\\w*|credit|subsidy|support|ngan sach|kinh phi|ho tro|phu cap|tro cap';
+  const topic = 'learning|training|education|courses?|conferences?|certifications?|books?|equipment|home.?office|wellness|wellbeing|fitness|gym|health|travel|transport\\w*|commut\\w*|parking|meals?|lunch|phone|internet|hoc tap|dao tao|khoa hoc|chung chi|hoi thao|thiet bi|laptop|suc khoe|du lich|di lai|xang xe|gui xe|an trua|com trua|dien thoai';
+  return !/luong|salary|thu nhap|base pay|compensation/.test(text) && new RegExp(`\\b(?:${topic})\\b.{0,40}\\b(?:${money})\\b|\\b(?:${money})\\b.{0,40}\\b(?:${topic})\\b`).test(text);
+}
+
 /** Reads a salary only when the post states a number with a currency. Never estimates.
  * @param {unknown} value */
 export function parseSalary(value) {
@@ -99,6 +107,7 @@ export function parseSalary(value) {
     const line = squeeze(original), text = fold(line);
     if (!/\d/.test(text) || (!salaryWord.test(text) && line.length > 70)) continue;
     if (/doanh thu|revenue|von dieu le|funding|thuong|bonus/.test(text) && !/luong|salary|thu nhap|tro cap/.test(text)) continue;
+    if (isPerk(text)) continue;
     let m;
     if ((m = text.match(patterns.millionRange))) return salaryValue(amount(m[1])*1e6, amount(m[2])*1e6, 'VND', line);
     if ((m = text.match(patterns.million))) return oneSided(m[1], amount(m[2])*1e6, 'VND', line);

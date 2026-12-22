@@ -1,4 +1,4 @@
-const cacheName='lab-usage-shell-v4';
+const cacheName='lab-usage-shell-v5';
 const shell=['/','/index.html','/favicon.svg','/manifest.webmanifest','/assets/usage-icon-192.png','/assets/usage-icon-512.png','/assets/studio/lucide.svg',
   ...['main','studio','workspace','ai-usage','career'].map(x=>'/styles/'+x+'.css'),
   ...['main','store','core','data','catalog','studio','ui','assets','portable','api','income','calendar','focus',

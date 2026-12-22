@@ -30,9 +30,14 @@ export function coverPathFor(project) {
   return './assets/covers/' + cover + (storyCovers.has(cover) ? '-story.webp' : '.svg');
 }
 
+const aiWork = /\b(?:ai|ml|llm|rag|nlp)\b|machine learning|deep learning|computer vision|pytorch|tensorflow|scikit|mediapipe|onnx|opencv/i;
+export const isAiProject = project => aiWork.test([project.name, project.category, ...(project.tech || [])].join(' '));
+
+/** Projects come before games, and AI work leads the projects; otherwise the stored order holds. */
 export function partitionCatalog(items, expanded = {}) {
-  return ['games', 'repos'].map(id => {
+  return ['repos', 'games'].map(id => {
     const all = items.filter(project => isGame(project) === (id === 'games'));
+    if (id === 'repos') all.sort((a, b) => Number(isAiProject(b)) - Number(isAiProject(a)));
     return { id, all, visible: expanded[id] ? all : all.slice(0, 3) };
   });
 }

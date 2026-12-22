@@ -205,7 +205,6 @@ textarea, .form-field input, .form-field select, .form-field textarea { border-r
 .catalog-heading h2 { margin: 0; font-size: clamp(1.4rem, 2.15vw, 2rem); font-weight: 650; letter-spacing: -.046em; line-height: 1.16; }
 .collection-count { background: var(--raised); color: var(--muted); border: 1px solid var(--stroke); font-size: .76rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; }
 .catalog-heading .collection-more { background: transparent; color: var(--soft); border-color: var(--stroke); font-size: .82rem; min-height: 37px; gap: 5px; padding: 6px 11px; }
-.collection-more .more-locale { display: none; }
 .catalog-heading .collection-more:hover { color: var(--accent); border-color: var(--tint-line); }
 .project-grid.catalog-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(12px, 1.45vw, 21px); align-items: stretch; }
 .project-card.illustrated-card.studio-card {
