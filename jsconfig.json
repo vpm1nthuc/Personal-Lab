@@ -1,1 +1,21 @@
-{"compilerOptions":{"allowJs":true,"checkJs":true,"noEmit":true,"target":"ES2022","module":"ESNext","lib":["ES2022","DOM","DOM.Iterable"],"strict":false},"include":["src/core.js"]}
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": false
+  },
+  "include": [
+    "src/core.js",
+    "src/calendar.js",
+    "src/career-*.js"
+  ]
+}

@@ -73,6 +73,7 @@ export function durationLabel(minutes) {
   return hours+' giờ'+(rest ? ' '+rest+' phút' : '');
 }
 
+/** @param {any} input */
 export function normalizeSchedule(input = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Lịch hoạt động không hợp lệ.');
   const {date='', time='', category='personal', repeat='none', until='', doneDates=[]} = input;

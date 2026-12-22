@@ -3,11 +3,13 @@ import {normalizeSchedule} from './calendar.js';
 import {defaultPlanner,normalizePlanner,pauseTimer} from './focus.js';
 import {initialSources} from './data.js';
 import {normalizeInbox} from './group-core.js';
+import {defaultCareer,normalizeCareer} from './career-model.js';
 import {cleanLink, statuses, validateProject} from './core.js';
 
 export {cleanLink};
 export const storageKey = 'personal-ai-lab-v3';
 const recoveryKey = 'lab-v3-recovery';
+export const quarantineKey = 'lab-v3-unreadable';
 const protectedKeys = new Set(['apiKey','aiKey','pairKey','aiSettings','secrets','accessToken','pageToken','providerKey','connectionSecret']);
 const stripCredentials = (key, value) => protectedKeys.has(key) ? undefined : value;
 const clone = value => JSON.parse(JSON.stringify(value, stripCredentials));
@@ -16,7 +18,7 @@ export const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toSt
 export function defaultState(projects = []) {
   return {version:3, theme:'dark', githubUser:'vpm1nthuc', githubSyncAt:0, projects:clone(projects),
     ideas:[], sources:clone(initialSources), notes:'', prompts:[], documents:[], tasks:[], saved:[],
-    opportunityNotes:[], deletedRepos:[], planner:defaultPlanner(), aiUsage:defaultUsage(), groupInbox:{groups:[], posts:[]}, legacy:null, lastEdited:new Date().toISOString()};
+    opportunityNotes:[], deletedRepos:[], planner:defaultPlanner(), aiUsage:defaultUsage(), groupInbox:{groups:[], posts:[]}, career:defaultCareer(), legacy:null, lastEdited:new Date().toISOString()};
 }
 
 const oldStatus = {active:'In Progress', planned:'Planning', paused:'Planning', done:'Completed'};
@@ -50,6 +52,7 @@ export function validateBackup(raw) {
   state.groupInbox = normalizeInbox(state.groupInbox);
   state.planner = normalizePlanner(state.planner);
   state.aiUsage = normalizeUsage(state.aiUsage,true);
+  state.career = normalizeCareer(state.career);
   for (const key of lists)
     if (!Array.isArray(state[key]) || state[key].length > 3000) throw new Error('Danh sách ' + key + ' không hợp lệ.');
   if (!['dark','light'].includes(state.theme) || typeof state.notes !== 'string') throw new Error('Thiết lập không hợp lệ.');
@@ -110,6 +113,15 @@ export function readState(storage = globalThis.localStorage) {
   }
   if (firstError) throw firstError;
   return null;
+}
+
+/** Startup falls back to an older copy when the main record is unreadable, and the next save
+ * then replaces that record. Keep the original text first so nothing is lost for good. */
+export function quarantineUnreadable(storage = globalThis.localStorage) {
+  const raw = storage.getItem(storageKey);
+  if (raw === null) return false;
+  try { validateBackup(JSON.parse(raw)); return false; }
+  catch { storage.setItem(quarantineKey, raw); return true; }
 }
 
 export function writeState(state, storage = globalThis.localStorage) {

@@ -6,10 +6,11 @@ import {
   windowInfo, recommend, requireTransition, makePrompt, modelFor, pairNow, collectEvents,
   nextDelivery, sessionDuration, usageDelta, reportPeriod, summarize, csvCell, normalizeUsage
 } from './ai-usage-core.js';
+import {claudeLinks,copyAndOpenClaude} from './claude.js';
 import {pushSupport, registration, desktopNotice, pushAction, appointmentFile} from './ai-usage-push.js';
 
 const panes={overview:'Tổng quan', projects:'Dự án', workflow:'Hàng công việc', schedule:'Lịch & phiên', analytics:'Báo cáo', notifications:'Thông báo'};
-const modes={confirm:'Cập nhật hai số liệu từ Codex để nhận đề xuất theo usage.',schedule:'Ngoài khung giờ rảnh đã chọn.',
+const modes={confirm:'Cập nhật hai số liệu từ Claude để nhận đề xuất theo usage.',schedule:'Ngoài khung giờ rảnh đã chọn.',
   weekly:'Hạn mức tuần thấp. Ưu tiên việc khẩn hoặc gần deadline.',reserve:'Giữ dung lượng cho việc đang chạy và kiểm thử/sửa lỗi.',
   near:'Gần reset và vẫn có thời gian dành cho một việc đã sẵn sàng.',normal:'Ưu tiên theo giá trị, deadline, thời gian rảnh và dung lượng dự phòng.'};
 const statusLabels={UNKNOWN:'Chưa có dữ liệu',FRESH:'Tự nhập · còn mới',STALE:'STALE · cần xác nhận',ESTIMATE:'Ước tính · không dùng để nhắc'};
@@ -84,7 +85,7 @@ export function createUsage(api) {
   function usageCard(key,title,nowMs){
     const info=windowInfo(get(),key,nowMs);
     const value=info.entry?.remaining;
-    return `<section class="panel usage-window"><div class="usage-window-head"><span>${esc(title)}</span><span class="tag" data-usage-status="${key}">${esc(info.status==='FRESH'&&info.entry.source==='copied'?'Chép từ Codex · còn mới':statusLabels[info.status])}</span></div><strong data-usage-percent="${key}">${info.status==='FRESH'?value+'%':'—'}</strong>
+    return `<section class="panel usage-window"><div class="usage-window-head"><span>${esc(title)}</span><span class="tag" data-usage-status="${key}">${esc(info.status==='FRESH'&&info.entry.source==='copied'?'Chép từ Claude · còn mới':statusLabels[info.status])}</span></div><strong data-usage-percent="${key}">${info.status==='FRESH'?value+'%':'—'}</strong>
     <progress max="100" value="${info.status==='FRESH'?value:0}" data-usage-bar="${key}" aria-label="${esc(title)} còn lại"></progress>
     <div class="usage-window-details"><span data-usage-timing="${key}">${esc(timing(info))}</span><span>${info.entry?'Mốc ghi '+esc(time(info.entry.observed)):'Chưa có snapshot'}</span></div></section>`;
   }
@@ -100,13 +101,13 @@ export function createUsage(api) {
         card('Phiên làm việc',c?sessionSummary(c)+a('Mở phiên',route('schedule')):empty('Bạn chưa bắt đầu phiên. Lab chỉ tính thời gian sau khi bạn chủ động bấm bắt đầu.'),
           a('Mở lịch',route('schedule'))))+
       card('Lịch sử snapshot',snapshotHistory())+
-      card('Nguồn dữ liệu',`<p>Nhập phần trăm <strong>còn lại</strong> và giờ reset từ Codex. Điểm dự kiến của task là giả định để lập kế hoạch. Sau reset, Lab chờ số liệu mới.</p>`,out('Mở usage Codex','https://chatgpt.com/codex/settings/usage'));
+      card('Nguồn dữ liệu',`<p>Nhập phần trăm <strong>đã dùng</strong> và giờ reset trong Settings → Usage của Claude. Lab đổi sang phần còn lại. Điểm dự kiến của task là giả định để lập kế hoạch. Sau reset, Lab chờ số liệu mới.</p>`,out('Mở Usage của Claude',claudeLinks.usage));
   }
   function snapshotHistory(){
     const rows=['short','week'].flatMap(k=>get().windows[k].slice(0,6).map(x=>({...x,label:k==='short'?'Cửa sổ ngắn':'Tuần'})))
       .sort((a,b)=>b.observed.localeCompare(a.observed));
     return rows.length?`<details><summary>Xem ${rows.length} mốc gần nhất</summary>${rows.map(x=>`<p><strong>${esc(x.label)} · ${x.remaining}%</strong> ·
-      ${esc({manual:'Tự nhập',copied:'Chép từ Codex',estimate:'Ước tính'}[x.source])} · ${esc(time(x.observed))} → ${esc(time(x.reset))}</p>`).join('')}</details>`:empty('Chưa có mốc đã ghi.');
+      ${x.provider==='codex'?'Codex (cũ) · ':''}${esc({manual:'Tự nhập',copied:'Đã đối chiếu',estimate:'Ước tính'}[x.source])} · ${esc(time(x.observed))} → ${esc(time(x.reset))}</p>`).join('')}</details>`:empty('Chưa có mốc đã ghi.');
   }
   const recommendation=item=>item?`<h3>${esc(item.task.title)}</h3><p>${esc(project(item.task.projectId).name)} · ${esc(item.model)} / ${esc(item.task.effort)} · ${item.minutes} phút${item.usageKnown?' · dự trù '+item.task.expected+' điểm %':''}</p>${a('Mở task & prompt',route('workflow',item.task.id),'btn btn-primary')}`:empty('Chưa có việc phù hợp. Có thể chuẩn bị task bằng cách ghi tiêu chí, thời lượng và dependencies.');
   function projectPane(){
@@ -202,7 +203,7 @@ export function createUsage(api) {
       <span class="tag">${n.seen?'Đã đọc':snoozed?'Đang hoãn':n.systemAt?'Đã chuyển cho hệ thống':'Trong Lab'}</span></div>
       <p>${t?esc(t.title)+' · '+esc(modelFor(t))+' · '+t.minutes+' phút. ':''}${esc(time(snoozed?n.snooze:n.due))}</p>
       <div class="button-line">${btn(t?'Mở task':n.type==='report'?'Mở báo cáo':'Mở tổng quan','open-notice','btn-primary',n.id)}
-        ${t?btn('Prompt & Codex','prompt','btn-quiet',t.id):''}
+        ${t?btn('Prompt & Claude','prompt','btn-quiet',t.id):''}
         <details class="usage-snooze"><summary>Hoãn</summary>${[15,30,60].map(i=>btn(i+' phút','snooze-'+i,'btn-quiet',n.id)).join('')}</details>
         ${btn('Bỏ qua','dismiss','btn-quiet',n.id)}</div></article>`;
     }).join('');
@@ -216,19 +217,19 @@ export function createUsage(api) {
   function page(){
     const active=view();
     return `<div class="usage-center">
-    <section class="usage-hero"><div><a class="text-link" href="#/workspace">← Workspace</a><h1>AI Usage &amp; Workflow Center</h1><p>Lên kế hoạch làm việc với Codex, theo dõi tiến độ và giữ dung lượng để kiểm thử.</p></div>
+    <section class="usage-hero"><div><a class="text-link" href="#/workspace">← Workspace</a><h1>AI Usage &amp; Workflow Center</h1><p>Lên kế hoạch làm việc với Claude, theo dõi tiến độ và giữ dung lượng để kiểm thử.</p></div>
       <div class="usage-hero-art" aria-hidden="true">${studioIcon('workspace',64)}</div></section>
     <nav class="usage-tabs" aria-label="Điều phối AI">${Object.entries(panes).map(([key,label])=>`<a href="${route(key)}"${active===key?' aria-current="page"':''}>${esc(label)}</a>`).join('')}</nav>
     ${{overview,projects:projectPane,workflow,schedule,analytics,notifications}[active]()}</div>`;
   }
   function snapshotForm(){
     const inputs=key=>{
-      const x=get().windows[key][0];
-      return `<fieldset class="usage-fieldset"><legend>${key==='short'?'Cửa sổ '+prefs().shortHours+' giờ':'Cửa sổ tuần'}</legend>${grid(field(key+'Pct','% còn lại','','number','min="0" max="100" step="0.1" inputmode="decimal"')+
-        dateField(key+'Reset','Giờ reset theo Codex',x?.reset&&Date.parse(x.reset)>now()?x.reset:''))}</fieldset>`;
+      const x=get().windows[key].find(row=>row.provider!=='codex');
+      return `<fieldset class="usage-fieldset"><legend>${key==='short'?'Cửa sổ '+prefs().shortHours+' giờ':'Cửa sổ tuần'}</legend>${grid(field(key+'Pct','% đã dùng','','number','min="0" max="100" step="0.1" inputmode="decimal"')+
+        dateField(key+'Reset','Giờ reset theo Claude',x?.reset&&Date.parse(x.reset)>now()?x.reset:''))}</fieldset>`;
     };
-    editForm('Ghi usage Codex','snapshot','',`<p>Giờ nhập theo ${esc(prefs().zone)}. Có thể cập nhật một cửa sổ mỗi lần. Dùng giờ reset đang hiển thị trên tài khoản.</p>
-      ${inputs('short')}${inputs('week')}${select('source','Nguồn','manual',[['manual','Tự nhập từ Codex'],['copied','Chép từ Codex và đã kiểm tra'],['estimate','Ước tính cá nhân']])}`);
+    editForm('Ghi usage Claude','snapshot','',`<p>Giờ nhập theo ${esc(prefs().zone)}. Có thể cập nhật một cửa sổ mỗi lần. Dùng giờ reset đang hiển thị trên tài khoản.</p>
+      ${inputs('short')}${inputs('week')}${select('source','Nguồn','manual',[['manual','Tự nhập từ Claude'],['copied','Chép từ Claude và đã kiểm tra'],['estimate','Ước tính cá nhân']])}`);
   }
   function settings(){
     const p=prefs(), bounds=[
@@ -302,9 +303,9 @@ export function createUsage(api) {
     if (!t) return;
     const initial=promptText(t);
     api.modal(`<div class="modal-title"><h2 id="modal-title">Prompt · ${esc(t.id)}</h2><button data-action="closeModal" type="button" class="icon-btn" aria-label="Đóng">×</button></div>
-      <div class="modal-body"><p>${esc(modelFor(t))} / ${esc(t.effort)} · ${esc(templates[t.template][1])}. Khi đã kiểm tra nội dung, sao chép và dán vào ChatGPT hoặc Codex.</p>
+      <div class="modal-body"><p>${esc(modelFor(t))} / ${esc(t.effort)} · ${esc(templates[t.template][1])}. Khi đã kiểm tra nội dung, sao chép và dán vào Claude hoặc Claude Code.</p>
       <textarea rows="15" id="usage-prompt-text" maxlength="16000" aria-label="Nội dung prompt">${esc(initial)}</textarea>
-      <div class="button-line">${btn('Sao chép','copy','btn-primary',id)}${out('Mở Codex','https://chatgpt.com/codex')}${out('Mở ChatGPT','https://chatgpt.com/')}${btn('Lưu bản chỉnh','save-prompt','btn-quiet',id)}${t.editedPrompt?btn('Tạo lại từ task','regen','btn-quiet',id):''}
+      <div class="button-line">${btn('Chép và mở Claude','open-claude','btn-primary',id)}${btn('Sao chép','copy','btn-quiet',id)}${out('Mở Claude Code',claudeLinks.code)}${btn('Lưu bản chỉnh','save-prompt','btn-quiet',id)}${t.editedPrompt?btn('Tạo lại từ task','regen','btn-quiet',id):''}
       ${btn(current()?.taskId===t.id?'Ghi kết quả':'Bắt đầu phiên','session','btn-quiet',id)}</div></div>`);
   }
   function begin(id){
@@ -315,7 +316,7 @@ export function createUsage(api) {
     requireTransition({...t,status:'IN_PROGRESS'},get().tasks);
     editForm('Bắt đầu phiên · '+t.title,'begin',id,grid(field('model','Model thực tế',modelFor(t),'text','required maxlength="80"')+
       select('effort','Reasoning thực tế',t.effort,efforts.map(x=>[x,x])))+
-      '<p>Lab lấy snapshot còn mới làm mốc đầu phiên. Mở tab ChatGPT không tự bắt đầu phiên.</p>','Bắt đầu phiên');
+      '<p>Lab lấy snapshot còn mới làm mốc đầu phiên. Mở tab Claude không tự bắt đầu phiên.</p>','Bắt đầu phiên');
   }
   function finishForm(){
     const s=current();if(!s)return;
@@ -346,11 +347,11 @@ export function createUsage(api) {
     const pairs=[];
     for(const key of ['short','week']){
       if(d[key+'Pct']==='')continue;
-      const reset=parseDate(d[key+'Reset'],'Giờ reset'),remaining=Number(d[key+'Pct']);
-      if(!Number.isFinite(remaining)||remaining<0||remaining>100||Date.parse(reset)<=now()||!reset) throw Error('Kiểm tra % còn lại và giờ reset phải nằm trong tương lai.');
-      pairs.push([key,{id:makeId(),remaining,reset,observed:newStamp(),source:d.source}]);
+      const reset=parseDate(d[key+'Reset'],'Giờ reset'),remaining=Math.round((100-Number(d[key+'Pct']))*10)/10;
+      if(!Number.isFinite(remaining)||remaining<0||remaining>100||Date.parse(reset)<=now()||!reset) throw Error('Kiểm tra % đã dùng và giờ reset phải nằm trong tương lai.');
+      pairs.push([key,{id:makeId(),remaining,reset,observed:newStamp(),source:d.source,provider:'claude'}]);
     }
-    if(!pairs.length) throw Error('Nhập % còn lại của ít nhất một cửa sổ.');
+    if(!pairs.length) throw Error('Nhập % đã dùng của ít nhất một cửa sổ.');
     persist(s=>{for(const [key,x] of pairs)s.windows[key].unshift(x)});
   }
   function saveSettings(d){
@@ -497,6 +498,10 @@ export function createUsage(api) {
       case 'add-task':taskForm('',id);break;
       case 'task':taskForm(id);break;
       case 'prompt':promptForm(id);break;
+      case 'open-claude':
+        try {await copyAndOpenClaude(document.querySelector('#usage-prompt-text').value);api.notify('Đã sao chép. Dán vào Claude.');}
+        catch {await copy(document.querySelector('#usage-prompt-text').value);}
+        break;
       case 'copy':await copy(document.querySelector('#usage-prompt-text').value);break;
       case 'save-prompt':{
         const content=document.querySelector('#usage-prompt-text').value;
@@ -543,7 +548,7 @@ export function createUsage(api) {
       if(!node)continue;
       const info=windowInfo(get(),k,now());
       node.textContent=timing(info);
-      document.querySelector('[data-usage-status="'+k+'"]').textContent=info.status==='FRESH'&&info.entry.source==='copied'?'Chép từ Codex · còn mới':statusLabels[info.status];
+      document.querySelector('[data-usage-status="'+k+'"]').textContent=info.status==='FRESH'&&info.entry.source==='copied'?'Chép từ Claude · còn mới':statusLabels[info.status];
       document.querySelector('[data-usage-percent="'+k+'"]').textContent=info.status==='FRESH'?info.entry.remaining+'%':'—';
       document.querySelector('[data-usage-bar="'+k+'"]').value=info.remaining??0;
     }

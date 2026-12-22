@@ -20,7 +20,7 @@
     },
     {
       "id": "chatgptFit",
-      "label": "ChatGPT hỗ trợ",
+      "label": "Claude hỗ trợ",
       "weight": 8
     },
     {
@@ -64,7 +64,7 @@
       "weight": 4
     }
   ],
-  "scoreNotice": "Mô hình quyết định thang 1–5; không phải xác suất thành công. Điểm cao thuận lợi hơn. Ước tính chưa gồm máy, ChatGPT đã có và giá trị giờ làm. Chênh dưới 5 điểm coi là gần ngang nhau.",
+  "scoreNotice": "Mô hình quyết định thang 1–5; không phải xác suất thành công. Điểm cao thuận lợi hơn. Ước tính chưa gồm máy, Claude đã có và giá trị giờ làm. Chênh dưới 5 điểm coi là gần ngang nhau.",
   "evidence": [
     {
       "id": "S01",
@@ -464,7 +464,7 @@
       "summary": "Xử lý CSV cục bộ, kiểm tra schema, giá trị thiếu và nhóm dữ liệu, xuất báo cáo HTML có thể tái lập. Chưa xác minh có người mua trong ngách này.",
       "role": "Ưu tiên kiểm chứng; chỉ thử subscription khi nhu cầu thực sự lặp lại.",
       "customers": "Giả thuyết: nhóm ML, trợ lý nghiên cứu hoặc freelancer cần audit và report nhiều lần. Người học có thể chỉ muốn miễn phí.",
-      "initialBudget": "US$0 bổ sung trong quota; đã có máy, Internet và ChatGPT.",
+      "initialBudget": "US$0 bổ sung trong quota; đã có máy, Internet và Claude.",
       "operatingBudget": "US$0 cho bản static không có AI backend; thanh toán có phí theo giao dịch.",
       "firstProduct": "7–14 ngày (ước tính).",
       "weeklyHours": "2–4 giờ sau khi ổn định (ước tính).",
@@ -490,7 +490,7 @@
       ],
       "revenueModel": "Miễn phí phần cơ bản; bán bản offline/pro bundle; chỉ thêm annual updates hoặc team nếu có nhu cầu lặp lại.",
       "risks": [
-        "ChatGPT hoặc thư viện miễn phí thay thế",
+        "Claude hoặc thư viện miễn phí thay thế",
         "Scope schema tăng vô hạn",
         "Dữ liệu nhạy cảm",
         "Người học ít muốn trả tiền"
@@ -569,7 +569,7 @@
         "S10"
       ],
       "stopRule": "Chỉ có lượt tải miễn phí hoặc star mà không có willingness to pay: sửa offer/ngách; không ghi lượt tải thành doanh thu.",
-      "fitRationale": "Có thể dùng ChatGPT cùng chuyên môn sẵn có để sản xuất; tái sử dụng code và tự giao hàng, nhưng doanh thu lặp lại thấp.",
+      "fitRationale": "Có thể dùng Claude cùng chuyên môn sẵn có để sản xuất; tái sử dụng code và tự giao hàng, nhưng doanh thu lặp lại thấp.",
       "scores": {
         "initialCost": 5,
         "maintenanceCost": 5,
@@ -914,13 +914,13 @@
         "video-s25"
       ],
       "stopRule": "14ngày,20giờbuild,0đthêm;≥5targettesters,≥2repeat/usefulrequests,≥1evidenced willingness-to-pay. Đây là ngưỡng thử nghiệm đặt ra,không market benchmark.",
-      "fitRationale": "Phù hợp thử nghiệm nhỏ bằng ChatGPT và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
+      "fitRationale": "Phù hợp thử nghiệm nhỏ bằng Claude và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
     },
     {
       "id": "original-ai-video",
       "title": "Video giải thích AI kỹ thuật có demo gốc",
       "category": "Video",
-      "summary": "ChatGPT hỗ trợ kịch bản/code, footage demo thật; dùng video phân phối sản phẩm và CV trước khi phụ thuộc ads.",
+      "summary": "Claude hỗ trợ kịch bản/code, footage demo thật; dùng video phân phối sản phẩm và CV trước khi phụ thuộc ads.",
       "scores": {
         "initialCost": 5,
         "maintenanceCost": 4,
@@ -982,7 +982,7 @@
         "video-s19"
       ],
       "stopRule": "3video trong14ngày,12–18giờtổng,0đthêm;đo retention tương đối,qualifiedcomments,democlicks vàgiờ/video;không dự báo adsincome.",
-      "fitRationale": "Phù hợp thử nghiệm nhỏ bằng ChatGPT và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
+      "fitRationale": "Phù hợp thử nghiệm nhỏ bằng Claude và code sẵn có; khâu biên tập, kiểm thử và phân phối vẫn cần con người."
     }
   ],
   "recommendedSequence": [

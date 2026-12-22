@@ -7,26 +7,26 @@ Mở **Workspace → Mở AI Usage**. Module chạy trên Personal AI Lab hiện
 | Trạng thái | Hạng mục | Phạm vi |
 | --- | --- | --- |
 | COMPLETED | Theo dõi quota | Hai cửa sổ độc lập. Lab lưu % còn lại, UTC, reset, nguồn và độ mới. Qua reset chuyển STALE. |
-| COMPLETED | Workflow, mức ưu tiên và prompt | Liên kết Projects, hồ sơ riêng, milestones, task cha/con, dependency, blocker, lịch sử trạng thái, bằng chứng, 5 mẫu Astra/Sol và model tùy chọn. |
+| COMPLETED | Workflow, mức ưu tiên và prompt | Liên kết Projects, hồ sơ riêng, milestones, task cha/con, dependency, blocker, lịch sử trạng thái, bằng chứng, 5 mẫu Claude Opus/Sonnet và model tùy chọn. |
 | COMPLETED | Phiên, báo cáo và sao lưu | Timer bắt đầu rõ ràng, pause/resume, lịch rảnh, snapshot trước/sau, báo cáo ngày/tuần/tháng và theo dự án, xuất JSON/CSV/Markdown. |
 | COMPLETED | Nhắc trong Lab | Hộp thư, nhóm sự kiện, giờ yên tĩnh đối với thông báo hệ thống, ưu tiên, chống lặp, cooldown, snooze và dismiss. Có xuất lịch iCalendar. |
 | PARTIAL | Web Push khi đóng Lab | Có manifest, service worker và Worker Cron có xác thực. Chỉ gửi lịch đã đồng bộ. Cần triển khai Worker riêng và kiểm tra trên thiết bị. |
 | BLOCKED | Xác nhận push trên iPhone thật | Cần iPhone đã cài Lab lên Home Screen và Worker cá nhân. Mô phỏng trình duyệt chưa chứng minh APNs hoặc hành vi hệ điều hành. |
-| NOT IMPLEMENTED | Đồng bộ usage Plus trực tiếp từ website | Lab dùng dữ liệu người dùng nhập từ dashboard chính thức. Ứng dụng không sở hữu credential ChatGPT hoặc cầu nối vào máy người dùng. |
+| NOT IMPLEMENTED | Đọc usage Claude trực tiếp từ website | Lab dùng số liệu người dùng nhập từ trang Usage của Claude. Ứng dụng không giữ thông tin đăng nhập Claude và không có cầu nối vào máy người dùng. |
 | NOT IMPLEMENTED | Sync dữ liệu công việc đa thiết bị và thực thi agent | Có sao lưu/khôi phục thủ công. Prompt được người dùng chủ động sao chép, mở và gửi. |
 
 ## 2. Sử dụng hằng ngày
 
-1. **Tổng quan → Cập nhật usage**. Lấy phần trăm còn lại và cả ngày, giờ reset từ màn hình Codex. Nhập giờ theo múi giờ hiển thị trong biểu mẫu, mặc định Asia/Ho_Chi_Minh. Hai ô nhập độc lập. Đừng điền nếu dashboard không hiển thị phần trăm đáng tin cậy. [Usage Codex](https://chatgpt.com/codex/settings/usage)
+1. **Tổng quan → Cập nhật usage**. Lấy phần trăm **đã dùng** và cả ngày, giờ reset trong Settings → Usage của Claude; Lab đổi sang phần còn lại. Nhập giờ theo múi giờ hiển thị trong biểu mẫu, mặc định Asia/Ho_Chi_Minh. Hai ô nhập độc lập. Đừng điền nếu trang không hiển thị phần trăm đáng tin cậy. [Usage của Claude](https://claude.ai/settings/usage)
 2. **Dự án → Theo dõi dự án**. Chọn một project trong danh mục hoặc tạo hồ sơ riêng. Ghi mục tiêu, kỹ thuật, mốc và rủi ro. Milestone hiện tại có thể thêm hoặc đánh dấu hoàn thành.
 3. **Hàng công việc → Thêm task**. Điền loại công việc, mức ưu tiên, thời lượng, tiêu chí nghiệm thu, deadline, phạm vi và ID dependency nếu có. Dự trù usage là điểm phần trăm ước tính do bạn chọn. Để trống nếu thiếu cơ sở. Khi quota nhạy cảm, bộ đề xuất bỏ qua task chưa có dự trù.
-4. Chuyển sang **READY** khi có tiêu chí và toàn bộ dependency hoàn thành. Mở **Tạo prompt**, đọc và chỉnh trước khi sao chép. Mẫu Astra thiết kế/review và Sol triển khai/debug/test chỉ là khuyến nghị. Bạn chọn model thực tế khi bắt đầu phiên.
+4. Chuyển sang **READY** khi có tiêu chí và toàn bộ dependency hoàn thành. Mở **Tạo prompt**, đọc và chỉnh trước khi sao chép. Mẫu Claude Opus thiết kế/review và Claude Sonnet triển khai/debug/test chỉ là khuyến nghị. Bạn chọn model thực tế khi bắt đầu phiên.
 5. Tạm dừng khi ngừng làm và cập nhật usage trước khi kết thúc nếu cần đo chênh lệch. Ở trạng thái **NEEDS_REVIEW**, rà soát commit/PR hoặc chạy test. Ghi bằng chứng rồi chuyển **DONE**. Kết quả AI tự báo chưa đủ làm bằng chứng.
 6. **Báo cáo** chọn kỳ, dự án và xem các kỳ trước. Dùng CSV cho dữ liệu phiên, Markdown cho báo cáo và JSON cho khôi phục toàn Lab. Bản CSV xử lý nguy cơ dữ liệu mở thành công thức trong bảng tính.
 
 ### Cách hiểu các số
 
-- Dữ liệu mang nhãn tự nhập, đã đối chiếu hoặc ước tính. Quá tuổi cấu hình hoặc qua giờ reset thì các quyết định quota chờ xác nhận. Lab không giả định cách OpenAI tính usage theo từng lượt nhắn.
+- Dữ liệu mang nhãn tự nhập, đã đối chiếu hoặc ước tính. Quá tuổi cấu hình hoặc qua giờ reset thì các quyết định quota chờ xác nhận. Lab không giả định cách Claude tính usage theo từng lượt nhắn. Số liệu Codex ghi trước ngày 22/12/2026 vẫn nằm trong lịch sử với nhãn “Codex (cũ)” và không dùng để tính hạn mức Claude.
 - Hai cửa sổ là các giới hạn cùng áp dụng. Không cộng % sử dụng giữa hai cửa sổ. Chênh lệch trong báo cáo lấy từ snapshot hợp lệ trước và sau cùng mốc reset, có thể bao gồm hoạt động khác cùng tài khoản. Đây là dữ liệu tài khoản, không dùng để quy công suất cho từng model.
 - Số dư trước reset là quan sát cuối **có ghi**, có thể khác số dư ngay sát reset. Không có số liệu thì để trống.
 - Báo cáo mô tả số phiên, task được nghiệm thu, test, thời gian can thiệp khi có nhập và các thay đổi đã ghi. Cột READY → DONE là thời gian lịch. Thời lượng phiên là thời gian tích lũy sau khi bắt đầu, trừ phần pause.
@@ -71,7 +71,7 @@ HTML công khai xuất từ Lab khởi tạo module trống. JSON cá nhân, rep
 
 ### Cơ sở nghiên cứu
 
-OpenAI cung cấp Usage dashboard cho người dùng và tài liệu rate limit trong Codex App Server của ứng dụng tích hợp với client local. Tích hợp đó không được triển khai trong Lab static. Bản này chọn nhập tay hoặc chép và tự đối chiếu, tránh đưa thông tin phiên đăng nhập vào website. Mốc reset và cửa sổ có thể thay đổi theo gói, nên thời gian người dùng quan sát là dữ liệu đầu vào. [Dùng Codex với gói ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) · [Cách reset hoạt động](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex) · [Codex App Server](https://learn.chatgpt.com/docs/app-server)
+Lab static chọn nhập tay hoặc chép rồi tự đối chiếu, tránh đưa thông tin phiên đăng nhập vào website. Mốc reset và cửa sổ có thể thay đổi theo gói, nên thời gian người dùng quan sát là dữ liệu đầu vào.
 
 ## 5. Build, host và phục hồi
 
@@ -96,4 +96,4 @@ Kiểm thử thật sau khi nối Worker
 - Tắt Worker tạm thời. Lab vẫn nhập usage, lưu task và xuất báo cáo. Màn cấu hình cần báo lỗi khi người dùng gửi yêu cầu.
 - Gỡ subscription, kiểm tra không còn lịch trên Worker rồi ghép lại nếu chuyển máy.
 
-Hướng cải tiến tiếp theo là kiểm thử WebKit/iPhone thực tế, cải thiện biên nhận local cho Web Push, nhập tệp quan sát đã xác minh từ Codex App Server nếu có client local và thêm history dạng append-only khi khối lượng dữ liệu lớn hơn giới hạn localStorage.
+Hướng cải tiến tiếp theo là kiểm thử WebKit/iPhone thực tế, cải thiện biên nhận local cho Web Push, thêm history dạng append-only khi khối lượng dữ liệu lớn hơn giới hạn localStorage.

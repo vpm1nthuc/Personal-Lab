@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {once} from 'node:events';
 import {spawn} from 'node:child_process';
-import {chromium,devices,expect} from '@playwright/test';
+import {chromium,devices,expect,traceLocal} from './browser.mjs';
 import {dateTimeInput,MIN} from '../src/ai-usage-core.js';
 
 const host='http://127.0.0.1:4181';
@@ -16,10 +16,10 @@ const getButton=(page,name)=>page.getByRole('button',{name,exact:true});
 const pane=(page,label)=>page.getByRole('navigation',{name:'Điều phối AI'}).getByRole('link',{name:label,exact:true});
 async function setUsage(page,short=65,week=75) {
   await getButton(page,'Cập nhật usage').click();
-  await page.getByLabel('% còn lại',{exact:true}).nth(0).fill(String(short));
-  await page.getByLabel('% còn lại',{exact:true}).nth(1).fill(String(week));
-  await page.getByLabel('Giờ reset theo Codex',{exact:true}).nth(0).fill(labelAt(when+45*MIN));
-  await page.getByLabel('Giờ reset theo Codex',{exact:true}).nth(1).fill(labelAt(when+7*1440*MIN));
+  await page.getByLabel('% đã dùng',{exact:true}).nth(0).fill(String(100-short));
+  await page.getByLabel('% đã dùng',{exact:true}).nth(1).fill(String(100-week));
+  await page.getByLabel('Giờ reset theo Claude',{exact:true}).nth(0).fill(labelAt(when+45*MIN));
+  await page.getByLabel('Giờ reset theo Claude',{exact:true}).nth(1).fill(labelAt(when+7*1440*MIN));
   await getButton(page,'Lưu').click();
 }
 async function withDownload(page,label){
@@ -27,11 +27,13 @@ async function withDownload(page,label){
   return fs.readFile(await file.path(),'utf8');
 }
 try{
-  for(const [label,config] of [['desktop',{viewport:{width:1366,height:920}}],
-    ['iPhone 13 emulation',devices['iPhone 13']],['320 px',{viewport:{width:320,height:720},isMobile:true,hasTouch:true}]]){
+  // Separate contexts, separate storage: the three devices run side by side.
+  const runs=await Promise.allSettled([['desktop',{viewport:{width:1366,height:920}}],
+    ['iPhone 13 emulation',devices['iPhone 13']],['320 px',{viewport:{width:320,height:720},isMobile:true,hasTouch:true}]].map(async([label,config])=>{
     const context=await browser.newContext({...config,acceptDownloads:true});
     await context.route('https://**/*',r=>r.abort());
-    const page=await context.newPage(), errors=[];
+    const page=await context.newPage(), errors=[], report=traceLocal(page,label);
+    try{
     page.on('pageerror',error=>errors.push(error.message));
     await page.clock.setFixedTime(new Date(when));
     await page.goto(host+'/#/workspace');
@@ -98,7 +100,10 @@ try{
     }
     console.log(label+' · passed');
     await context.close();
-  }
+    }catch(error){report();throw error;}
+  }));
+  const failed=runs.find(run=>run.status==='rejected');
+  if(failed)throw failed.reason;
   const portable=await browser.newPage();
   await portable.route('https://**/*',r=>r.abort());
   await portable.goto(host+'/portable/index.html#/usage');

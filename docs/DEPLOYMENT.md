@@ -14,6 +14,10 @@ Bản web chính dùng được ngay với cấu hình mặc định. URL previe
 - Với Direct Upload, chạy build trên máy rồi tải lên nội dung của `dist/`. Nếu dùng ZIP, đặt `index.html` ngay ở gốc ZIP, cùng các thư mục và tệp tạo ra bởi build.
 - Dùng HTTPS nếu muốn cài PWA hoặc bật Web Push. [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) · [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 
+## Header bảo mật
+
+`vercel.json` và `_headers` (Cloudflare Pages) đặt cùng một Content-Security-Policy. Khi sửa, đổi cả hai tệp; unit test sẽ báo nếu chúng khác nhau. Hosting khác cần tự cấu hình các header này.
+
 ## Chuyển dữ liệu giữa hai địa chỉ
 
 1. Mở Lab tại địa chỉ cũ trên máy và trình duyệt đang có dữ liệu. Vào **Workspace → Kho làm việc → Xuất JSON** và cất tệp riêng.
@@ -22,6 +26,7 @@ Bản web chính dùng được ngay với cấu hình mặc định. URL previe
 
 ## Tích hợp tùy chọn
 
+- **Career Lab** không cần cấu hình khi triển khai. API key AI, nếu dùng, do từng người nhập trong trình duyệt; không đặt key vào biến môi trường của bản web tĩnh. Ollama trên máy cần thêm địa chỉ Lab vào `OLLAMA_ORIGINS`.
 - **Tech Radar** có snapshot đi kèm. Workflow `Verify, refresh and promote` cập nhật snapshot theo lịch hoặc khi chạy thủ công. Có thể dùng `npm run update:news` nếu muốn cập nhật trên máy bằng Python 3.
 - **Web Push** dùng Worker trong `workers/usage-reminders/`. Cấu hình `LAB_ORIGIN` theo origin HTTPS mới và lưu khóa bằng Cloudflare secrets. [Hướng dẫn AI Usage và Web Push](AI_Usage_Workflow.md)
 - **Hộp thư nhóm** dùng cầu nối Google Apps Script tùy chọn. Mã cầu nối nằm tại `assets/group-inbox/mail-bridge.gs`.

@@ -20,7 +20,7 @@ export function buildPortable(dist) {
     'assets/goc-co.html','assets/ga-dem/index.html'])add(file);
   for(const [id,built] of [['dream-town','pho-mong-mo'],['tram-do','tram-do'],['bong-vong','bong-vong']])
     add('assets/'+id+'/index.html','assets/'+built+'.html');
-  const styles=['main','studio','workspace','ai-usage'].map(name=>fs.readFileSync(path.join(dist,'styles',name+'.css'),'utf8')
+  const styles=['main','studio','workspace','ai-usage','career'].map(name=>fs.readFileSync(path.join(dist,'styles',name+'.css'),'utf8')
     .replace(/url\(\s*(["']?)([^)'"]+)\1\s*\)/g,(original,_q,url)=>{
       if(/^(data:|#|https?:)/.test(url))return original;
       const file=path.resolve(dist,'styles',url);

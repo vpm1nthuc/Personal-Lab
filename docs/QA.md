@@ -13,7 +13,7 @@ Bản build cuối được kiểm tra lại sau khi phục hồi source. Không
 | Trình duyệt: thêm/sửa/tìm project, status Testing, next step Unicode | PASS |
 | Trình duyệt: lấy commit/README từ HackerNews/API | PASS, dữ liệu GitHub thật |
 | Trình duyệt: tracker 50.000đ thu,20.000đ chi,2,5giờ | PASS; chỉ là dữ liệu QA cục bộ |
-| Trình duyệt: notes Unicode/literal HTML và context ChatGPT | PASS; hiển thị text, không thực thi markup |
+| Trình duyệt: notes Unicode/literal HTML và context Claude | PASS; hiển thị text, không thực thi markup |
 | Trình duyệt: export JSON rồi phân tích bytes tải về | PASS, version3 và dữ liệu QA khớp |
 | Trình duyệt: nhập bằng ô JSON, reload và recovery về bản trước | PASS |
 | Trình duyệt: thêm manual source, chuyển4tab | PASS |
@@ -35,6 +35,6 @@ Các lỗi đã tìm và sửa:
 - Chọn file upload tự động ở môi trường browser bị gián đoạn; đường import JSON bằng dán đã kiểm tra end-to-end, parser/migration và backup bytes đã kiểm tra. Người dùng vẫn có nút chọn file.
 - Chưa kích hoạt private GitHub export hoặc Cloudflare auto-deploy trên tài khoản người dùng. Không có PAT/cookie/APIkey thật được nhập.
 - Responsive Chrome/iframe không thay thế kiểm thử trên iPhone/Safari vật lý; autoplay/background audio tùy hệ điều hành.
-- ChatGPT handoff tạo context thật và mở trang chính thức. Việc dán/gửi và nhận câu trả lời là bước người dùng thực hiện, không giả AI runtime.
+- Claude handoff tạo context thật và mở trang chính thức. Việc dán/gửi và nhận câu trả lời là bước người dùng thực hiện, không giả AI runtime.
 - Góc Cờ được kế thừa, không viết lại hoặc re-certify mọi chế độ multiplayer trong nâng cấp Lab này.
 - Bài tin là trích đoạn source có ngày và trạng thái; không coi như nội dung được kiểm toán hoặc peer review. Không thực hiện giao dịch chứng khoán hay tạo doanh thu thật.

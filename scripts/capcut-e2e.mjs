@@ -1,4 +1,4 @@
-import {expect} from '@playwright/test';
+import {expect} from './browser.mjs';
 
 const date = '2026-11-27T01:00:00.000Z';
 const key = 'capcut:coverage:e2e';

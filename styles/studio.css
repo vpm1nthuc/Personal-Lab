@@ -440,15 +440,15 @@ dialog .modal-actions { border-color: var(--hair); }
   .studio-shell .sidebar > .brand, .studio-shell .side-footer { display: none; }
   .studio-shell .sidebar nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-    height: calc(62px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px; align-items: stretch; padding: 4px max(5px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+    height: calc(62px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px; align-items: stretch; padding: 4px max(5px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
     background: var(--side); border-top: 1px solid var(--stroke); box-shadow: 0 -6px 22px #0a1e1112;
     overflow: visible;
   }
   .studio-shell .sidebar .nav-item {
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     gap: 3px; padding: 3px 1px !important; min-width: 0; min-height: 47px; white-space: nowrap;
-    border-radius: 9px; font-size: .75rem !important; line-height: 1.2; letter-spacing: -.015em;
+    border-radius: 9px; font-size: .7rem !important; line-height: 1.2; letter-spacing: -.015em;
   }
   .nav-full { display: none; }
   .nav-short { display: block; }
@@ -546,7 +546,7 @@ dialog .modal-actions { border-color: var(--hair); }
 }
 @media (max-width: 355px) {
   :root { --gutter: 10px; }
-  .studio-shell .sidebar .nav-item { font-size: .69rem !important; }
+  .studio-shell .sidebar .nav-item { font-size: .64rem !important; }
   .studio-hero-copy { padding: 18px 13px; }
   .studio-hero-art { background-position: right -31px center; background-size: auto 71%; }
   .hero-actions { gap: 5px; }

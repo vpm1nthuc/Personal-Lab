@@ -1,5 +1,6 @@
 import {assetUrl} from './assets.js';
 import {esc,button,link,attrs} from './ui.js';
+import {quarantineKey} from './store.js';
 import {studioIcon} from './studio.js';
 import {
   activityGroups, agendaFor, calendarMin, calendarMax, compactDate, currentAndNext, dayAt, dayMinutes, durationLabel,
@@ -21,6 +22,8 @@ function iconAction(label, command, name, data='') {
 function mainAction(label, command, glyph, data='') {
   return `<button class="btn btn-primary" type="button" data-action="planner:${command}" ${data}>${icon(glyph,17)}${esc(label)}</button>`;
 }
+
+const unreadableCopy = () => {try {return !!globalThis.localStorage?.getItem(quarantineKey);} catch {return false;}};
 
 export const workspaceHref = view => view==='today'?'#/workspace':'#/workspace?view='+view;
 export function workspaceViewFor(hash) {
@@ -239,11 +242,11 @@ function resources(state) {
         ${state.prompts.map(prompt=>`<div class="prompt-row"><div><strong>${esc(prompt.title)}</strong><small>${esc(prompt.text.slice(0,100))}</small>
           <small>${prompt.tests.length?prompt.tests.filter(test=>test.pass).length+'/'+prompt.tests.length+' đạt theo đánh giá thủ công':'Chưa đánh giá'}</small></div>
           <div class="button-line">${button('Dùng','useSavedPrompt',attrs(prompt.id))}${button('Sửa','promptForm',attrs(prompt.id))}</div></div>`).join('')||
-          '<p class="empty">Lưu prompt, failure cases và nhận xét sau khi thử trong ChatGPT.</p>'}
+          '<p class="empty">Lưu prompt, failure cases và nhận xét sau khi thử trong Claude.</p>'}
         ${button('Thêm prompt mẫu','starterPrompts')}
       </section>
       <section class="panel"><div class="panel-head"><h2>Tài liệu & kết quả nghiên cứu</h2>${button('+ Tài liệu','document')}</div>
-        ${state.documents.map(doc=>`<div class="source-row"><div><b>${esc(doc.title)}</b><small>${esc(doc.text.slice(0,100))}</small></div>${button('Mở','document',attrs(doc.id))}</div>`).join('')||'<p class="empty">Dán câu trả lời hoặc Markdown từ ChatGPT để tiếp tục lần sau.</p>'}
+        ${state.documents.map(doc=>`<div class="source-row"><div><b>${esc(doc.title)}</b><small>${esc(doc.text.slice(0,100))}</small></div>${button('Mở','document',attrs(doc.id))}</div>`).join('')||'<p class="empty">Dán câu trả lời hoặc Markdown từ Claude để tiếp tục lần sau.</p>'}
       </section></div>
     <section class="panel"><div class="panel-head"><h2>Đọc sau · ${state.saved.length}</h2></div>
       ${state.saved.map(item=>`<div class="source-row"><div>${link(item.url,item.title)}<small>${esc(state.projects.find(project=>project.id===item.projectId)?.name||'Chưa gắn project')}</small></div><div class="button-line">${action('Xếp lịch đọc','readLater',actionId(item.id))}${button('Gỡ','removeSaved',attrs(item.id))}</div></div>`).join('')||'<p class="empty">Lưu bài từ Tech Radar.</p>'}</section>`;
@@ -255,7 +258,7 @@ function libraryPane(state) {
     ${taskBoard(state)}${resources(state)}
     <section class="panel"><h2>Sao lưu & triển khai</h2>
       <div class="button-line">${button('Tải index.html','portable')}${button('Xuất JSON','export')}${button('Nhập JSON v1 / v2 / v3','import')}
-        ${button('Khôi phục trước lần nhập/xóa','restoreBackup')}${button('Xuất cấu hình nguồn','exportSources')}${state.legacy?button('Xuất nguyên dữ liệu cũ','exportLegacy'):''}</div>
+        ${button('Khôi phục trước lần nhập/xóa','restoreBackup')}${button('Xuất cấu hình nguồn','exportSources')}${state.legacy?button('Xuất nguyên dữ liệu cũ','exportLegacy'):''}${unreadableCopy()?button('Tải bản lưu bị lỗi','exportUnreadable'):''}</div>
       <p class="help-text">Lịch, phiên tập trung và dữ liệu cá nhân lưu trên trình duyệt. Dùng JSON để sao lưu và chuyển sang thiết bị khác.</p>
       <div class="button-line">${['DEPLOYMENT','AI_INCOME_RESEARCH','AUDIT','QA','PRIVATE_GITHUB'].map(name=>
         `<a class="text-link" href="${esc(assetUrl('./docs/'+name+'.md'))}" target="_blank" rel="noopener noreferrer">${name.replaceAll('_',' ')}</a>`).join('')}</div>

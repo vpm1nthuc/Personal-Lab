@@ -8,11 +8,11 @@ export const noticeTypes = {
   check:'Kiểm tra tiến độ', report:'Báo cáo định kỳ'
 };
 export const templates = {
-  plan:['Astra','Architecture Planning','Khảo sát hiện trạng. Đề xuất kiến trúc, đánh đổi, mốc triển khai và tiêu chí nghiệm thu. Dừng sau bản kế hoạch.'],
-  architecture:['Astra','Architecture Review','Review kiến trúc theo mức độ nghiêm trọng. Gắn phát hiện với file/luồng, hậu quả và cách kiểm chứng. Dừng sau báo cáo.'],
-  implement:['Sol','Implementation','Kiểm tra mã nguồn hiện tại, triển khai phạm vi đã duyệt và chạy các test liên quan.'],
-  debug:['Sol','Debugging','Xác nhận triệu chứng từ bằng chứng được cung cấp, xác định nguyên nhân, sửa tối thiểu và kiểm tra hồi quy.'],
-  test:['Sol','Testing & Code Review','Rà soát thay đổi và chạy test theo tiêu chí. Liệt kê test đã thực hiện, kết quả và điểm cần người dùng kiểm tra.']
+  plan:['Claude Opus 5.6','Architecture Planning','Khảo sát hiện trạng. Đề xuất kiến trúc, đánh đổi, mốc triển khai và tiêu chí nghiệm thu. Dừng sau bản kế hoạch.'],
+  architecture:['Claude Opus 5.6','Architecture Review','Review kiến trúc theo mức độ nghiêm trọng. Gắn phát hiện với file/luồng, hậu quả và cách kiểm chứng. Dừng sau báo cáo.'],
+  implement:['Claude Sonnet 5.6','Implementation','Kiểm tra mã nguồn hiện tại, triển khai phạm vi đã duyệt và chạy các test liên quan.'],
+  debug:['Claude Sonnet 5.6','Debugging','Xác nhận triệu chứng từ bằng chứng được cung cấp, xác định nguyên nhân, sửa tối thiểu và kiểm tra hồi quy.'],
+  test:['Claude Sonnet 5.6','Testing & Code Review','Rà soát thay đổi và chạy test theo tiêu chí. Liệt kê test đã thực hiện, kết quả và điểm cần người dùng kiểm tra.']
 };
 export const MIN = 60000;
 const DAY = 1440 * MIN;
@@ -57,7 +57,9 @@ function records(value, cap, parse) {
 
 function snapshot(raw) {
   const value = {id:id(raw.id), observed:stamp(raw.observed), reset:stamp(raw.reset),
-    remaining:num(raw.remaining,null,0,100), source:pick(raw.source,['manual','copied','estimate'],'manual')};
+    remaining:num(raw.remaining,null,0,100), source:pick(raw.source,['manual','copied','estimate'],'manual'),
+    // Records saved before the move to Claude carry no provider: they are Codex numbers.
+    provider:raw.provider==='claude'?'claude':'codex'};
   return value.remaining != null && value.observed && value.reset && value.observed < value.reset ? value : null;
 }
 
@@ -171,7 +173,7 @@ export function availableMinutes(at,p) {
   return Number.isFinite(end)?Math.max(0,Math.min(p.minutes,Math.floor((end-at)/MIN))):0;
 }
 export function windowInfo(state,key,now) {
-  const entry=state.windows[key]?.find(x=>Date.parse(x.observed)<=now);
+  const entry=state.windows[key]?.find(x=>x.provider!=='codex' && Date.parse(x.observed)<=now);
   if (!entry) return {status:'UNKNOWN',entry:null,minutes:null};
   const minutes=Math.ceil((Date.parse(entry.reset)-now)/MIN);
   const status=Date.parse(entry.reset)<=now || now-Date.parse(entry.observed)>state.preferences.freshness*MIN ?
@@ -212,7 +214,7 @@ export function requireTransition(task,tasks) {
   if (task.status==='READY'&&!task.criteria) throw Error('READY cần tiêu chí nghiệm thu cụ thể.');
 }
 const urgent = (task,now) => task.priority===3 || (task.priority>=2 && task.due && Date.parse(task.due)-now<=DAY);
-export const modelFor = task => task.model || templates[task.template]?.[0] || 'Sol';
+export const modelFor = task => task.model || templates[task.template]?.[0] || 'Claude Sonnet 5.6';
 
 export function recommend(state,now) {
   const short=windowInfo(state,'short',now), week=windowInfo(state,'week',now), p=state.preferences;
@@ -344,7 +346,7 @@ export function sessionDuration(session,now) {
   return session.activeMs+(session.runningSince?Math.max(0,now-Date.parse(session.runningSince)):0);
 }
 export function usageDelta(before,after) {
-  return before&&after&&before.source!=='estimate'&&after.source!=='estimate'&&before.reset===after.reset&&
+  return before&&after&&before.source!=='estimate'&&after.source!=='estimate'&&before.provider===after.provider&&before.reset===after.reset&&
     before.observed<after.observed&&after.remaining<=before.remaining ? before.remaining-after.remaining:null;
 }
 export function reportPeriod(now,zone,kind,offset=0) {

@@ -2,6 +2,7 @@ import {assetUrl} from './assets.js';
 import {esc} from './ui.js';
 import {coverPathFor, isGame} from './catalog.js';
 import {stale} from './core.js';
+import {claudeLinks} from './claude.js';
 
 export function studioIcon(id, size = 18) {
   return `<svg class="studio-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="${globalThis.__labAsset ? '' : './assets/studio/lucide.svg'}#${id}"></use></svg>`;
@@ -10,8 +11,8 @@ export function studioIcon(id, size = 18) {
 const plusProject = `<button class="btn btn-hero-secondary" type="button" data-action="addProject" aria-label="+ Project / Game">${studioIcon('plus',17)}Thêm dự án</button>`;
 
 const wordmark = `<a class="brand" href="#/repos" aria-label="Personal AI Lab, trang chủ"><span class="studio-brand-mark" aria-hidden="true"><svg viewBox="0 0 30 30" width="28" height="28" fill="none"><path d="M6 21.4v-10L14.9 20l8.9-8.6v10" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m13.6 8.5 1.4-2.4 1.4 2.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Personal AI Lab<span class="brand-period">.</span></b></a>`;
-const routeNames = {repos:'Dự án & trò chơi', radar:'Tech Radar', income:'AI Income', workspace:'Workspace', groups:'Hộp thư nhóm',usage:'AI Usage & Workflow'};
-const mobileNames = {repos:'Dự án',radar:'Radar',income:'Thu nhập',workspace:'Workspace',groups:'Hộp thư'};
+const routeNames = {repos:'Dự án & trò chơi', radar:'Tech Radar', income:'AI Income', workspace:'Workspace', groups:'Hộp thư nhóm',usage:'AI Usage & Workflow',career:'Career Lab'};
+const mobileNames = {repos:'Dự án',radar:'Radar',income:'Thu nhập',workspace:'Workspace',groups:'Hộp thư',career:'Việc làm'};
 
 function navigation(tabs, active) {
   return tabs.map(([id, label]) => `<a href="#/${esc(id)}" class="nav-item${active === id ? ' selected' : ''}" aria-label="${esc(id === 'groups' ? 'Hộp thư nhóm' : label)}"${active === id ? ' aria-current="page"' : ''}>
@@ -29,7 +30,7 @@ export function studioShell(tabs, active, state, body, overlay = '') {
     <div class="main-shell"><header class="topbar"><div class="mobile-wordmark">${wordmark}</div>
       <div class="studio-breadcrumb"><span>Phòng Lab</span>${studioIcon('chevron',14)}<strong>${esc(label)}</strong></div>
       <div class="top-actions"><button class="icon-btn studio-theme" type="button" data-action="theme" aria-label="Đổi giao diện" title="${dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}">${studioIcon(dark ? 'sun' : 'moon',19)}</button>
-      <a class="top-chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ${studioIcon('out',14)}</a></div>
+      <a class="top-chat" href="${claudeLinks.chat}" target="_blank" rel="noopener noreferrer">Claude ${studioIcon('out',14)}</a></div>
     </header><main id="main" tabindex="-1" data-page="${esc(active)}">${body}</main>
     <footer class="site-footer studio-footer"><span>Personal AI Lab</span><span>Vũ Phạm Minh Thức</span></footer></div>${overlay}</div>`;
 }
@@ -119,7 +120,7 @@ export function studioHome({groups, expanded, card, projects, statuses, status, 
 export function enableStudioMotion() {
   let frame;
   document.addEventListener('click', event => {
-    if (event.target.closest('.studio-skip')) {
+    if (/** @type {Element} */(event.target).closest('.studio-skip')) {
       event.preventDefault();
       document.getElementById('main')?.focus();
     }

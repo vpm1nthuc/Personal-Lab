@@ -11,6 +11,7 @@ Personal AI Lab là ứng dụng web cá nhân để quản lý dự án, theo d
 | AI Income | Đọc nghiên cứu có dẫn nguồn, ghi số liệu thử nghiệm, mở CapCut Revenue Engine và nhập tác vụ đã duyệt. |
 | Hộp thư nhóm | Tổ chức nội dung cần xử lý. Có cầu nối Google Apps Script tùy chọn. |
 | Workspace | Quản lý task, prompt, ghi chú, lịch và phiên làm việc AI. Hỗ trợ sao lưu và khôi phục bằng JSON. |
+| Career Lab | Tìm và lọc việc làm, đối chiếu JD với mã nguồn trên GitHub, tạo CV theo vị trí, soạn thư và theo dõi ứng tuyển. Không tự gửi hồ sơ. [Hướng dẫn](docs/CAREER_LAB.md) |
 
 ## Chạy trên máy
 
@@ -30,7 +31,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run check` chạy kiểm tra kiểu, ESLint, kiểm thử JavaScript và Python, rồi tạo bản build. Trên Windows, dùng `npm.cmd` nếu PowerShell chặn `npm.ps1`. Lệnh kiểm thử Python cần truy cập được qua tên `python3`.
+`npm run check` chạy kiểm tra kiểu, ESLint, kiểm thử JavaScript và Python, rồi tạo bản build. Trên Windows, dùng `npm.cmd` nếu PowerShell chặn `npm.ps1`. Lệnh kiểm thử Python cần truy cập được qua tên `python3`. `npm run test:e2e` chạy cả luồng Career Lab trên bản build trong `dist/`.
 
 ## CapCut Revenue Engine
 
@@ -57,4 +58,4 @@ Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game đ
 
 Git lưu mã nguồn, tài nguyên cần cho build, tệp khóa npm, kiểm thử, CI và tài liệu sử dụng. Giữ `dist/`, `node_modules/`, cache, báo cáo kiểm thử, kế hoạch nội bộ, token và bản xuất cá nhân ở máy hoặc nơi lưu trữ riêng.
 
-Workspace lưu dữ liệu trong trình duyệt theo địa chỉ site. Khi đổi máy, trình duyệt hoặc tên miền, xuất JSON ở bản cũ rồi nhập vào bản mới. Bản HTML tải từ Lab có tùy chọn kèm dữ liệu riêng và được tải với tên `index.html`. Cất bản đó ngoài thư mục mã nguồn. [Kiến trúc và ranh giới dữ liệu](docs/ARCHITECTURE.md) · [AI Usage và Web Push](docs/AI_Usage_Workflow.md)
+Workspace lưu dữ liệu trong trình duyệt theo địa chỉ site. Khi đổi máy, trình duyệt hoặc tên miền, xuất JSON ở bản cũ rồi nhập vào bản mới. Bản HTML tải từ Lab có tùy chọn kèm dữ liệu riêng và được tải với tên `index.html`. Cất bản đó ngoài thư mục mã nguồn. [Kiến trúc và ranh giới dữ liệu](docs/ARCHITECTURE.md) · [AI Usage và Web Push](docs/AI_Usage_Workflow.md) · [Thay đổi](CHANGELOG.md) · [Project summary (English)](docs/PORTFOLIO.md)

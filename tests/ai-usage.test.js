@@ -31,6 +31,19 @@ test('Qua giờ reset không tự điền lại quota, xét độ mới từng c
   assert.equal(recommend(s,at).mode,'confirm');
   assert.equal(collectEvents(s,at)[0].type,'reset');
 });
+test('Số liệu Codex cũ được giữ nhưng không bị tính là hạn mức Claude',()=>{
+  const old=normalizeUsage(JSON.parse(JSON.stringify(seed())),true);
+  assert.equal(old.windows.short.length,1);
+  assert.equal(old.windows.short[0].remaining,65);
+  assert.equal(windowInfo(old,'short',now).status,'UNKNOWN');
+  assert.equal(recommend(old,now).mode,'confirm');
+  old.windows.short.unshift({...snap('c',40,now+45*MIN),provider:'claude'});
+  const next=normalizeUsage(JSON.parse(JSON.stringify(old)),true);
+  assert.deepEqual([windowInfo(next,'short',now).remaining,next.windows.short.length],[40,2]);
+  const [claude,codex]=[next.windows.short.find(x=>x.provider==='claude'),next.windows.short.find(x=>x.provider==='codex')];
+  assert.equal(usageDelta({...codex,remaining:65},{...claude,observed:iso(now+MIN)}),null);
+});
+
 test('Usage inconnu, ancien ou estimé: aucune relance de consommation',()=>{
   const s=defaultUsage();
   s.tasks=[task()];
