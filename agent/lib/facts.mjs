@@ -3,14 +3,16 @@ import {fold} from '../../src/career-text.js';
 import {readJson} from './home.mjs';
 
 const encode = path => path.split('/').map(encodeURIComponent).join('/');
-/** Some networks cannot resolve raw.githubusercontent.com, so an unreachable file is asked for once more through the API. */
+/** Some networks cannot resolve raw.githubusercontent.com. The CDN copy has no request limit but can lag by some hours; the API is exact but allows 60 reads an hour. */
 async function readFile(repo, path, request) {
   const read = async (url, headers = {}) => {
     try {const reply = await request(url, {headers, signal: AbortSignal.timeout(20e3)});return reply.ok ? {text: await reply.text()} : {status: reply.status};}
     catch (error) {return {error: error.message};}
   };
-  const first = await read(`https://raw.githubusercontent.com/${repo}/HEAD/${encode(path)}`);
-  return first.text !== undefined || first.status === 404 ? first : read(`https://api.github.com/repos/${repo}/contents/${encode(path)}`, {Accept: 'application/vnd.github.raw+json'});
+  const direct = await read(`https://raw.githubusercontent.com/${repo}/HEAD/${encode(path)}`);
+  if (direct.text !== undefined || direct.status === 404) return direct;
+  const copy = await read(`https://cdn.jsdelivr.net/gh/${repo}@HEAD/${encode(path)}`);
+  return copy.text !== undefined ? copy : read(`https://api.github.com/repos/${repo}/contents/${encode(path)}`, {Accept: 'application/vnd.github.raw+json'});
 }
 
 /** Opens the files each project fact points to. A fact whose proof is gone, or not merged yet, is left out of this run. */

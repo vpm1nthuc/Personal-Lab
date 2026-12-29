@@ -120,8 +120,8 @@ test('Facts whose proof has gone from GitHub are left out, and an outage stops t
   assert.equal(dropped[0].id, 'bot-2');
   const many = {...profile, duKien: Array.from({length: 5}, (_, i) => ({...profile.duKien[1], id: 'x' + i}))};
   await assert.rejects(verifyFacts(many, async () => {throw Error('offline');}), /GitHub không trả lời/);
-  // When the raw host cannot be resolved, the same file is read through the API.
-  const viaApi = await verifyFacts(profile, async (url, options) => {if (String(url).includes('raw.githubusercontent')) throw Error('ENOTFOUND');assert.match(options.headers.Accept, /raw/);return url.endsWith('README.md') ? new Response(pages['README.md']) : new Response('', {status: 404});});
+  // When the raw host cannot be resolved, the same file is read from the CDN, then through the API.
+  const viaApi = await verifyFacts(profile, async (url, options) => {if (/raw\.githubusercontent|jsdelivr/.test(url)) throw Error('ENOTFOUND');assert.match(options.headers.Accept, /raw/);return url.endsWith('README.md') ? new Response(pages['README.md']) : new Response('', {status: 404});});
   assert.deepEqual(viaApi.facts.map(fact => fact.id), ['cadivi-1', 'bot-1']);
 });
 
