@@ -88,7 +88,9 @@ export function audit(pack, {profile, facts, job, result, needZalo}) {
   if (needZalo) {const count = words(pack.zalo);if (count < 80 || count > 190) add('Tin nhắn Zalo', `dài ${count} từ, cần 90 đến 160`);}
   const everything = [pack.headline, ...pack.experience.map(item => item.text), ...pack.projects.flatMap(item => item.bullets.map(row => row.text)), letter, pack.letter.subject, pack.zalo].join('\n');
   if (cliches.test(everything)) add('Văn phong', 'còn cụm từ sáo hoặc dấu gạch ngang dài: ' + everything.match(cliches)[0]);
-  if (holes.test(everything)) add('Văn phong', 'còn chỗ trống chưa điền: ' + everything.match(holes)[0]);
+  // A subject such as "[AI Local] - name" is the employer's own format, not a gap.
+  const hole = [...everything.matchAll(new RegExp(holes, 'gi'))].map(([found]) => found).find(found => !post.toLowerCase().includes(found.toLowerCase()));
+  if (hole) add('Văn phong', 'còn chỗ trống chưa điền: ' + hole);
   const folded = ' ' + fold(everything).replace(/[^a-z0-9+#]+/g, ' ') + ' ';
   for (const banned of profile.camViet) if (folded.includes(' ' + fold(banned).replace(/[^a-z0-9+#]+/g, ' ').trim() + ' ')) add('Nội dung cấm', `có "${banned}"`);
   return issues;

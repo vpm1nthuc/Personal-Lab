@@ -138,6 +138,8 @@ test('The audit catches invented numbers, unproven skills, forbidden names and u
   assert.match(check(value => {value.projects[0].bullets[0].factIds = ['cadivi-1'];}), /mục khác/);
   assert.match(check(value => {value.letter.paragraphs[0].text += ' Em cũng làm Dự án Cấm.';}), /Dự án Cấm/);
   assert.match(check(value => {value.letter.paragraphs[0].text += ' Chào [tên công ty].';}), /chỗ trống/);
+  const tagged = pack();tagged.letter.subject = '[AI Local] - Nguyễn Văn Mẫu';
+  assert.deepEqual(audit(tagged, {profile, facts, job: {...post, description: post.description + ' Tiêu đề: [AI Local] - Họ tên'}, result, needZalo: false}), []);
   assert.match(check(value => {value.letter.paragraphs[0].text += ' Em đam mê cháy bỏng với AI.';}), /sáo/);
   assert.match(check(value => {value.letter.paragraphs.length = 2;}), /ít hơn 4 đoạn/);
   assert.match(check(value => {value.letter.greeting = 'Kính gửi anh/chị,';}), /tên công ty/);
