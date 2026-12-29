@@ -63,7 +63,7 @@ async function run([name,width,height]) {
   };
 
   // Automatic source: the fitting post arrives as plain text, the Senior one is left out.
-  await page.goto(host+'/#/career');
+  await page.goto(host+'/#/career?view=jobs');
   await expect(page.getByRole('status').filter({hasText:'thêm 1 tin'})).toBeVisible({timeout:15000});
   await expect(page.locator('.cr-job')).toHaveCount(1);
   await button('Nguồn').click();
@@ -87,7 +87,7 @@ async function run([name,width,height]) {
   await look('profile');
 
   // Manual import with the facts reviewed before saving.
-  await tab('Việc làm');
+  await tab('Kho tin tuyển dụng');
   await button('Thêm JD').click();
   await button('Đọc tin',modal).click();
   await expect(modal.getByRole('alert')).toContainText('Dán nội dung JD');
@@ -179,7 +179,7 @@ async function run([name,width,height]) {
   await page.goto(host+'/#/workspace?view=today');
   await tabJobs();
 
-  async function tabJobs() {await page.goto(host+'/#/career');}
+  async function tabJobs() {await page.goto(host+'/#/career?view=jobs');}
   await expect(page.locator('.cr-stats')).toContainText('100%');
   await page.getByLabel('Nhóm tin').selectOption('all');
   await page.getByLabel('Tìm việc làm').pressSequentially('thử nghiệm');
@@ -258,7 +258,7 @@ async function edges() {
   await context.close();
   const portable = await browser.newPage();
   await portable.route('https://**/*',route=>route.abort());
-  await portable.goto(host+'/portable/index.html#/career');
+  await portable.goto(host+'/portable/index.html#/career?view=jobs');
   await expect(portable.getByRole('heading',{name:'Career Lab',exact:true})).toBeVisible();
   await portable.close();
   console.log('storage rescue, portable · passed');

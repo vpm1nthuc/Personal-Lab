@@ -4,6 +4,11 @@
 
 ### Thêm
 
+- **Trợ lý hằng ngày** chạy trên máy cá nhân bằng Claude Code: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư cho tin từ 8 điểm, để nháp trong Gmail và báo qua email. Tự gửi tắt sẵn. [Cài đặt](docs/TRO_LY.md)
+- Career Lab có mục **Chờ duyệt**: xem CV, thư, lý do chấm điểm rồi đánh dấu đã gửi hoặc bỏ qua.
+- Tech Radar mở đầu bằng bản tóm tắt trong ngày: có gì mới, ảnh hưởng gì, nên học gì. Nút **Quan tâm** đưa tin cùng chủ đề lên trước.
+- AI Income nhận ý tưởng ngách mỗi tuần, có nguồn đã đối chiếu, và đưa thẳng vào sổ thử nghiệm.
+- Thêm 8 nguồn tin; workflow `Refresh Radar` làm mới tin hai lần mỗi ngày mà không cần triển khai lại.
 - **Career Lab**: tìm và lọc việc làm, chấm mức phù hợp, bằng chứng từ GitHub, CV theo vị trí, soạn thư, theo dõi ứng tuyển và lịch phỏng vấn. [Hướng dẫn](docs/CAREER_LAB.md)
 - Trợ lý chuyển từ ChatGPT sang Claude trên toàn trang: **Chép và mở Claude**, hoặc **Gửi tới Claude** khi có API key riêng; câu trả lời lưu được vào Kho làm việc.
 - AI Usage theo dõi hạn mức Claude. Nhập phần trăm đã dùng, Lab đổi sang phần còn lại.

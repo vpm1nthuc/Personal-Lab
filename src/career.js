@@ -6,7 +6,7 @@ import {beforeApply, afterApply, allowanceNames, careerIsNewer, companySources, 
   normalizeWeights, sourceTypes, stageName, weightNames, workModes} from './career-model.js';
 import {bookmarklet, parseJobInput} from './career-import.js';
 import {fetchSource, sourceDue} from './career-sources.js';
-import {expireJobs, mergeJobs, verifyListed} from './career-filter.js';
+import {expireJobs, mergeJobs, urlKey, verifyListed} from './career-filter.js';
 import {matchJob} from './career-match.js';
 import {isOwnWork, mergeEvidence, provenSkills, qualityChecks, projectQuality, scanRepository} from './career-evidence.js';
 import {auditCv, auditText, cvHtml, diffLines, docLines, docText, docxText, formatBlocks, masterDoc, parseBlocks, parseCv, tailorCv} from './career-cv.js';
@@ -72,7 +72,7 @@ export function createCareer(app) {
     const data = career(), stats = dashboard(data,app.state().tasks,today(),matchOf,stamp=>dayAt(Date.parse(stamp)));
     ui.sourceIds = new Set(data.sources.map(item=>item.id));
     const size = JSON.stringify(app.state()).length;
-    return {view:view(), ui, stats, match:matchOf, today:today(), tasks:app.state().tasks, projects:app.state().projects, busy, scanning, lastRun, proven:provenSkills(data), sourceName, auditLetter,
+    return {view:view(), assistant:app.assistant, ui, stats, match:matchOf, today:today(), tasks:app.state().tasks, projects:app.state().projects, busy, scanning, lastRun, proven:provenSkills(data), sourceName, auditLetter,
       storage:`Dữ liệu Lab ${size<1048576?Math.ceil(size/1024)+' KB':(size/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1})+' MB'} trên trình duyệt này`, stale:stalePosts(data.jobs,matchOf,today()).length};
   }
   const newer = '<div class="cr-page"><h1>Career Lab</h1><p class="notice">Dữ liệu Career Lab được lưu bởi phiên bản Lab mới hơn. Bản này không sửa để tránh mất dữ liệu. Hãy mở bản Lab mới nhất.</p></div>';
@@ -557,7 +557,19 @@ export function createCareer(app) {
   });
 
   return {
-    page, claudeReady, askClaude, settings:aiDialog, handle:(command,target)=>{if (Object.hasOwn(actions,command)) void guard(()=>actions[command](target));},
+    page,
+    /** Puts a file the user sent by hand into the tracker, with a reminder a week later. */
+    track(item) {
+      const key = urlKey(item.url), old = career().jobs.find(row=>row.url && urlKey(row.url)===key), day = today();
+      const base = old || normalizeJob({title:item.title,company:item.company,location:item.location,deadline:item.deadline,url:item.url,email:item.apply.email,description:item.summary,reliability:'board',sources:[{source:'assistant',url:item.url,externalId:'',seenAt:new Date().toISOString()}]});
+      const moved = moveJob(base,'applied',{confirmed:true,appliedAt:day,note:'Bạn xác nhận đã gửi hồ sơ do trợ lý soạn'});
+      const next = normalizeJob({...moved,cvFile:item.cv.split('/').pop()||moved.cvFile,coverLetter:item.letter,followUp:moved.followUp||suggestFollowUp(day)});
+      update((data,state)=>{
+        data.jobs = old ? data.jobs.map(row=>row.id===old.id?next:row) : [next,...data.jobs].slice(0,limits.jobs);
+        state.tasks = syncReminders(state.tasks,next);
+      });
+    },
+    claudeReady, askClaude, settings:aiDialog, handle:(command,target)=>{if (Object.hasOwn(actions,command)) void guard(()=>actions[command](target));},
     enter() {
       if (careerIsNewer(career())) return;
       const data = career(), jobs = expireJobs(adoptCalendar(data.jobs,app.state().tasks),today());

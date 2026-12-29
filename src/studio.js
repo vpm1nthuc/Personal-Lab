@@ -106,10 +106,10 @@ function collectionSection({id, all, visible}, expanded, card) {
   </section>`;
 }
 
-export function studioHome({groups, expanded, card, projects, statuses, status, category, query, syncing, githubSyncAt, date}) {
+export function studioHome({groups, expanded, card, projects, statuses, status, category, query, syncing, githubSyncAt, date, today = ''}) {
   const option = (value, current, label = value) => `<option value="${esc(value)}"${current === value ? ' selected' : ''}>${esc(label)}</option>`;
   const categories = [...new Set(projects.map(p => p.category).filter(Boolean))];
-  return `${homeHero()}<div class="studio-toolbar toolbar" aria-label="Bộ lọc dự án">
+  return `${homeHero()}${today}<div class="studio-toolbar toolbar" aria-label="Bộ lọc dự án">
     <label class="search">${studioIcon('search',19)}<input id="project-query" aria-label="Tìm dự án" type="search" placeholder="Tìm game, dự án, công nghệ…" value="${esc(query)}"></label>
     <select id="project-status" aria-label="Lọc trạng thái"><option value="all">Mọi trạng thái</option>${statuses.map(v => option(v,status,statusNames[v])).join('')}</select>
     <select id="project-category" aria-label="Lọc lĩnh vực"><option value="all">Mọi lĩnh vực</option>${categories.map(v => option(v,category)).join('')}</select>

@@ -7,11 +7,12 @@ Personal AI Lab là ứng dụng web cá nhân để quản lý dự án, theo d
 | Khu vực | Công dụng |
 | --- | --- |
 | Projects & Games | Quản lý dự án, đồng bộ metadata repo GitHub công khai và chơi các game như Góc Cờ, Phố Mộng Mơ, Trạm Dò, Bóng Vòng, Vườn Nhà và Dạy Máy. |
-| Tech Radar | Theo dõi nguồn công khai qua RSS/Atom, Hacker News, DEV và GitHub Releases. |
+| Tech Radar | Bản tóm tắt mỗi ngày: có gì mới, ảnh hưởng gì tới bạn, nên học gì. Tin xếp theo chủ đề bạn bấm Quan tâm. Nguồn: RSS/Atom, Hacker News, DEV và GitHub Releases. |
 | AI Income | Đọc nghiên cứu có dẫn nguồn, ghi số liệu thử nghiệm, mở CapCut Revenue Engine và nhập tác vụ đã duyệt. |
 | Hộp thư nhóm | Tổ chức nội dung cần xử lý. Có cầu nối Google Apps Script tùy chọn. |
 | Workspace | Quản lý task, prompt, ghi chú, lịch và phiên làm việc AI. Hỗ trợ sao lưu và khôi phục bằng JSON. |
 | Career Lab | Tìm và lọc việc làm, đối chiếu JD với mã nguồn trên GitHub, tạo CV theo vị trí, soạn thư và theo dõi ứng tuyển. Không tự gửi hồ sơ. [Hướng dẫn](docs/CAREER_LAB.md) |
+| Trợ lý hằng ngày | Chạy trên máy bạn bằng Claude Code: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư riêng cho từng tin rồi để nháp trong Gmail; tóm tắt công nghệ; mỗi tuần tìm ngách thu nhập có nguồn. [Cài đặt](docs/TRO_LY.md) |
 
 ## Chạy trên máy
 
@@ -52,6 +53,7 @@ Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game đ
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `src/`, `styles/` | Mã ứng dụng và giao diện. |
+| `agent/` | Trợ lý chạy nền trên máy cá nhân. Dữ liệu riêng nằm ngoài repo. |
 | `assets/`, `data/` | Mã game, hình ảnh, tài nguyên tải về và dữ liệu mẫu công khai. |
 | `scripts/`, `tests/`, `.github/workflows/` | Build, cập nhật tin, kiểm thử và CI. |
 | `docs/`, `workers/usage-reminders/` | Tài liệu và Worker Web Push tùy chọn. |
