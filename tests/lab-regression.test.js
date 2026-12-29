@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {defaultState, readState, writeState, validateBackup} from '../src/store.js';
 import {mergeRepos} from '../src/core.js';
-import {fetchNews} from '../src/api.js';
+import {fetchNews, remoteData} from '../src/api.js';
 import {workspacePage} from '../src/workspace.js';
 import {incomePage} from '../src/income.js';
 
@@ -127,30 +127,33 @@ test('Radar fallback only displays selected sources, including snapshots created
   assert.equal(feed.sourceStates.off.status, 'disabled');
   assert.equal(feed.sourceStates.manual.status, 'manual');
   assert.equal(feed.live, false);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 4, 'raw host, its copy, the bundled file and one live source');
   assert.deepEqual((await fetchNews([])).items, []);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 4);
 });
 
-test('Snapshot stories show before a slow live source, and blocked sites are never called', async t => {
+test('Snapshot stories show before a slow live source, a fresher snapshot replaces them, and blocked sites are never called', async t => {
   const sources = [{id:'openai',type:'rss',title:'OpenAI',url:'https://openai.com/news/rss.xml'}, {id:'hf',type:'rss',title:'HF',url:'https://huggingface.co/blog/feed.xml'},
     {id:'dev',type:'devto',title:'DEV',url:'https://dev.to/api/articles?tag=ai'}];
   const calls = [], order = [];
-  let release;
+  let release, openGate;
+  const gate = new Promise(done => {openGate = done;});
   t.mock.method(globalThis,'fetch',async url => {
     calls.push(url);
     if (url === './data/news.json') return {ok:true,json:async () => ({generatedAt:'2026-12-22T09:00:00Z',items:[{sourceId:'openai',title:'Story',url:'https://example.org/a'}]})};
+    if (url === remoteData + 'news.json') {await gate;return {ok:true,json:async () => ({generatedAt:'2026-12-23T00:10:00Z',items:[{sourceId:'openai',title:'Newer',url:'https://example.org/b'}]})};}
     await new Promise(done => {release = done;});
     return {ok:true,json:async () => [{title:'Live',url:'https://dev.to/live',published_at:'2026-12-20'}]};
   });
   const feed = await fetchNews(sources, early => {
     order.push(early.items.map(item => item.title).join(), early.sourceStates.openai.status, early.sourceStates.dev.status);
-    release();
+    release();openGate();
   });
   assert.deepEqual(order, ['Story','snapshot','loading']);
-  assert.deepEqual(feed.items.map(item => item.title).sort(), ['Live','Story']);
+  assert.deepEqual(feed.items.map(item => item.title).sort(), ['Live','Newer']);
+  assert.equal(feed.snapshotTime, '2026-12-23T00:10:00Z');
   assert.deepEqual([feed.sourceStates.dev.status,feed.sourceStates.hf.status,feed.okSources], ['ok','error',1]);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
 });
 
 test('Workspace noise and income category buttons announce their active state on rerender', () => {

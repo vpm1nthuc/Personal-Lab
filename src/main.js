@@ -12,8 +12,10 @@ import {research} from './data.js';
 import {incomePage as incomeView,detailHtml,evidenceHtml,ideaStages} from './income.js';
 import {createWorkspace} from './workspace-controller.js';
 import {createCareer} from './career.js';
+import {createAgent} from './agent.js';
+import {offerSources,rankNews} from './radar.js';
 import {revealTab,watchTabs} from './tabs.js';
-import {opportunities,promptTemplates,categories} from './data.js';
+import {opportunities,promptTemplates,categories,initialSources} from './data.js';
 import {defaultState,readState,writeState,cleanLink,validateBackup,backupSnapshot,downloadJson,makeId, storageKey, quarantineKey, quarantineUnreadable} from './store.js';
 import {fetchNews,snapshotOnly,fetchPublicGithubRepos,githubOwnerFromUrl,fetchGithubMeta,fetchRepoDetails,syncSource} from './api.js';
 
@@ -46,7 +48,9 @@ let earningFilter='Tất cả',toastTimer,newsLimit=20;
 const workspace=createWorkspace({state:()=>state,active:()=>active,ready:()=>initialized,
   save,render,notify,form:formShell,modal,close:closeModal,recovery});
 const usage=createUsage({state:()=>state,active:()=>active,ready:()=>initialized,save,render,notify,form:formShell,modal,close:closeModal,backup:()=>backupSnapshot(state)});
-const career=createCareer({state:()=>state,active:()=>active,ready:()=>initialized,save,render,notify,form:formShell,modal,close:closeModal,recovery,context:doPrompt});
+const agent=createAgent({state:()=>state,active:()=>active,save,render,notify,stories:()=>news.items,track:item=>career.track(item),
+  startIdea:item=>ideaForm(null,{title:item.title,stopRule:[item.product,'Thử trước: '+item.firstTest,'Dừng khi: '+item.stopRule,...item.evidence.map(row=>row.url)].filter(Boolean).join('\n')})});
+const career=createCareer({assistant:()=>agent.assistant(),state:()=>state,active:()=>active,ready:()=>initialized,save,render,notify,form:formShell,modal,close:closeModal,recovery,context:doPrompt});
 const capcut=createCapCutBridge({usage:()=>state.aiUsage,form:formShell,close:closeModal,render,notify,apply:project=>{
  if(!initialized||readError)throw Error('Lab cần đọc được dữ liệu hiện tại trước khi nhập.');
  const latest=readState()??state;
@@ -84,16 +88,16 @@ function reposPage(){
  return studioHome({
   groups:partitionCatalog(items,catalogExpanded),expanded:catalogExpanded,card:projectCard,
   projects:state.projects,statuses,status:projectStatus,category:projectCategory,query:projectQuery,
-  syncing,githubSyncAt:state.githubSyncAt,date
+  syncing,githubSyncAt:state.githubSyncAt,date,today:agent.strip()
  });
 }
 const sourceNames={ok:'Đọc trực tiếp',snapshot:'Bản tổng hợp',manual:'Mở thủ công',disabled:'Đã tắt',error:'Chưa đọc được',loading:'Đang đọc…'};
 const sourceKinds={rss:'RSS',github:'GitHub Releases',hn:'Hacker News',devto:'DEV',manual:'Mở thủ công'};
 const sourceStatus=x=>sourceNames[news.sourceStates?.[x.id]?.status]||'Chờ đọc';
-function newsRow(n){const saved=state.saved.some(x=>x.url===n.url);return `<article class="news-row"><div class="news-meta">${esc(n.source)} · ${date(n.date)} <span class="tag">${esc(n.origin||'Chưa xác minh')}</span></div>${link(n.url,n.title,'news-title')}<p>${esc(limit(n.summary,220))}</p><div class="news-actions"><span class="tag">${esc(categoryName(n.category))}</span>${button(saved?'Đã lưu':'Đọc sau','saveArticle','text-btn','data-url="'+url(n.url)+'"')}${button('Gắn dự án','linkArticle','text-btn','data-url="'+url(n.url)+'"')}${button('Hỏi Claude','researchNews','text-btn','data-url="'+url(n.url)+'" data-title="'+esc(n.title)+'"')}</div></article>`}
-function radarPage(){const filtered=news.items.filter(n=>(newsCategory==='Tất cả'||n.category===newsCategory)&&[n.title,n.summary,n.source].join(' ').toLowerCase().includes(newsQuery.toLowerCase())&&(!savedOnly||state.saved.some(x=>x.url===n.url)));return container('Ít nhiễu, nhiều tín hiệu.','AI, mã nguồn mở và kỹ thuật hữu ích. Nguồn gốc rõ ràng, cập nhật thực tế.',`<div class="toolbar"><label class="search"><span>⌕</span><input id="news-query" aria-label="Tìm tin" type="search" placeholder="Tìm model, thư viện, chủ đề…" value="${esc(newsQuery)}"></label>${button(news.loading?'Đang tải…':'Làm mới Radar','refreshNews','btn btn-primary',news.loading?'disabled':'')}${button(savedOnly?'Đang xem đã lưu':'Đọc sau ('+state.saved.length+')','toggleSaved','btn btn-quiet')}${button('Quản lý nguồn','sourceList','btn btn-quiet')}</div><div class="filter-row">${categories.map(c=>button(esc(categoryName(c)),'filterNews','chip-btn '+(c===newsCategory?'on':''),'data-id="'+esc(c)+'"')).join('')}</div><div class="news-status">${news.items.length} tin · ${news.loading?'đang đọc nguồn trực tiếp…':(news.okSources||0)+' nguồn đọc trực tiếp'} · Bản tổng hợp ${date(news.snapshotTime)} · Tải gần nhất ${date(news.lastLoaded)}${news.error?' · '+esc(news.error):''}</div><div class="news-layout"><section class="panel news-feed"><div class="panel-head"><h2>Tín hiệu đáng chú ý</h2><small>Điểm liên quan & độ mới</small></div>${filtered.slice(0,newsLimit).map(newsRow).join('')||'<p class="empty">Chưa có tin phù hợp. Thử đổi bộ lọc hoặc làm mới.</p>'}${filtered.length>newsLimit?button('Xem thêm tín hiệu','moreNews'):''}</section><aside class="side-column"><section class="panel"><div class="eyebrow">Cách xếp hạng</div><h2>Ưu tiên ứng dụng.</h2><p>Từ khóa kỹ thuật, tính ứng dụng, độ mới và nguồn gốc tạo điểm ưu tiên. Đây là quy tắc tính điểm, không phải AI xác minh bài viết.</p><p>Đọc trực tiếp: vừa lấy từ nguồn. Bản tổng hợp: tin gom sẵn cho các trang không cho trình duyệt đọc. Đã lưu trên máy: lần tải trước. Trích đoạn giữ ngôn ngữ gốc.</p>${button('Tóm tắt tiếng Việt với Claude','briefing','btn btn-primary')}</section><section class="panel"><div class="panel-head"><h2>Nguồn đang theo dõi</h2>${button('+ Nguồn','addSource')}</div>${state.sources.slice(0,8).map(x=>externalBox(x.title,sourceStatus(x),x.url)).join('')}</section></aside></div>`)}
+function newsRow(n){const saved=state.saved.some(x=>x.url===n.url);return `<article class="news-row"><div class="news-meta">${esc(n.source)} · ${date(n.date)} <span class="tag">${esc(n.origin||'Chưa xác minh')}</span></div>${link(n.url,n.title,'news-title')}<p>${esc(limit(n.summary,220))}</p><div class="news-actions"><span class="tag">${esc(categoryName(n.category))}</span>${button(saved?'Đã lưu':'Đọc sau','saveArticle','text-btn','data-url="'+url(n.url)+'"')}${button('Gắn dự án','linkArticle','text-btn','data-url="'+url(n.url)+'"')}${button('Hỏi Claude','researchNews','text-btn','data-url="'+url(n.url)+'" data-title="'+esc(n.title)+'"')}${agent.votes(n)}</div></article>`}
+function radarPage(){const filtered=rankNews(news.items,state.radar.interests).filter(n=>(newsCategory==='Tất cả'||n.category===newsCategory)&&[n.title,n.summary,n.source].join(' ').toLowerCase().includes(newsQuery.toLowerCase())&&(!savedOnly||state.saved.some(x=>x.url===n.url)));return container('Ít nhiễu, nhiều tín hiệu.','AI, mã nguồn mở và kỹ thuật hữu ích. Nguồn gốc rõ ràng, cập nhật thực tế.',`${agent.digest(news.loading)}<div class="toolbar"><label class="search"><span>⌕</span><input id="news-query" aria-label="Tìm tin" type="search" placeholder="Tìm model, thư viện, chủ đề…" value="${esc(newsQuery)}"></label>${button(news.loading?'Đang tải…':'Làm mới Radar','refreshNews','btn btn-primary',news.loading?'disabled':'')}${button(savedOnly?'Đang xem đã lưu':'Đọc sau ('+state.saved.length+')','toggleSaved','btn btn-quiet')}${button('Quản lý nguồn','sourceList','btn btn-quiet')}</div><div class="filter-row">${categories.map(c=>button(esc(categoryName(c)),'filterNews','chip-btn '+(c===newsCategory?'on':''),'data-id="'+esc(c)+'"')).join('')}</div><div class="news-status">${news.items.length} tin · ${news.loading?'đang đọc nguồn trực tiếp…':(news.okSources||0)+' nguồn đọc trực tiếp'} · Bản tổng hợp ${date(news.snapshotTime)} · Tải gần nhất ${date(news.lastLoaded)}${news.error?' · '+esc(news.error):''}</div><div class="news-layout"><section class="panel news-feed"><div class="panel-head"><h2>Tín hiệu đáng chú ý</h2><small>Chủ đề bạn quan tâm trước, rồi tới độ mới</small></div>${filtered.slice(0,newsLimit).map(newsRow).join('')||'<p class="empty">Chưa có tin phù hợp. Thử đổi bộ lọc hoặc làm mới.</p>'}${filtered.length>newsLimit?button('Xem thêm tín hiệu','moreNews'):''}</section><aside class="side-column">${agent.interests()}<section class="panel"><h2>Cách xếp hạng</h2><p>Chủ đề bạn quan tâm được cộng điểm nhiều nhất, sau đó là độ mới và nguồn chính thức. Đây là quy tắc tính điểm, không phải AI xác minh bài viết.</p><p>Đọc trực tiếp: vừa lấy từ nguồn. Bản tổng hợp: tin gom sẵn cho các trang không cho trình duyệt đọc. Đã lưu trên máy: lần tải trước. Trích đoạn giữ ngôn ngữ gốc.</p>${button('Tóm tắt tiếng Việt với Claude','briefing','btn btn-primary')}</section><section class="panel"><div class="panel-head"><h2>Nguồn đang theo dõi</h2>${button('+ Nguồn','addSource')}</div>${state.sources.slice(0,8).map(x=>externalBox(x.title,sourceStatus(x),x.url)).join('')}</section></aside></div>`)}
 
-function incomePage(){return incomeView(state,earningFilter,capcut.panel())}
+function incomePage(){return incomeView(state,earningFilter,capcut.panel(),agent.income())}
 function workspacePage(){return workspace.page()+`<section class="panel usage-launcher"><div><h2>AI Usage &amp; Workflow Center</h2><p>Theo dõi hạn mức Claude, chuẩn bị prompt và điều phối các phiên phát triển dự án.</p></div><a class="btn btn-primary" href="#/usage">Mở AI Usage</a></section>`}
 function modal(html){const dlg=$('#modal');dlg.classList.remove('wide','game-modal');$('#modal-content').innerHTML=html;if(!dlg.open)dlg.showModal()}
 function closeModal(){const dialog=$('#modal');if(dialog.open)dialog.close()}
@@ -184,6 +188,7 @@ function showNews(){
 function handle(action,target){
  if(action.startsWith('capcut:')){capcut.handle(action.slice(7));return;}
  if(action.startsWith('usage:')){void usage.handle(action.slice(6),target);return;}
+ if(action.startsWith('agent:')){agent.handle(action.slice(6),target);return;}
  if(action.startsWith('career:')){career.handle(action.slice(7),target);return;}
  if(action.startsWith('planner:')){workspace.handle(action.slice(8),target);return;}
  if(action.startsWith('inbox:')){inbox.handle(action.slice(6),target.dataset.id||'');return;}
@@ -252,6 +257,7 @@ async function start(){
    seedProjects=await response.json();
    if(!restored)state=defaultState(seedProjects);
    migrateCatalog(state,seedProjects);
+   if(!readError)offerSources(state,initialSources);
  }catch(e){notify('Chưa đọc được danh mục ban đầu. '+e.message);}
  initialized=true;
  if(readError)notify('Dữ liệu cũ chưa đọc được. Hãy mở Workspace để nhập bản sao lưu. Bản lỗi vẫn được giữ và tải về được.');
@@ -263,7 +269,7 @@ async function start(){
    if(cache?.signature===sourceFingerprint() && Array.isArray(cache.items))
      news={...cache,loading:false,items:cache.items.map(x=>({...x,origin:'Đã lưu trên máy'}))};
  }catch{}
- onRoute();
+ onRoute();agent.start();
  if(globalThis.__labAsset && /^[A-Z0-9]{4,8}$/i.test(new URL(location.href).searchParams.get('room')||'')){
    const entry=state.projects.find(p=>p.asset==='chess');
    if(entry)handle('launch',{dataset:{id:entry.id}});

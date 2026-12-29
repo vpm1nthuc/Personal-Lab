@@ -12,9 +12,9 @@ import {suspicious} from './career-import.js';
 import {auditCv, confirmedSkills} from './career-cv.js';
 import {interviewQuestions} from './career-letters.js';
 
-export const views = {jobs:'Việc làm', profile:'Hồ sơ & CV', track:'Theo dõi', interviews:'Phỏng vấn & nhắc việc'};
-export const careerHref = view => view==='jobs' ? '#/career' : '#/career?view='+view;
-export const viewFor = hash => {const view = new globalThis.URLSearchParams(hash.split('?')[1]||'').get('view');return Object.hasOwn(views,view||'') ? view : 'jobs';};
+export const views = {assistant:'Chờ duyệt', jobs:'Kho tin tuyển dụng', profile:'Hồ sơ & CV', track:'Theo dõi', interviews:'Phỏng vấn & nhắc việc'};
+export const careerHref = view => view==='assistant' ? '#/career' : '#/career?view='+view;
+export const viewFor = hash => {const view = new globalThis.URLSearchParams(hash.split('?')[1]||'').get('view');return Object.hasOwn(views,view||'') ? view : 'assistant';};
 
 export const act = (label, action, data='', style='btn btn-quiet') => `<button type="button" class="${style}" data-action="career:${action}" ${data}>${label}</button>`;
 export const id = value => `data-id="${esc(value)}"`;
@@ -39,9 +39,9 @@ const tag = (text, tone='') => `<span class="cr-tag" data-tone="${tone}">${esc(t
 const bucketTag = match => tag(bucketNames[match.screen.bucket],match.screen.bucket);
 
 function intro(view, ctx) {
-  const actions = view==='jobs' ? act(icon('plus')+'Thêm JD','import','','btn btn-primary')+act(ctx.busy?'Đang tìm…':icon('sync')+'Tìm việc mới','refresh',ctx.busy?'disabled':'')+act('Tiêu chí','criteria')+act('Nguồn','sources') :
+  const actions = view==='assistant' ? '' : view==='jobs' ? act(icon('plus')+'Thêm JD','import','','btn btn-primary')+act(ctx.busy?'Đang tìm…':icon('sync')+'Tìm việc mới','refresh',ctx.busy?'disabled':'')+act('Tiêu chí','criteria')+act('Nguồn','sources') :
     view==='profile' ? act('Sửa hồ sơ','profile','','btn btn-primary')+act('Nhập CV','importCv')+act('Cài đặt AI','ai') : view==='interviews' ? act(icon('plus')+'Thêm lịch phỏng vấn','interview','','btn btn-primary') : act(icon('plus')+'Thêm JD','import','','btn btn-primary');
-  return `<div class="section-intro cr-intro"><div><h1>Career Lab</h1><p>Tìm việc, đối chiếu với dự án thật, chuẩn bị CV và theo dõi ứng tuyển.</p></div><div class="actions">${actions}</div></div>
+  return `<div class="section-intro cr-intro"><div><h1>Career Lab</h1><p>Tìm việc, đối chiếu với dự án thật, chuẩn bị CV và theo dõi ứng tuyển.</p></div>${actions?`<div class="actions">${actions}</div>`:''}</div>
     <nav class="usage-tabs cr-tabs" aria-label="Mục Career Lab">${Object.entries(views).map(([key,label])=>`<a href="${careerHref(key)}" ${key===view?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
 }
 
@@ -150,7 +150,7 @@ function projectRow(record, career) {
 }
 
 export function careerPage(career, ctx) {
-  return `<div class="cr-page">${intro(ctx.view,ctx)}${({jobs:jobsView,profile:profileView,track:trackView,interviews:interviewsView})[ctx.view](career,ctx)}</div>`;
+  return `<div class="cr-page">${intro(ctx.view,ctx)}${ctx.view==='assistant' ? ctx.assistant() : ({jobs:jobsView,profile:profileView,track:trackView,interviews:interviewsView})[ctx.view](career,ctx)}</div>`;
 }
 
 export const dialogHead = (title, back='') => `<div class="modal-title"><h2 id="modal-title">${esc(title)}</h2><div class="cr-dialog-tools">${back?act('← Quay lại tin','open',id(back),'text-btn'):''}<button type="button" class="icon-btn" data-action="closeModal" aria-label="Đóng">×</button></div></div>`;

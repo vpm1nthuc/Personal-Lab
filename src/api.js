@@ -9,11 +9,17 @@ export function parseFeed(xml,s){const root=new DOMParser().parseFromString(xml,
 export async function syncSource(s){let items=[];if(s.type==='manual')return {items,status:'manual',message:'Lưu link, cập nhật thủ công.'};if(s.type==='github'){const p=githubOwnerFromUrl(s.url);if(!p)throw new Error('Nguồn releases cần GitHub repository URL.');items=(await getJson(`https://api.github.com/repos/${p.owner}/${p.repo}/releases?per_page=12`)).filter(r=>!r.draft).map(r=>({title:p.repo+': '+(r.name||r.tag_name),url:r.html_url,date:r.published_at,summary:textOnly(r.body).slice(0,220),primary:true}));}else if(s.type==='devto'){const tag=new URL(s.url).searchParams.get('tag')||'ai';items=(await getJson('https://dev.to/api/articles?tag='+encodeURIComponent(tag)+'&per_page=25')).map(n=>({title:n.title,url:n.url,date:n.published_at,summary:n.description||''}));}else if(s.type==='hn'){const ids=await getJson('https://hacker-news.firebaseio.com/v0/topstories.json');const rs=await Promise.allSettled(ids.slice(0,30).map(i=>getJson('https://hacker-news.firebaseio.com/v0/item/'+i+'.json')));items=rs.filter(x=>x.status==='fulfilled'&&x.value?.title&&!x.value.dead&&!x.value.deleted).map(x=>({title:x.value.title,url:x.value.url||'https://news.ycombinator.com/item?id='+x.value.id,date:new Date(x.value.time*1000).toISOString(),summary:'Cộng đồng Hacker News · '+(x.value.score||0)+' điểm; chưa xác minh độc lập.'}));}else items=parseFeed(await getJson(s.url,true),s);const at=new Date().toISOString();return {items:items.map(n=>({...n,source:s.title,sourceId:s.id,category:classify(n.title,n.summary,s.category),origin:'Đọc trực tiếp',fetchedAt:at})),status:'ok',message:items.length+' mục',at};}
 // These sites do not let a browser read their feed, so asking them only costs a timeout.
 // Their stories come from the snapshot, which GitHub Actions builds outside the browser.
-const snapshotHosts = new Set(['openai.com','huggingface.co','github.blog','research.google','www.microsoft.com','export.arxiv.org','blog.cloudflare.com']);
+const snapshotHosts = new Set(['openai.com','huggingface.co','github.blog','research.google','www.microsoft.com','export.arxiv.org','blog.cloudflare.com',
+  'blog.modelcontextprotocol.io','blog.n8n.io','blog.google','simonwillison.net']);
 export function snapshotOnly(source) {
   const link = cleanLink(source?.url);
   return source?.type === 'rss' && !!link && snapshotHosts.has(new URL(link).hostname);
 }
+/** Refreshed every morning by GitHub Actions on its own branch, so new stories need no new deployment. */
+export const remoteData = 'https://raw.githubusercontent.com/vpm1nthuc/Personal-Lab/radar-data/';
+// Some Vietnamese networks cannot resolve raw.githubusercontent.com. This copy may lag by up to twelve hours.
+const remoteCopy = 'https://cdn.jsdelivr.net/gh/vpm1nthuc/Personal-Lab@radar-data/';
+const readSnapshot = address => getJson(address).then(copy => Array.isArray(copy?.items) && Number.isFinite(Date.parse(copy.generatedAt)) ? copy : null, () => null);
 /** Snapshot stories arrive first through onSnapshot; the result adds the live sources. */
 export async function fetchNews(sources = [], onSnapshot = _early => {}) {
   const active = sources.filter(source => source.type !== 'manual' && source.enabled !== false);
@@ -21,13 +27,12 @@ export async function fetchNews(sources = [], onSnapshot = _early => {}) {
   const activeIds = new Set(active.map(source => source.id));
   const byName = new Map(active.map(source => [source.title, source]));
   const reading = Promise.allSettled(live.map(syncSource));
-  const snapshot = active.length ? await getJson(assetUrl('./data/news.json')).catch(() => null) : null;
-  const snapshotTime = snapshot?.generatedAt || null;
-  const stored = Array.isArray(snapshot?.items) ? snapshot.items.flatMap(item => {
+  const remote = active.length ? readSnapshot(remoteData + 'news.json').then(copy => copy || readSnapshot(remoteCopy + 'news.json')) : null;
+  const storiesOf = snapshot => (snapshot?.items || []).flatMap(item => {
     const sourceId = item.sourceId || byName.get(item.source)?.id;
     return activeIds.has(sourceId) ? [{...item, sourceId, origin: 'Bản tổng hợp'}] : [];
-  }) : [];
-  const sourceStates = Object.fromEntries(sources.map(source => {
+  });
+  const statesOf = (stored, snapshotTime) => Object.fromEntries(sources.map(source => {
     if (source.enabled === false) return [source.id, {status: 'disabled', message: 'Nguồn đã tắt'}];
     if (!activeIds.has(source.id)) return [source.id, {status: 'manual', message: 'Link thủ công'}];
     if (!snapshotOnly(source)) return [source.id, {status: 'loading', message: 'Đang đọc trực tiếp'}];
@@ -35,8 +40,12 @@ export async function fetchNews(sources = [], onSnapshot = _early => {}) {
     return [source.id, count ? {status: 'snapshot', message: count + ' mục từ bản tổng hợp', at: snapshotTime} :
       {status: 'error', message: 'Trang này không cho trình duyệt đọc và bản tổng hợp chưa có tin.'}];
   }));
-  if (stored.length) onSnapshot({items: mergeNews([stored]), okSources: 0, snapshotTime, sourceStates: {...sourceStates}, live: false});
-  const lists = [], results = await reading;
+  // The copy that ships with the page shows at once; the fresher one replaces it when it has arrived.
+  const bundled = active.length ? await readSnapshot(assetUrl('./data/news.json')) : null, early = storiesOf(bundled);
+  if (early.length) onSnapshot({items: mergeNews([early]), okSources: 0, snapshotTime: bundled.generatedAt, sourceStates: statesOf(early, bundled.generatedAt), live: false});
+  const lists = [], results = await reading, latest = await remote;
+  const snapshot = latest && (!bundled || Date.parse(latest.generatedAt) > Date.parse(bundled.generatedAt)) ? latest : bundled;
+  const snapshotTime = snapshot?.generatedAt || null, stored = storiesOf(snapshot), sourceStates = statesOf(stored, snapshotTime);
   results.forEach((result, index) => {
     const source = live[index];
     if (result.status === 'fulfilled') {

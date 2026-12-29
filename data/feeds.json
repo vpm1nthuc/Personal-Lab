@@ -81,6 +81,78 @@
     "enabled": true
   },
   {
+    "id": "powerplatform",
+    "title": "Power Platform",
+    "url": "https://www.microsoft.com/en-us/power-platform/blog/feed/",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "copilotstudio",
+    "title": "Copilot Studio",
+    "url": "https://www.microsoft.com/en-us/microsoft-copilot/blog/copilot-studio/feed/",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "mcp",
+    "title": "Model Context Protocol",
+    "url": "https://blog.modelcontextprotocol.io/index.xml",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "n8n",
+    "title": "n8n",
+    "url": "https://blog.n8n.io/rss/",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "googleai",
+    "title": "Google AI",
+    "url": "https://blog.google/technology/ai/rss/",
+    "type": "rss",
+    "category": "AI / ML",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "claudecode",
+    "title": "Claude Code",
+    "url": "https://github.com/anthropics/claude-code",
+    "type": "github",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "ollama",
+    "title": "Ollama",
+    "url": "https://github.com/ollama/ollama",
+    "type": "github",
+    "category": "LLM & Agents",
+    "primary": true,
+    "enabled": true
+  },
+  {
+    "id": "simonw",
+    "title": "Simon Willison",
+    "url": "https://simonwillison.net/atom/everything/",
+    "type": "rss",
+    "category": "LLM & Agents",
+    "primary": false,
+    "enabled": true
+  },
+  {
     "id": "anthropic",
     "title": "Anthropic",
     "url": "https://www.anthropic.com/news",

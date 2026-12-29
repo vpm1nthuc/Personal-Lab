@@ -9,12 +9,13 @@ import ipaddress
 import json
 import re
 import socket
+import sys
 import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ALLOW={'openai.com','huggingface.co','github.blog','research.google','www.microsoft.com','export.arxiv.org','blog.cloudflare.com','dev.to','api.github.com','hacker-news.firebaseio.com'}
+ALLOW={'openai.com','blog.modelcontextprotocol.io','blog.n8n.io','blog.google','simonwillison.net','huggingface.co','github.blog','research.google','www.microsoft.com','export.arxiv.org','blog.cloudflare.com','dev.to','api.github.com','hacker-news.firebaseio.com'}
 def safe_url(v):
  try:
   u=urllib.parse.urlsplit(v);return v if u.scheme in ('http','https') and u.hostname and not u.username and not u.password else ''
@@ -73,10 +74,10 @@ def collect(s):
  at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
  for x in a:x.update(source=s['title'],sourceId=s['id'],category=s.get('category','Software'),primary=bool(s.get('primary')),fetchedAt=at)
  return a,{'id':s['id'],'status':'ok','count':len(a),'at':at}
-def main():
- path=ROOT/'data/news.json';previous=json.loads(path.read_text()) if path.exists() else {'items':[]};rows=[];states=[];ok=set()
+def main(target=None):
+ path=Path(target) if target else ROOT/'data/news.json';previous=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'items':[]};rows=[];states=[];ok=set()
  with cf.ThreadPoolExecutor(max_workers=6) as pool:
-  jobs={pool.submit(collect,s):s for s in json.loads((ROOT/'data/feeds.json').read_text()) if s.get('enabled',True)}
+  jobs={pool.submit(collect,s):s for s in json.loads((ROOT/'data/feeds.json').read_text(encoding='utf-8')) if s.get('enabled',True)}
   for f in cf.as_completed(jobs):
    s=jobs[f]
    try:
@@ -91,5 +92,6 @@ def main():
   d=iso_date(x.get('date',''))
   if d and dt.datetime.fromisoformat(d)>now+dt.timedelta(days=1):continue
   seen.add(key);x['id']=hashlib.sha256(key.encode()).hexdigest()[:16];items.append(x)
- result={'generatedAt':now.isoformat(timespec='seconds') if ok else previous.get('generatedAt'),'items':items[:180],'sources':states,'note':'Source excerpts; no generated translation. Errors preserve original dates.'};path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print('Snapshot',len(result['items']),'items;',len(ok),'successful sources')
-if __name__=='__main__':main()
+ result={'generatedAt':now.isoformat(timespec='seconds') if ok else previous.get('generatedAt'),'items':items[:180],'sources':states,'note':'Source excerpts; no generated translation. Errors preserve original dates.'};path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print('Snapshot',len(result['items']),'items;',len(ok),'successful sources')
+if __name__=='__main__':
+ sys.stdout.reconfigure(encoding='utf-8');main(sys.argv[1] if len(sys.argv)>1 else None)
