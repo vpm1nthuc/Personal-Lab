@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultState, readState, writeState, validateBackup} from '../src/store.js';
-import {mergeRepos} from '../src/core.js';
-import {fetchNews, remoteData} from '../src/api.js';
-import {workspacePage} from '../src/workspace.js';
-import {incomePage} from '../src/income.js';
+import {defaultState, readState, writeState, validateBackup} from '../frontend/src/app/store.js';
+import {mergeRepos} from '../frontend/src/app/core.js';
+import {fetchNews, remoteData} from '../frontend/src/app/api.js';
+import {workspacePage} from '../frontend/src/workspace/workspace.js';
+import {incomePage} from '../frontend/src/income/income.js';
 
 function memoryStorage(initial = {}) {
   const items = new Map(Object.entries(initial));

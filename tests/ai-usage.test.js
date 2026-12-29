@@ -4,10 +4,10 @@ import {
   MIN, defaultUsage, normalizeUsage, windowInfo, parseLocal, dateTimeInput, reportPeriod,
   recommend, requireTransition, makePrompt, templates, collectEvents, scheduleEvents,
   nextDelivery, availableMinutes, summarize, usageDelta, sessionDuration, csvCell
-} from '../src/ai-usage-core.js';
-import {planPush,appointmentFile} from '../src/ai-usage-push.js';
-import {defaultState,validateBackup,readState,writeState,backupSnapshot,storageKey} from '../src/store.js';
-import {publishableState,bakeHtml} from '../src/portable.js';
+} from '../frontend/src/usage/ai-usage-core.js';
+import {planPush,appointmentFile} from '../frontend/src/usage/ai-usage-push.js';
+import {defaultState,validateBackup,readState,writeState,backupSnapshot,storageKey} from '../frontend/src/app/store.js';
+import {publishableState,bakeHtml} from '../frontend/src/app/portable.js';
 
 const now=Date.parse('2026-11-23T03:00:00Z');
 const iso=n=>new Date(n).toISOString();

@@ -22,10 +22,10 @@ News dedupe dùng canonical URL bỏ fragment/tracking, không tuyên bố phát
 
 RSS script timeout10giây, giới hạn2MB, chặn private/local network và port lạ, kiểm tra redirect; allow-list official public hosts để hoạt động qua proxy chuẩn. Lỗi từng nguồn giữ tin cũ với ngày gốc. Không gắn giờ build thành giờ xuất bản.
 
-Claude là trợ lý mặc định. Địa chỉ và tên model nằm trong `src/claude.js`. Có hai cách dùng: chép nội dung rồi mở claude.ai (dùng gói Claude sẵn có), hoặc gọi Claude API từ trình duyệt bằng key của người dùng. Gói Claude không bao gồm API, và Lab không dùng session cookie hay API không chính thức để vào tài khoản claude.ai. Key chỉ nằm trong `sessionStorage` của tab. Người dùng kiểm tra nội dung trước khi gửi.
+Claude là trợ lý mặc định. Địa chỉ và tên model nằm trong `frontend/src/app/claude.js`. Có hai cách dùng: chép nội dung rồi mở claude.ai (dùng gói Claude sẵn có), hoặc gọi Claude API từ trình duyệt bằng key của người dùng. Gói Claude không bao gồm API, và Lab không dùng session cookie hay API không chính thức để vào tài khoản claude.ai. Key chỉ nằm trong `sessionStorage` của tab. Người dùng kiểm tra nội dung trước khi gửi.
 
 ## Career Lab
 
-Các module `src/career-*.js` là hàm thuần; `career.js` giữ trạng thái giao diện, gọi mạng và lưu. Phần `career` có số schema riêng để phiên bản backup Lab vẫn là 3. Phỏng vấn và follow-up là task có id `career-<tin>-<mục>` trong Workspace, nên chỉ có một lịch. Nguồn tuyển dụng được gọi trực tiếp từ trình duyệt; nguồn không cho phép CORS hoặc cần đăng nhập thì nhập thủ công. [Thuật toán, quyền riêng tư và giới hạn](CAREER_LAB.md)
+Các module `frontend/src/career/career-*.js` là hàm thuần; `career.js` giữ trạng thái giao diện, gọi mạng và lưu. Phần `career` có số schema riêng để phiên bản backup Lab vẫn là 3. Phỏng vấn và follow-up là task có id `career-<tin>-<mục>` trong Workspace, nên chỉ có một lịch. Nguồn tuyển dụng được gọi trực tiếp từ trình duyệt; nguồn không cho phép CORS hoặc cần đăng nhập thì nhập thủ công. [Thuật toán, quyền riêng tư và giới hạn](CAREER_LAB.md)
 
-Module mới trong `src/` phải có trong danh sách của `usage-sw.js` để Lab mở được khi offline. Unit test kiểm tra danh sách này.
+Module mới trong `frontend/src/` phải có trong danh sách của `frontend/usage-sw.js` để Lab mở được khi offline. Unit test kiểm tra danh sách này.

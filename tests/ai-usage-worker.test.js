@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,verify} from 'node:crypto';
-import worker,{ReminderState,normalizeTimes,pushEndpoint,sendPush} from '../workers/usage-reminders/worker.js';
+import worker,{ReminderState,normalizeTimes,pushEndpoint,sendPush} from '../backend/usage-reminders/worker.js';
 
 const origin='https://ai-lab.example';
 const endpoint='https://fcm.googleapis.com/fcm/send/test-endpoint-test';

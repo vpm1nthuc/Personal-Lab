@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "typecheck": "tsc -p jsconfig.json",
-    "lint": "eslint src tests scripts workers usage-sw.js agent assets/dream-town assets/bong-vong assets/tram-do assets/day-may",
+    "lint": "eslint frontend/src frontend/usage-sw.js frontend/assets/dream-town frontend/assets/bong-vong frontend/assets/tram-do frontend/assets/day-may backend scripts tests",
     "test": "node --test tests/*.test.js",
     "test:feeds": "python3 -m unittest discover -s tests -p \"test_*.py\"",
     "build": "node scripts/build.mjs",
@@ -16,7 +16,7 @@
     "test:career:e2e": "node scripts/career-e2e.mjs",
     "test:usage:e2e": "node scripts/usage-e2e.mjs",
     "update:news": "python3 scripts/update_news.py",
-    "tro-ly": "node agent/run.mjs"
+    "tro-ly": "node backend/tro-ly/run.mjs"
   },
   "engines": {
     "node": "24.x"

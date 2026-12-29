@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groupLink,groupRule,normalizeInbox,mergePosts,bridgeUrl,readAIResult} from '../src/group-core.js';
-import {fetchBridge} from '../src/groups.js';
-import {analyzePost} from '../src/group-ai.js';
-import {bakeHtml,publishableState} from '../src/portable.js';
-import {defaultState,validateBackup} from '../src/store.js';
+import {groupLink,groupRule,normalizeInbox,mergePosts,bridgeUrl,readAIResult} from '../frontend/src/groups/group-core.js';
+import {fetchBridge} from '../frontend/src/groups/groups.js';
+import {analyzePost} from '../frontend/src/groups/group-ai.js';
+import {bakeHtml,publishableState} from '../frontend/src/app/portable.js';
+import {defaultState,validateBackup} from '../frontend/src/app/store.js';
 
 const base='https://www.facebook.com/groups/lab.demo/';
 const rule=groupRule({key:'lab.demo',name:'Lab',topic:'AI',threshold:80});

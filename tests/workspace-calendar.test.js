@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {agendaFor, changeCompletion, currentAndNext, dayAt, dayMinutes, isDay, normalizeSchedule,
-  occurrence, occurrenceId, overlappingIds, shiftDay, timeAt, timeOn, toICalendar, weekOf} from '../src/calendar.js';
+  occurrence, occurrenceId, overlappingIds, shiftDay, timeAt, timeOn, toICalendar, weekOf} from '../frontend/src/workspace/calendar.js';
 import {addSession, defaultPlanner, elapsed, finishTimer, legacyTimer, pauseTimer, reading,
-  readyTimer, startTimer, weekFocus} from '../src/focus.js';
-import {backupSnapshot, defaultState, validateBackup} from '../src/store.js';
-import {publishableState} from '../src/portable.js';
-import {workspacePage, workspaceViewFor} from '../src/workspace.js';
+  readyTimer, startTimer, weekFocus} from '../frontend/src/workspace/focus.js';
+import {backupSnapshot, defaultState, validateBackup} from '../frontend/src/app/store.js';
+import {publishableState} from '../frontend/src/app/portable.js';
+import {workspacePage, workspaceViewFor} from '../frontend/src/workspace/workspace.js';
 
 const date = '2026-11-23';
 const now = timeOn(date,'10:00');

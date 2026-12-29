@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {once} from 'node:events';
 import {spawn} from 'node:child_process';
 import {chromium,devices,expect,traceLocal} from './browser.mjs';
-import {dateTimeInput,MIN} from '../src/ai-usage-core.js';
+import {dateTimeInput,MIN} from '../frontend/src/usage/ai-usage-core.js';
 
 const host='http://127.0.0.1:4181';
 const server=spawn(process.execPath,['scripts/serve.mjs','--host','127.0.0.1','--port','4181'],{stdio:['ignore','pipe','inherit']});

@@ -39,7 +39,7 @@ Dữ liệu riêng nằm ở `../ung-tuyen/tro-ly`, cạnh thư mục repo. Đ�
 | `ho-so/` | CV, thư và kết quả soát của từng tin. |
 | `nhat-ky/` | Nhật ký từng ngày. |
 
-Chạy từng phần: `node agent/run.mjs career`, `radar` hoặc `income`. Thêm `--khong-thu` để không đụng tới Gmail.
+Chạy từng phần: `node backend/tro-ly/run.mjs career`, `radar` hoặc `income`. Thêm `--khong-thu` để không đụng tới Gmail.
 
 ### Xem trong Lab
 
@@ -48,8 +48,8 @@ Mở Career Lab, mục **Chờ duyệt**, bấm **Chọn thư mục của trợ 
 ### Chạy tự động mỗi ngày
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File agent\cai-lich.ps1 -Gio 07:30
-powershell -ExecutionPolicy Bypass -File agent\cai-lich.ps1 -Go
+powershell -ExecutionPolicy Bypass -File backend\tro-ly\cai-lich.ps1 -Gio 07:30
+powershell -ExecutionPolicy Bypass -File backend\tro-ly\cai-lich.ps1 -Go
 ```
 
 Dòng đầu đặt lịch, dòng sau gỡ lịch. Máy tắt lúc hẹn thì trợ lý chạy khi bật lại.

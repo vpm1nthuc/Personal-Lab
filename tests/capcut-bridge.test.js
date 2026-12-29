@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {defaultUsage,normalizeUsage} from '../src/ai-usage-core.js';
-import {defaultState,validateBackup} from '../src/store.js';
-import {parseCapCutExport,planCapCutImport} from '../src/capcut-bridge.js';
-import {capcutAddress} from '../src/capcut-ui.js';
+import {defaultUsage,normalizeUsage} from '../frontend/src/usage/ai-usage-core.js';
+import {defaultState,validateBackup} from '../frontend/src/app/store.js';
+import {parseCapCutExport,planCapCutImport} from '../frontend/src/usage/capcut-bridge.js';
+import {capcutAddress} from '../frontend/src/usage/capcut-ui.js';
 
 const date = '2026-11-27T02:00:00.000Z';
 const later = '2026-11-28T02:00:00.000Z';

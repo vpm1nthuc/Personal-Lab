@@ -45,8 +45,8 @@ Gần reset chỉ đề xuất khi usage cả hai cửa sổ còn mới, hạn m
 
 ### Cloudflare Worker mức miễn phí
 
-1. Dùng tài khoản Cloudflare Workers Free. Trong `workers/usage-reminders/wrangler.toml`, đặt `LAB_ORIGIN` bằng origin HTTPS thật của Lab, không có dấu gạch chéo cuối. Nếu đặt nhiều môi trường, dùng Worker riêng cho mỗi môi trường.
-2. Tại thư mục `workers/usage-reminders`, chạy `node keys.mjs` trên máy riêng. Giữ kín hai dòng `LAB_PAIR_KEY` và `VAPID_PRIVATE_JWK`. Lưu bằng `npx wrangler secret put LAB_PAIR_KEY` và `npx wrangler secret put VAPID_PRIVATE_JWK`. Thêm `VAPID_SUBJECT` bằng `npx wrangler secret put VAPID_SUBJECT`, giá trị là địa chỉ liên hệ dạng `mailto:` hoặc URL HTTPS bạn quản lý. Không commit đầu ra tạo khóa.
+1. Dùng tài khoản Cloudflare Workers Free. Trong `backend/usage-reminders/wrangler.toml`, đặt `LAB_ORIGIN` bằng origin HTTPS thật của Lab, không có dấu gạch chéo cuối. Nếu đặt nhiều môi trường, dùng Worker riêng cho mỗi môi trường.
+2. Tại thư mục `backend/usage-reminders`, chạy `node keys.mjs` trên máy riêng. Giữ kín hai dòng `LAB_PAIR_KEY` và `VAPID_PRIVATE_JWK`. Lưu bằng `npx wrangler secret put LAB_PAIR_KEY` và `npx wrangler secret put VAPID_PRIVATE_JWK`. Thêm `VAPID_SUBJECT` bằng `npx wrangler secret put VAPID_SUBJECT`, giá trị là địa chỉ liên hệ dạng `mailto:` hoặc URL HTTPS bạn quản lý. Không commit đầu ra tạo khóa.
 3. Chạy `npx wrangler deploy`. Dùng URL HTTPS của Worker và **VAPID_PUBLIC_KEY**. Worker dùng một Durable Object SQLite, tối đa một thiết bị và 12 mốc cho mỗi lần đồng bộ. Tần suất Cron thấp nhưng vẫn chịu hạn mức và chính sách gói. Không kết nối API AI tính phí. [Giới hạn Workers](https://developers.cloudflare.com/workers/platform/limits/) · [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/)
 4. Trên iPhone iOS 16.4+, mở Lab trong Safari, chọn **Chia sẻ → Thêm vào MH chính**, rồi mở Lab từ biểu tượng. Vào **Thông báo → Cấu hình Worker**, chọn đồng bộ và cấp quyền khi được yêu cầu. Nếu bản Home Screen chưa thấy dữ liệu từ Safari, xuất JSON ở Safari và nhập vào bản Home Screen. [WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
 5. Chọn **Gửi thông báo thử**. Sau đó tạo một lịch kiểm tra cách hiện tại 10–20 phút, đồng bộ lại, đóng Lab và khóa máy. Mở thông báo từ màn hình khóa, xác nhận hộp thư hiện đúng việc. Nếu muốn kết hợp máy tính và iPhone, mỗi thiết bị dùng một Worker riêng. Chọn **Gỡ thiết bị** trước khi di chuyển.
@@ -57,11 +57,11 @@ Push nhận lịch theo thao tác người dùng. Đồng bộ lại sau khi s�
 
 | File / nhóm | Vai trò |
 | --- | --- |
-| `src/ai-usage-core.js` | Schema, normalize/migration, khoảng thời gian, độ mới, chấm điểm, dependency, prompt, scheduler và số liệu báo cáo. |
-| `src/ai-usage.js`, `styles/ai-usage.css` | Sáu màn hình điều phối, biểu mẫu, nhập liệu, báo cáo, timer. |
-| `src/ai-usage-push.js`, `usage-sw.js`, `manifest.webmanifest`, `assets/usage-icon-*.png` | Push client, offline shell, notification click, export .ics và Home Screen. |
-| `src/main.js`, `src/studio.js`, `src/store.js` | Tích hợp Workspace, lưu cùng dữ liệu v3, chuẩn hóa backup và tạm dừng phiên trong bản sao. |
-| `workers/usage-reminders/` | Cron, xác thực bearer, allowlist push service, VAPID, cấu hình Worker và tạo khóa. |
+| `frontend/src/usage/ai-usage-core.js` | Schema, normalize/migration, khoảng thời gian, độ mới, chấm điểm, dependency, prompt, scheduler và số liệu báo cáo. |
+| `frontend/src/usage/ai-usage.js`, `frontend/styles/ai-usage.css` | Sáu màn hình điều phối, biểu mẫu, nhập liệu, báo cáo, timer. |
+| `frontend/src/usage/ai-usage-push.js`, `frontend/usage-sw.js`, `frontend/manifest.webmanifest`, `frontend/assets/usage-icon-*.png` | Push client, offline shell, notification click, export .ics và Home Screen. |
+| `frontend/src/app/main.js`, `frontend/src/app/studio.js`, `frontend/src/app/store.js` | Tích hợp Workspace, lưu cùng dữ liệu v3, chuẩn hóa backup và tạm dừng phiên trong bản sao. |
+| `backend/usage-reminders/` | Cron, xác thực bearer, allowlist push service, VAPID, cấu hình Worker và tạo khóa. |
 | `index.html`, `_headers`, `scripts/build.mjs`, `scripts/portable.mjs`, `scripts/serve.mjs` | Static/PWA và bản HTML di động đã bundle ES modules + CSS. |
 | `tests/ai-usage*.test.js`, `scripts/usage-e2e.mjs`, `package.json`, `eslint.config.js` | Kiểm thử logic, endpoint, luồng trình duyệt và script build/check. |
 

@@ -28,6 +28,6 @@ Bản web chính dùng được ngay với cấu hình mặc định. URL previe
 
 - **Career Lab** không cần cấu hình khi triển khai. API key AI, nếu dùng, do từng người nhập trong trình duyệt; không đặt key vào biến môi trường của bản web tĩnh. Ollama trên máy cần thêm địa chỉ Lab vào `OLLAMA_ORIGINS`.
 - **Tech Radar** có snapshot đi kèm. Workflow `Verify, refresh and promote` cập nhật snapshot theo lịch hoặc khi chạy thủ công. Có thể dùng `npm run update:news` nếu muốn cập nhật trên máy bằng Python 3.
-- **Web Push** dùng Worker trong `workers/usage-reminders/`. Cấu hình `LAB_ORIGIN` theo origin HTTPS mới và lưu khóa bằng Cloudflare secrets. [Hướng dẫn AI Usage và Web Push](AI_Usage_Workflow.md)
-- **Hộp thư nhóm** dùng cầu nối Google Apps Script tùy chọn. Mã cầu nối nằm tại `assets/group-inbox/mail-bridge.gs`.
+- **Web Push** dùng Worker trong `backend/usage-reminders/`. Cấu hình `LAB_ORIGIN` theo origin HTTPS mới và lưu khóa bằng Cloudflare secrets. [Hướng dẫn AI Usage và Web Push](AI_Usage_Workflow.md)
+- **Hộp thư nhóm** dùng cầu nối Google Apps Script tùy chọn. Mã cầu nối nằm tại `frontend/assets/group-inbox/mail-bridge.gs`.
 - **Repo GitHub riêng tư** có thể nhập metadata bằng tệp JSON xuất từ một helper riêng tư. [Hướng dẫn xuất metadata](PRIVATE_GITHUB.md)

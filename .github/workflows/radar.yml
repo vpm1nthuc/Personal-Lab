@@ -17,7 +17,7 @@ jobs:
       - name: Read feeds
         run: |
           mkdir out
-          curl -fsS "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/radar-data/news.json" -o out/news.json || cp data/news.json out/news.json
+          curl -fsS "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/radar-data/news.json" -o out/news.json || cp frontend/data/news.json out/news.json
           python3 scripts/update_news.py out/news.json
           # Vercel reads this file from the pushed branch: there is no site to build here.
           echo '{"git":{"deploymentEnabled":false}}' > out/vercel.json

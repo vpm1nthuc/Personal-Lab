@@ -52,11 +52,12 @@ Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game đ
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `src/`, `styles/` | Mã ứng dụng và giao diện. |
-| `agent/` | Trợ lý chạy nền trên máy cá nhân. Dữ liệu riêng nằm ngoài repo. |
-| `assets/`, `data/` | Mã game, hình ảnh, tài nguyên tải về và dữ liệu mẫu công khai. |
+| `frontend/` | Trang web: `src/` chia theo tab (`app`, `career`, `assistant`, `workspace`, `usage`, `groups`, `income`), cùng `styles/`, `assets/`, `data/`. |
+| `backend/tro-ly/` | Trợ lý chạy trên máy cá nhân. Dữ liệu riêng nằm ngoài repo. |
+| `backend/google/` | Mã Apps Script chạy trong tài khoản Google của chủ Lab: chat Telegram, Calendar, Gmail. |
+| `backend/usage-reminders/` | Worker Web Push tùy chọn. |
 | `scripts/`, `tests/`, `.github/workflows/` | Build, cập nhật tin, kiểm thử và CI. |
-| `docs/`, `workers/usage-reminders/` | Tài liệu và Worker Web Push tùy chọn. |
+| `docs/` | Tài liệu. |
 
 Git lưu mã nguồn, tài nguyên cần cho build, tệp khóa npm, kiểm thử, CI và tài liệu sử dụng. Giữ `dist/`, `node_modules/`, cache, báo cáo kiểm thử, kế hoạch nội bộ, token và bản xuất cá nhân ở máy hoặc nơi lưu trữ riêng.
 

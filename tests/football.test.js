@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, simulate, bestPlan, starsFor } from '../assets/bong-vong/engine.js';
-import { migrateCatalog } from '../src/catalog.js';
-import { validateBackup } from '../src/store.js';
+import { LEVELS, simulate, bestPlan, starsFor } from '../frontend/assets/bong-vong/engine.js';
+import { migrateCatalog } from '../frontend/src/app/catalog.js';
+import { validateBackup } from '../frontend/src/app/store.js';
 
 test('All football puzzles can earn three stars from an empty plan', () => {
   assert.equal(LEVELS.length, 18);

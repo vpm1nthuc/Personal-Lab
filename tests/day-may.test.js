@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, RATES, accuracy, grade, initial, learn, lossAndGradient, limitFor, paramCount, steepest } from '../assets/day-may/engine.js';
+import { LEVELS, RATES, accuracy, grade, initial, learn, lossAndGradient, limitFor, paramCount, steepest } from '../frontend/assets/day-may/engine.js';
 
 function trained(level, hidden, seed, rate, epochs) {
   const machine = { hidden, params: level.start && !hidden ? [...level.start] : initial(hidden, seed) };

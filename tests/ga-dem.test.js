@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const html = fs.readFileSync(new URL('../assets/ga-dem/index.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../frontend/assets/ga-dem/index.html', import.meta.url), 'utf8');
 const source = html.match(/<script id="game-core">([\s\S]*?)<\/script>/)[1];
 const { GameState, CONFIG, FIELD, cellX } = vm.runInNewContext(source + '\n;({ GameState, CONFIG, FIELD, cellX })');
 const DT = CONFIG.timing.step;

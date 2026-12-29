@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODES, DAILY_START, dayKey, dailySeed, neighbors, certify, solvable, newBoard, start,
-  reveal, flag, hint, infer, snapshot, restore } from '../assets/tram-do/engine.js';
-import { FALLBACK } from '../assets/tram-do/fallback.js';
+  reveal, flag, hint, infer, snapshot, restore } from '../frontend/assets/tram-do/engine.js';
+import { FALLBACK } from '../frontend/assets/tram-do/fallback.js';
 
 test('Every first cell has a certified fallback, exact mine count and safe opening', () => {
   for (const [key, mode] of Object.entries(MODES)) {
