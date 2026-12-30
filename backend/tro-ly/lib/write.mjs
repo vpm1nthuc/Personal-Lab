@@ -1,7 +1,7 @@
 // Writes the tailored CV and the letter, then refuses to pass anything the fact file does not support.
 import {fold} from '../../../frontend/src/career/career-text.js';
 import {detectSkills, skillLabel} from '../../../frontend/src/career/career-skills.js';
-import {ask} from './claude.mjs';
+import {askFor, usesFree} from './ai.mjs';
 import {factList, known, vocabulary} from './facts.mjs';
 
 const text = {type: 'string'}, list = items => ({type: 'array', items});
@@ -115,9 +115,10 @@ export const cvText = (pack, profile, lang = 'vi') => [profile.nguoi.ten, pack.h
 
 /**
  * Write, check with code, check with a second reader, rewrite. Four rounds at most; what still fails goes to the user as "needs editing".
- * @param {{job:object, result:object, profile:object, facts:object[], models:{viet:string, soat:string}, asking?:Function}} options
+ * With a free first reader, a set that passes is read once more by Claude: the free reader saves rounds, it does not have the last word.
+ * @param {{job:object, result:object, profile:object, facts:object[], models:{viet:string, soat:string}, asking?:Function, twice?:boolean}} options
  */
-export async function writePack({job, result, profile, facts, models, asking = ask}) {
+export async function writePack({job, result, profile, facts, models, asking = ({role, ...question}) => askFor(role, {...question, person: profile.nguoi}), twice = usesFree('soat')}) {
   const needZalo = result.apply.method === 'zalo' || !!result.apply.zalo, lang = result.language;
   const post = `${job.title}\n${result.company}\n${job.description.slice(0, 9000)}`.replaceAll('</tin>', '');
   const projects = profile.duAn.filter(item => facts.some(fact => fact.nhom === item.id)).map(item => `${item.id}: ${item.ten[lang]} | ${item.congNghe} | mã nguồn https://github.com/${item.repo}${item.demo ? ' | bản dùng thử ' + item.demo : ''}`).join('\n');
@@ -125,13 +126,16 @@ export async function writePack({job, result, profile, facts, models, asking = a
 TIN NHẮN ZALO: ${needZalo ? 'có' : 'không'}${result.asks.length ? '\nCHỈ ỨNG VIÊN TRẢ LỜI ĐƯỢC: ' + result.asks.join('; ') : ''}\n\nDỰ ÁN\n${projects}\n\nDỮ KIỆN\n${factList(facts, 'vi')}\n\nBẢN TIẾNG ANH CỦA DỮ KIỆN\n${lang === 'en' ? factList(facts, 'en') : '(không cần)'}\n\nCHƯA CÓ\n${profile.chuaCo.join('; ')}\n\nYÊU CẦU CỦA TIN ĐÃ ĐỐI CHIẾU\n${result.requirements.map(item => `- (${item.kind}, ${item.match}) ${item.text}${item.factIds.length ? ' → ' + item.factIds.join(', ') : ''}`).join('\n')}\n\n<tin>\n${post}\n</tin>`;
   let input = base, best = null, before = '';
   for (let round = 1; round <= 4; round++) {
-    const pack = await asking({system: writeSystem, input, schema: packSchema, model: models.viet, effort: 'high', timeout: 400e3});
+    const pack = await asking({role: 'viet', system: writeSystem, input, schema: packSchema, model: models.viet, effort: 'high', timeout: 400e3});
     pack.letter.closing = lang === 'vi' ? 'Trân trọng,' : 'Best regards,';
     const issues = audit(pack, {profile, facts, job, result, needZalo});
-    const review = await asking({system: reviewSystem, schema: reviewSchema, model: models.soat, effort: 'medium', timeout: 300e3,
-      input: `DỮ KIỆN\n${factList(facts, 'vi')}\n\nTHÔNG TIN CỐ ĐỊNH\n${fixedText(profile, lang)}\n\nNƠI THẤY TIN: ${job.sourceName || 'trang tuyển dụng'} (đúng, không cần kiểm)${result.asks.length ? '\nCỐ Ý KHÔNG TRẢ LỜI TRONG THƯ, ứng viên sẽ tự trả lời: ' + result.asks.join('; ') : ''}\nCHƯA CÓ: ${profile.chuaCo.join('; ')}\n\n<tin>\n${post}\n</tin>\n\nCV (một trang, không thể dài hơn)\n${cvText(pack, profile, lang)}\n\nTHƯ\nTiêu đề: ${pack.letter.subject}\n${letterText(pack.letter)}${pack.zalo ? '\n\nTIN NHẮN ZALO\n' + pack.zalo : ''}${before}`});
+    const paper = `DỮ KIỆN\n${factList(facts, 'vi')}\n\nTHÔNG TIN CỐ ĐỊNH\n${fixedText(profile, lang)}\n\nNƠI THẤY TIN: ${job.sourceName || 'trang tuyển dụng'} (đúng, không cần kiểm)${result.asks.length ? '\nCỐ Ý KHÔNG TRẢ LỜI TRONG THƯ, ứng viên sẽ tự trả lời: ' + result.asks.join('; ') : ''}\nCHƯA CÓ: ${profile.chuaCo.join('; ')}\n\n<tin>\n${post}\n</tin>\n\nCV (một trang, không thể dài hơn)\n${cvText(pack, profile, lang)}\n\nTHƯ\nTiêu đề: ${pack.letter.subject}\n${letterText(pack.letter)}${pack.zalo ? '\n\nTIN NHẮN ZALO\n' + pack.zalo : ''}${before}`;
+    const read = role => asking({role, system: reviewSystem, schema: reviewSchema, model: models.soat, effort: 'medium', timeout: 300e3, input: paper});
+    const clean = review => !issues.length && !review.unsupported.length && !review.fixes.some(item => item.must) && review.cv >= 8 && review.letter >= 8;
+    let review = await read('soat');
+    if (twice && clean(review)) review = await read('soatCuoi');
     const weight = issues.length * 3 + review.unsupported.length * 3 + (10 - review.cv) + (10 - review.letter);
-    const passed = !issues.length && !review.unsupported.length && !review.fixes.some(item => item.must) && review.cv >= 8 && review.letter >= 8;
+    const passed = clean(review);
     if (!best || passed || weight < best.weight) best = {pack, issues, review, passed, weight, round};
     if (passed) break;
     const asked = [...review.unsupported.map(item => `- Không có căn cứ: "${item.quote}". ${item.why}`), ...review.fixes.map(item => `- ${item.must ? '(must) ' : ''}${item.text}`)];

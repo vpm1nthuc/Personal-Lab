@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import path from 'node:path';
 import {htmlToText} from '../../../frontend/src/career/career-text.js';
 import {normalizeDigest, normalizeRadar, rankNews, topicLabel, topics} from '../../../frontend/src/assistant/radar.js';
-import {ask} from './claude.mjs';
+import {askFor, usesFree} from './ai.mjs';
 import {file, readJson, repoRoot, today, writeJson} from './home.mjs';
 
 const text = {type: 'string'}, list = items => ({type: 'array', items});
@@ -91,8 +91,8 @@ export async function runRadar({config, log, gaps = []}) {
   const target = file('tin-cong-nghe.json');
   await refreshNews(target);
   const news = readJson('tin-cong-nghe.json', {items: []}), radar = normalizeRadar(readJson('phan-hoi.json', {}).radar), past = readJson('radar-da-dua.json', []);
-  const asking = request => ask({model: config.model.radar, timeout: 300e3, ...request});
-  const day = today(), {digest, ids} = await makeDigest({items: news.items, reader: publicReader, interests: radar.interests, gaps, shown: new Set(past.filter(row => row.day !== day).map(row => row.id)), asking, by: 'Claude', personal: true});
+  const asking = request => askFor('radar', {timeout: 300e3, ...request});
+  const day = today(), {digest, ids} = await makeDigest({items: news.items, reader: publicReader, interests: radar.interests, gaps, shown: new Set(past.filter(row => row.day !== day).map(row => row.id)), asking, by: usesFree('radar') ? 'Gemini' : 'Claude', personal: true});
   // Only stories that made it into the text count as shown.
   const used = new Set(digest.items.map(item => item.url)), kept = news.items.filter(item => ids.includes(item.id) && used.has(item.url)).map(item => ({id: item.id, day}));
   writeJson('radar-da-dua.json', [...past.filter(row => row.day !== day), ...kept].slice(-300));

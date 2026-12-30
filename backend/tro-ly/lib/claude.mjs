@@ -47,13 +47,17 @@ export function runClaude(args, {input = '', timeout = 240e3, env = {}} = {}) {
   });
 }
 
+/** Everything that counts against the plan: fresh input, cached input and output. */
+export const tokens = reply => ({in: ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens'].reduce((sum, name) => sum + (reply.usage?.[name] || 0), 0), out: reply.usage?.output_tokens || 0});
+
 /**
  * Asks for structured data. The model gets no tools and no connectors, so text from a job post
  * or an article can at worst produce a wrong answer; it can never act on anything.
- * @param {{system:string, input:string, schema:object, model:string, effort?:string, timeout?:number}} request
+ * @param {{system:string, input:string, schema:object, model:string, effort?:string, timeout?:number, onUsage?:(used:{in:number,out:number})=>void}} request
  */
-export async function ask({system, input, schema, model, effort = 'medium', timeout}) {
+export async function ask({system, input, schema, model, effort = 'medium', timeout, onUsage}) {
   const reply = await runClaude(['--restricted', '--strict-mcp-config', '--tools', '', '--system-prompt', system, '--json-schema', JSON.stringify(schema), '--model', model, '--effort', effort], {input, timeout});
+  onUsage?.(tokens(reply));
   if (!reply.structured_output) throw Error('Claude không trả về dữ liệu đúng khuôn.');
   return reply.structured_output;
 }

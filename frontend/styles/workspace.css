@@ -119,10 +119,10 @@
 }
 .planner-nav {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(5,minmax(0,1fr));
   align-items: stretch;
   gap: 4px;
-  max-width: 606px;
+  max-width: 740px;
   padding: 4px;
   margin: 16px 0 18px;
   border: 1px solid var(--stroke);

@@ -46,7 +46,7 @@ let projectQuery='',newsCategory='Tất cả',newsQuery='',news={items:[],okSour
 let earningFilter='Tất cả',toastTimer,newsLimit=20;
 
 const workspace=createWorkspace({state:()=>state,active:()=>active,ready:()=>initialized,
-  save,render,notify,form:formShell,modal,close:closeModal,recovery});
+  save,render,notify,form:formShell,modal,close:closeModal,recovery,report:()=>agent.report()});
 const usage=createUsage({state:()=>state,active:()=>active,ready:()=>initialized,save,render,notify,form:formShell,modal,close:closeModal,backup:()=>backupSnapshot(state)});
 const agent=createAgent({state:()=>state,active:()=>active,save,render,notify,stories:()=>news.items,track:item=>career.track(item),
   startIdea:item=>ideaForm(null,{title:item.title,stopRule:[item.product,'Thử trước: '+item.firstTest,'Dừng khi: '+item.stopRule,...item.evidence.map(row=>row.url)].filter(Boolean).join('\n')})});

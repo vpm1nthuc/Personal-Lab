@@ -1,10 +1,15 @@
 # Thay đổi
 
-## Chưa phát hành · 22/12/2026
+## Chưa phát hành · 30/12/2026
 
 ### Thêm
 
-- **Trợ lý hằng ngày** chạy trên máy cá nhân bằng Claude Code: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư cho tin từ 8 điểm, để nháp trong Gmail và báo qua email. Tự gửi tắt sẵn. [Cài đặt](docs/TRO_LY.md)
+- **Trợ lý** chạy trên máy cá nhân: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư cho tin từ 8 điểm. Tự gửi tắt sẵn. [Cài đặt](docs/TRO_LY.md)
+- **Chat Telegram**: nhắn một câu để lên lịch Google Calendar, xem và xóa lịch; dán bài, link hoặc ảnh chụp tin tuyển dụng để chấm điểm; nhận CV, thư và nút duyệt ngay khi có việc phù hợp.
+- **Thống kê** tuần và tháng thành một bảng duy nhất, gửi vào chat và xem trong Workspace.
+- Tìm việc đọc thêm email thông báo nhóm Facebook, thư báo việc và bài công khai trên công cụ tìm kiếm.
+- Gemini và Groq bản miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ và soát lần cuối.
+- Trang cài đặt trên máy với nút mở từng nơi lấy khóa.
 - Career Lab có mục **Chờ duyệt**: xem CV, thư, lý do chấm điểm rồi đánh dấu đã gửi hoặc bỏ qua.
 - Tech Radar mở đầu bằng bản tóm tắt trong ngày: có gì mới, ảnh hưởng gì, nên học gì. Nút **Quan tâm** đưa tin cùng chủ đề lên trước.
 - AI Income nhận ý tưởng ngách mỗi tuần, có nguồn đã đối chiếu, và đưa thẳng vào sổ thử nghiệm.
@@ -22,6 +27,7 @@
 
 ### Thay đổi
 
+- Mã nguồn chia thành `frontend/` và `backend/`, mỗi tab một thư mục.
 - Trang chủ đưa dự án lên trước trò chơi, dự án AI đứng đầu. Nút chính ở đầu trang là **Xem dự án**.
 - Tech Radar hiện ngay bản tổng hợp rồi thêm tin đọc trực tiếp. Lab không gọi các trang vốn chặn trình duyệt và ghi rõ tin nào lấy từ bản tổng hợp.
 - Career Lab: “Software Engineer” không còn kéo theo việc lập trình nhúng hoặc chỉ C++.

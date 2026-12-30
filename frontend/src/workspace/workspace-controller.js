@@ -488,7 +488,7 @@ export function createWorkspace(app) {
     page() {
       const now=Date.now();
       renderedDay=dayAt(now);
-      return workspacePage(state(),{view:view(),now,day:getDay(now),category,noiseActive:!!noiseNodes.length});
+      return workspacePage(state(),{view:view(),now,day:getDay(now),category,noiseActive:!!noiseNodes.length,report:app.report});
     },
     dock:()=>app.active()==='workspace' && view()==='focus'?'':focusDock(state().planner.timer,Date.now()),
     handle(command,target) {

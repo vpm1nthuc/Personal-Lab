@@ -56,6 +56,7 @@ export function assistantView(lab, ctx) {
     <div class="cr-layout"><div>
       <section class="panel"><div class="planner-section-head"><h2>Chờ bạn duyệt</h2></div>${lab.ready.length ? `<ul class="ag-cards">${lab.ready.map(item => readyCard(item, lab, ctx)).join('')}</ul>` : `<div class="cr-empty"><p>Không có hồ sơ nào đang chờ. Trợ lý chỉ soạn khi tin đạt từ ${lab.threshold}/10.</p></div>`}</section>
       ${lab.near.length ? `<section class="panel"><h2>Hợp nhưng vướng một điều</h2><p class="help-text">Kỹ năng đạt, chỉ mắc một điều kiện. Bạn quyết định có chấp nhận không.</p><ul class="ag-cards">${lab.near.map(item => nearRow(item, lab, ctx)).join('')}</ul></section>` : ''}
+      ${fold('Link bạn cần tự mở', (lab.leads || []).map(item => `<li><b>→</b><div>${link(item.url, item.title)}<p>${esc(item.via)}. Trang này không cho đọc tự động: chép nội dung gửi cho bot để chấm điểm.</p></div></li>`))}
       ${fold('Đã nộp', lab.sent.map(item => shortRow(item, item.contact?.state === 'replied' ? `đã trả lời ${vnDay(item.contact.date)}: ${item.contact.note}` : 'đã nộp ' + vnDay(item.contact?.date))))}
       ${fold(`Đã chấm, dưới ${lab.threshold} điểm`, lab.low.map(item => shortRow(item, item.stops[0] || (item.missing.length ? 'thiếu ' + item.missing.slice(0, 2).join('; ') : ''))))}
       ${fold('Loại trước khi chấm', lab.screened.map(item => shortRow(item, item.why)))}

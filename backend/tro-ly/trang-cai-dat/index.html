@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cài đặt trợ lý · Personal Lab</title>
+<style>
+:root{--bg:#f6f7ef;--panel:#fffef8;--raised:#f0f2e9;--ink:#192b25;--soft:#40594d;--muted:#54685e;--hair:#dee5d9;--line:#b9c6b8;--accent:#1c6649;--accent-ink:#fffdf2;--tint:#e1efdf;--warn:#8a3b1d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111a18;--panel:#172321;--raised:#1d2c29;--ink:#f0f4e9;--soft:#c0d0c5;--muted:#a0b1a8;--hair:#2a3935;--line:#49605a;--accent:#b8edca;--accent-ink:#163328;--tint:#243e32;--warn:#ffc7a8;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}main>p{margin:0 0 26px;color:var(--soft);max-width:68ch}
+section{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:22px 24px;margin:0 0 14px}
+h2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;font-size:1.15rem;line-height:1.3;margin:0 0 6px}
+h2 span{font-size:.8rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 11px}section[data-done=true] h2 span{color:var(--accent);background:var(--tint);border-color:transparent}
+p,ol{margin:0 0 12px;color:var(--soft)}ol{padding-left:22px}li{margin:5px 0;padding-left:3px}b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}input{flex:1 1 290px;min-width:0;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button,a.btn{font:inherit;font-weight:600;line-height:1.35;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.say{margin:12px 0 0;min-height:0;font-weight:600;color:var(--accent);overflow-wrap:anywhere}.say:empty{display:none}.say[data-bad=true]{color:var(--warn)}
+small{display:block;color:var(--muted);font-size:.87rem;margin-top:10px;overflow-wrap:anywhere}code{font-family:Consolas,monospace;font-size:.92em;background:var(--raised);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body><main>
+<h1>Cài đặt trợ lý</h1>
+<p>Làm lần lượt từ trên xuống, mỗi bước có nút mở đúng trang cần vào. Khóa chỉ lưu trên máy này, trong thư mục riêng nằm ngoài mã nguồn.</p>
+
+<section id="gemini"><h2>1. Khóa Gemini <span></span></h2>
+<p>Dùng để chấm điểm việc, tóm tắt Radar, tra công ty và đọc ảnh tin tuyển dụng. Miễn phí.</p>
+<ol><li>Mở trang khóa, đăng nhập Google.</li><li>Xóa khóa cũ đã lộ trong chat (biểu tượng thùng rác ở dòng của khóa đó).</li><li>Bấm <b>Create API key</b>, chép khóa và dán vào đây.</li></ol>
+<div class="row"><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Mở trang khóa Gemini</a><input type="password" autocomplete="off" aria-label="Khóa Gemini" placeholder="Dán khóa Gemini"><button class="main" data-step="gemini">Kiểm tra và lưu</button></div>
+<div class="say" role="status"></div><small>Ở bậc miễn phí, Google được dùng nội dung gửi lên để cải thiện sản phẩm. Tên, số điện thoại, email và tài khoản GitHub của bạn được thay bằng nhãn trước khi gửi. Kỹ năng, dự án, trường và kỳ thực tập thì Gemini có thấy.</small></section>
+
+<section id="groq"><h2>2. Khóa Groq <span></span></h2>
+<p>Dùng để hiểu câu bạn nhắn khi lên lịch. Nên có, vì mặc định Groq không lưu nội dung gửi lên, còn lịch là chuyện riêng của bạn. Miễn phí. Bỏ qua bước này thì Gemini làm thay.</p>
+<div class="row"><a class="btn" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Mở trang khóa Groq</a><input type="password" autocomplete="off" aria-label="Khóa Groq" placeholder="Dán khóa gsk_…"><button class="main" data-step="groq">Kiểm tra và lưu</button></div>
+<div class="say" role="status"></div></section>
+
+<section id="telegram"><h2>3. Bot Telegram <span></span></h2>
+<p>Nơi bạn nhắn việc cho Lab và nhận hồ sơ. Bot là của riêng bạn, người khác nhắn vào thì bị bỏ qua.</p>
+<ol><li>Mở BotFather, gửi <code>/newbot</code>, đặt tên tùy ý, rồi đặt tài khoản kết thúc bằng <code>bot</code>.</li><li>Chép dòng mã BotFather gửi lại, dán vào đây.</li><li>Bấm <b>Mở bot</b> rồi bấm <b>Start</b>.</li></ol>
+<div class="row"><a class="btn" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">Mở BotFather</a><input type="password" autocomplete="off" aria-label="Mã bot Telegram" placeholder="Dán mã 123456789:ABC…"><button class="main" data-step="telegram">Kiểm tra và lưu</button><a class="btn" id="open-bot" target="_blank" rel="noopener noreferrer" hidden>Mở bot</a></div>
+<div class="say" role="status"></div></section>
+
+<section id="hub"><h2>4. Trạm Google (Calendar và Gmail) <span></span></h2>
+<p>Một đoạn mã chạy trong tài khoản Google của bạn, nên bot vẫn lên lịch được khi máy tính tắt. Bước này thay cho mật khẩu ứng dụng Gmail.</p>
+<ol><li>Bấm <b>Chép mã</b>, rồi mở trang Apps Script.</li><li>Xóa hết chữ có sẵn trong khung, dán mã vào, nhấn <b>Ctrl + S</b>.</li><li>Ở thanh trên, chọn hàm <code>caiDat</code>, bấm <b>Chạy</b> và cấp quyền. Google sẽ báo ứng dụng chưa xác minh vì chính bạn là người viết: bấm <b>Nâng cao</b> rồi <b>Đi tới dự án</b>.</li><li>Bấm <b>Triển khai</b>, <b>Tùy chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>. Mục "Thực thi bằng" chọn <b>Tôi</b>, mục "Người có quyền truy cập" chọn <b>Bất kỳ ai</b>.</li><li>Chép địa chỉ ứng dụng web, dán vào đây.</li></ol>
+<div class="row"><button id="copy">Chép mã</button><a class="btn" href="https://script.google.com/create" target="_blank" rel="noopener noreferrer">Mở Apps Script</a><input autocomplete="off" aria-label="Địa chỉ ứng dụng web" placeholder="https://script.google.com/macros/s/…/exec"><button class="main" data-step="hub">Nối</button></div>
+<div class="say" role="status"></div><small>"Bất kỳ ai" là để Telegram gọi tới được. Không có khóa ghép thì trạm từ chối mọi yêu cầu. Mã này chứa khóa của bạn, đừng gửi cho người khác.</small></section>
+
+<section id="run"><h2>5. Chạy trợ lý <span></span></h2>
+<p>Khi đang chạy, trợ lý nhận việc từ chat mỗi phút và tìm việc vài giờ một lần. Nó im lặng, chỉ nhắn khi có tin đạt 8 điểm, có công ty trả lời hoặc có bảng thống kê.</p>
+<div class="row"><button class="main" id="power"></button><button id="auto"></button></div>
+<div class="say" role="status"></div><small>Dữ liệu và khóa nằm ở <code id="folder"></code></small></section>
+</main><script src="/trang.js"></script></body></html>

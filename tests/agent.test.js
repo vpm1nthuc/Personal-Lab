@@ -1,3 +1,4 @@
+import './private-home.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -186,8 +187,8 @@ test('The Lab file and the report carry the finished job without raw posts or co
   const lab = normalizeLab(JSON.parse(text));
   assert.equal(lab.ready[0].draftUrl, item.draft.url);
   assert.equal(lab.facts['bot-1'].text, facts[1].vi);
-  const mail = reportMail(view, '2026-12-29', () => true);
-  assert.match(mail.subject, /1 hồ sơ chờ bạn duyệt/);
+  const mail = reportMail(view.ready);
+  assert.match(mail.subject, /^Chờ bạn duyệt: /);
   assert.match(mail.html, /Sao Mai &lt;b>/);
   assert.match(mail.html, /bản nháp trong Gmail/);
   assert.deepEqual(mail.files, []);

@@ -28,4 +28,16 @@ Claude là trợ lý mặc định. Địa chỉ và tên model nằm trong `fro
 
 Các module `frontend/src/career/career-*.js` là hàm thuần; `career.js` giữ trạng thái giao diện, gọi mạng và lưu. Phần `career` có số schema riêng để phiên bản backup Lab vẫn là 3. Phỏng vấn và follow-up là task có id `career-<tin>-<mục>` trong Workspace, nên chỉ có một lịch. Nguồn tuyển dụng được gọi trực tiếp từ trình duyệt; nguồn không cho phép CORS hoặc cần đăng nhập thì nhập thủ công. [Thuật toán, quyền riêng tư và giới hạn](CAREER_LAB.md)
 
+## Trợ lý
+
+```
+Telegram ⇄ trạm Google (Apps Script) ⇄ Calendar, Gmail
+                 ⇅ hàng đợi
+        trợ lý trên máy ⇄ Gemini / Groq / Claude
+                 ↓ lab.json
+             trang Lab
+```
+
+`backend/google/tram.gs` nhận tin từ Telegram và làm việc với Calendar, Gmail trong tài khoản Google của người dùng, nên lịch vẫn chạy khi máy tắt. Việc nặng nằm trong hàng đợi tới khi `backend/tro-ly/truc.mjs` lấy về và xác nhận đã xong. `lib/ai.mjs` chọn AI cho từng việc, `lib/work.mjs` là nơi duy nhất chạy việc, dù việc đến từ dòng lệnh, chat hay đồng hồ. Khóa và dữ liệu nằm ngoài repo. [Cài đặt, riêng tư và giới hạn](TRO_LY.md)
+
 Module mới trong `frontend/src/` phải có trong danh sách của `frontend/usage-sw.js` để Lab mở được khi offline. Unit test kiểm tra danh sách này.

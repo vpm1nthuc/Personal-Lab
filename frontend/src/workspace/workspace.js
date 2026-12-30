@@ -9,7 +9,7 @@ import {
 import {modes, reading, shortDuration, weekFocus} from './focus.js';
 
 const sections = [
-  ['today','Hôm nay','sun'], ['calendar','Lịch','calendar'], ['focus','Tập trung','clock'], ['library','Kho làm việc','folder']
+  ['today','Hôm nay','sun'], ['calendar','Lịch','calendar'], ['focus','Tập trung','clock'], ['report','Thống kê','signal'], ['library','Kho làm việc','folder']
 ];
 const weekdays=['T2','T3','T4','T5','T6','T7','CN'];
 const weekdaysFull=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
@@ -265,10 +265,10 @@ function libraryPane(state) {
     </section>`;
 }
 
-export function workspacePage(state, {view='today',now=Date.now(),day=dayAt(now),category='all',noiseActive=false} = {}) {
+export function workspacePage(state, {view='today',now=Date.now(),day=dayAt(now),category='all',noiseActive=false,report=()=>''} = {}) {
   const panes = {
     today:()=>todayPane(state,now), calendar:()=>calendarPane(state,now,day,category),
-    focus:()=>focusPane(state,now,noiseActive), library:()=>libraryPane(state)
+    focus:()=>focusPane(state,now,noiseActive), report, library:()=>libraryPane(state)
   };
   return `<div class="planner-page">${hero(view,now,day)}${sectionNav(view)}${panes[view]()}</div>`;
 }

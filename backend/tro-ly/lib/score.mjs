@@ -1,6 +1,6 @@
 // Fit score out of 10. The model only pairs each requirement with facts; the arithmetic is here, so the same pairing always gives the same score.
 import {suspicious} from '../../../frontend/src/career/career-import.js';
-import {ask} from './claude.mjs';
+import {askFor} from './ai.mjs';
 import {factList} from './facts.mjs';
 
 const text = {type: 'string'}, list = items => ({type: 'array', items});
@@ -73,7 +73,7 @@ export function checkContact(apply, description) {
 }
 
 /** Pairing is a judgement, so a result close to the line is read again; when two readings disagree a third decides. */
-export async function scoreJob(job, profile, facts, model, {limit = 8, asking = ask} = {}) {
+export async function scoreJob(job, profile, facts, model, {limit = 8, asking = question => askFor('cham', {...question, person: profile.nguoi})} = {}) {
   const readings = [await scoreOnce(job, profile, facts, model, asking)];
   // Compare the uncapped figure: a mistaken blocker would otherwise hide a good post for good.
   if (Math.abs(readings[0].raw - limit) <= .7 || (readings[0].stops.length && readings[0].raw >= limit - .7)) {

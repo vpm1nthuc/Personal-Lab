@@ -16,6 +16,11 @@ const job = (key, extra) => ({key, stage: 'ready', title: 'AI Automation Intern 
 const lab = {format: 'personal-lab-agent', version: 1, generatedAt: stamp, threshold: 8, autoSend: false, run: {at: stamp, found: 9, scored: 4, ready: 2, notes: [], sources: [{name: 'TopCV', listed: 30, opened: 9, errors: []}]},
   ready: [job('k1'), job('k2', {apply: {method: 'zalo', zalo: '0900 000 000'}, zalo: 'Chào anh/chị, em ứng tuyển qua Zalo.'})], near: [job('k3', {stage: 'near', score: 5, raw: 9.6, stops: ['Không làm việc tại TP.HCM'], letter: '', cv: ''})], sent: [], low: [job('k4', {stage: 'low', score: 6.1, letter: ''})], screened: [{title: 'Tin cũ', company: 'X', url: 'https://example.com/x', why: 'Hết hạn'}],
   facts: {f1: {text: 'Viết API bằng Python', source: 'GitHub', links: ['https://github.com/vpm1nthuc/Personal-Lab']}}, gaps: [{skill: 'n8n', count: 4, titles: []}],
+  reports: {week: {kind: 'week', from: '2026-12-21', to: '2026-12-27', partial: false, generatedAt: stamp, totals: [{id: 'ready', label: 'Hồ sơ đã soạn', value: 3, before: 1, unit: ''}, {id: 'sent', label: 'Đã nộp', value: 2, before: 2, unit: ''}, {id: 'replied', label: 'Công ty trả lời', value: 0, before: 1, unit: ''}, {id: 'commits', label: 'Commit', value: 41, before: 18, unit: ''}, {id: 'hours', label: 'Giờ có lịch', value: null, before: null, unit: ''}],
+    funnel: [{label: 'Tin đã đọc', value: 214}, {label: 'Đã chấm', value: 38}, {label: 'Đạt 8 điểm', value: 3}, {label: 'Đã nộp', value: 2}, {label: 'Trả lời', value: 0}], days: [21, 22, 23, 24, 25, 26, 27].map((n, i) => ({day: '2026-12-' + n, posts: [40, 31, 0, 55, 28, 12, 48][i], commits: [4, 0, 11, 14, 2, 0, 10][i], hours: 0})), repos: [{name: 'Ledgerstead', count: 24}, {name: 'Personal-Lab', count: 17}],
+    applications: [{title: 'Thực tập sinh AI Automation ' + hostile, company: 'Sao Mai', score: 8.6, state: 'Đã nộp'}], events: [], ai: [{name: 'Gemini miễn phí', calls: 96, failed: 2, free: true}, {name: 'Claude (gói của bạn)', calls: 9, failed: 0, free: false}], points: ['Đã nộp 2 hồ sơ, chưa có công ty trả lời.'], missing: ['Trạm Google chưa được nối nên chưa có số liệu lịch.']},
+    month: {kind: 'month', from: '2026-12-01', to: '2026-12-31', partial: true, generatedAt: stamp, totals: [{id: 'ready', label: 'Hồ sơ đã soạn', value: 9, before: 0, unit: ''}], funnel: [], days: Array.from({length: 31}, (_, i) => ({day: '2026-12-' + String(i + 1).padStart(2, '0'), posts: i * 3 % 50, commits: i % 7, hours: i % 4})), repos: [], applications: [], events: [{title: 'Tập gym', count: 12, hours: 18}], ai: [], points: [], missing: []}},
+  leads: [{title: 'Tuyển thực tập sinh AI ' + hostile, url: 'https://www.facebook.com/groups/x/posts/1/', via: 'Nhóm Facebook x', at: stamp, good: true}],
   radar: {date: day, generatedAt: stamp, by: 'Claude', personal: true, read: 40, headline: 'MCP có bản mới ' + hostile, overview: 'Hôm nay có một thay đổi đáng chú ý.', items: [{url: 'https://example.com/mcp', title: 'MCP ra bản mới', source: 'MCP', publishedAt: stamp, topics: ['mcp'], impact: 'high', action: 'try', what: 'Có thêm tính năng.', why: 'Bạn đã làm máy chủ MCP.'}], learn: [{topic: 'n8n cơ bản', why: 'Nhiều tin đòi.', firstStep: 'Dựng một luồng.', hours: 2, url: '', from: 'jobs'}], income: '', skip: ''},
   income: {at: stamp, ideas: [{title: 'Mẫu luồng n8n cho cửa hàng nhỏ', buyer: 'Chủ shop', problem: 'Nhập đơn bằng tay.', product: '3 mẫu', price: '$19', channel: 'Gumroad', fit: 'Đã làm tự động hóa', rivals: 'Nhiều mẫu miễn phí', firstTest: 'Đăng trang giới thiệu', hours: 6, stopRule: 'Dưới 5 lượt đăng ký', risk: 'Khó phân phối', evidence: [{claim: 'Mẫu tương tự bán $19', url: 'https://example.com/n8n', figure: '$19', state: 'found'}]}]}};
 
@@ -84,6 +89,24 @@ async function run([name, width, height]) {
   await button('Đưa vào sổ thử nghiệm').click();
   await expect(page.getByLabel('Tên thử nghiệm', {exact: true})).toHaveValue('Mẫu luồng n8n cho cửa hàng nhỏ');
   await button('Hủy').click();
+
+  // The week and month boards come from the same file, and unknown numbers say so instead of showing zero.
+  await page.goto(host + '/#/workspace?view=report');
+  const board = page.locator('.rp');
+  await expect(board.getByRole('heading', {name: 'Tuần 21/12 đến 27/12/2026'})).toBeVisible();
+  await expect(board.locator('.rp-tile').last()).toContainText('chưa có dữ liệu');
+  await expect(board).toContainText('96 trong 105 lượt dùng AI miễn phí');
+  // A bar is only honest if its height follows its number: 48 of 55 posts.
+  const heights = await board.locator('.rp-cols').first().locator('i').evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().height));
+  assert.ok(Math.abs(heights[6] / heights[3] - 48 / 55) < .02, 'cột sai tỉ lệ: ' + heights);
+  const tabs = await page.locator('.planner-nav a').evaluateAll(links => links.map(link => Math.round(link.getBoundingClientRect().top)));
+  assert.equal(new Set(tabs).size, 1, name + ': thanh mục Workspace bị rớt dòng');
+  await look('report-week');
+  await button('Tháng').click();
+  await expect(board.getByRole('heading', {name: 'Tháng 12/2026'})).toBeVisible();
+  await board.getByText('Xem số liệu dạng bảng').click();
+  await expect(board.locator('tbody tr')).toHaveCount(31);
+  await look('report-month');
 
   // Everything is still there after a restart, without choosing the folder again.
   await page.reload();

@@ -1,7 +1,8 @@
 // Once a week: small product niches one person could test, each with prices and demand that can be looked up.
 import {opportunities} from '../../../frontend/src/app/data.js';
 import {fold, htmlToText} from '../../../frontend/src/career/career-text.js';
-import {runClaude} from './claude.mjs';
+import {count, searchWeb, usesFree} from './ai.mjs';
+import {runClaude, tokens} from './claude.mjs';
 import {readJson, writeJson} from './home.mjs';
 import {publicReader} from './radar.mjs';
 
@@ -51,11 +52,24 @@ export async function runIncome({config, log, now = Date.now()}) {
   const saved = readJson('ngach-thu-nhap.json', {weeks: []}), last = saved.weeks.at(-1);
   if (last && now - Date.parse(last.at) < 6.5 * 864e5) return last;
   const past = [...opportunities.map(item => item.title), ...saved.weeks.slice(-8).flatMap(week => week.ideas.map(item => item.title))];
-  const reply = await runClaude(['--restricted', '--strict-mcp-config', '--tools', 'WebSearch', '--allowedTools', 'WebSearch', '--model', config.model.ngach, '--effort', 'medium', '--json-schema', JSON.stringify(incomeSchema)], {timeout: 480e3, input: prompt(past)});
-  if (!reply.structured_output) throw Error('Không đọc được kết quả nghiên cứu ngách.');
-  const ideas = await checkEvidence(reply.structured_output.ideas), week = {at: new Date(now).toISOString(), ideas, dropped: reply.structured_output.ideas.length - ideas.length};
+  const found = usesFree('timWeb') ? await freeSearch(past) : await claudeSearch(past, config);
+  const ideas = await checkEvidence(found), week = {at: new Date(now).toISOString(), ideas, dropped: found.length - ideas.length};
   if (!ideas.length) throw Error('Không ngách nào có nguồn mở được.');
   writeJson('ngach-thu-nhap.json', {weeks: [...saved.weeks, week].slice(-30)});
   log(`Ngách thu nhập: ${ideas.length} ý tưởng còn nguồn, bỏ ${week.dropped}.`);
   return week;
+}
+
+async function claudeSearch(past, config) {
+  const reply = await runClaude(['--restricted', '--strict-mcp-config', '--tools', 'WebSearch', '--allowedTools', 'WebSearch', '--model', config.model.ngach, '--effort', 'medium', '--json-schema', JSON.stringify(incomeSchema)], {timeout: 480e3, input: prompt(past)});
+  count('timWeb', 'claude:' + config.model.ngach, tokens(reply));
+  if (!reply.structured_output) throw Error('Không đọc được kết quả nghiên cứu ngách.');
+  return reply.structured_output.ideas;
+}
+/** The search answer names pages by number; the page address comes from the search itself, not from the model. */
+async function freeSearch(past) {
+  const evidence = object({claim: text, source: {type: 'integer'}, figure: text}), idea = incomeSchema.properties.ideas.items;
+  const schema = object({ideas: list({...idea, properties: {...idea.properties, evidence: list(evidence)}})});
+  const {value, pages} = await searchWeb('timWeb', prompt(past), schema, 'Chép các ngách sản phẩm trong đoạn văn vào khuôn, giữ nguyên ý. evidence: con số hoặc cụm từ ngắn (figure) mà đoạn văn nói là có trên trang.');
+  return value.ideas.map(item => ({...item, evidence: item.evidence.map(row => ({claim: row.claim, figure: row.figure, url: pages[row.source - 1]?.url || ''}))}));
 }

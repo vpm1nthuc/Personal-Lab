@@ -2,16 +2,17 @@
 import {allowed, applyDecisions, canLink, keep, normalizeLab, openFile, pickFolder, readFolder, recall, writeDecisions} from './agent-link.js';
 import {assistantView, digestPanel, incomePanel, interestPanel, todayStrip, voteButtons} from './agent-view.js';
 import {dayAt, normalizeSchedule} from '../workspace/calendar.js';
+import {reportPage} from './report-view.js';
 import {rankNews, vote, normalizeRadar} from './radar.js';
 import {makeId} from '../app/store.js';
 
 /** @param {{state:()=>any, save:()=>boolean, active:()=>string, render:()=>void, notify:(text:string)=>void, track:(item:any)=>void, startIdea:(idea:any)=>void, stories:()=>any[]}} app */
 export function createAgent(app) {
-  let folder = null, status = 'none', lab = null, decisions = {}, error = '', lastRead = 0;
+  let period = 'week', folder = null, status = 'none', lab = null, decisions = {}, error = '', lastRead = 0;
   const radar = () => app.state().radar, today = () => dayAt(), view = () => lab && applyDecisions(lab, decisions);
   const digest = () => lab?.radar || null;
   const planned = () => new Set(app.state().tasks.map(task => task.title.replace(/^Học: /, '')));
-  const show = () => {if (['career', 'radar', 'repos', 'income'].includes(app.active()) && !document.querySelector('#modal[open]')) app.render();};
+  const show = () => {if (['career', 'radar', 'repos', 'income', 'workspace'].includes(app.active()) && !document.querySelector('#modal[open]')) app.render();};
   const need = key => {const item = [...lab?.ready || [], ...lab?.near || [], ...lab?.sent || []].find(row => row.key === key);if (!item) throw Error('Hồ sơ này không còn trong lần chạy mới nhất.');return item;};
 
   async function read() {
@@ -85,6 +86,7 @@ export function createAgent(app) {
       setRadar(normalizeRadar({...radar(), interests: now ? rest : {...rest, [target.dataset.id]: 3}}));
     },
     idea(target) {const item = lab?.income?.ideas[Number(target.dataset.index)];if (item) app.startIdea(item);},
+    period(target) {period = target.dataset.id;app.render();},
     learn(target) {
       const item = digest()?.learn[Number(target.dataset.index)], state = app.state();
       if (!item || planned().has(item.topic)) return;
@@ -112,7 +114,7 @@ export function createAgent(app) {
     assistant: () => assistantView(view(), {status, canLink: canLink(), linked: status === 'linked', error, today: today()}),
     digest: loading => digestPanel(digest(), radar(), {today: today(), planned: planned(), loading, picks: rankNews(app.stories(), radar().interests).slice(0, 5)}),
     interests: () => interestPanel(radar()), votes: story => voteButtons(radar(), story),
-    income: () => incomePanel(lab?.income),
+    income: () => incomePanel(lab?.income), report: () => reportPage(lab?.reports, period),
     strip: () => todayStrip(view(), digest(), today()), waiting: () => view()?.ready.length || 0,
     handle: (command, target) => {if (Object.hasOwn(actions, command)) void guard(() => actions[command](target));},
   };

@@ -11,11 +11,14 @@
     "test:feeds": "python3 -m unittest discover -s tests -p \"test_*.py\"",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:feeds && npm run build",
-    "test:e2e": "node scripts/e2e.mjs && node scripts/career-e2e.mjs && node scripts/agent-e2e.mjs",
+    "test:e2e": "node scripts/e2e.mjs && node scripts/career-e2e.mjs && node scripts/agent-e2e.mjs && node scripts/setup-e2e.mjs",
     "test:agent:e2e": "node scripts/agent-e2e.mjs",
     "test:career:e2e": "node scripts/career-e2e.mjs",
     "test:usage:e2e": "node scripts/usage-e2e.mjs",
     "update:news": "python3 scripts/update_news.py",
+    "test:setup:e2e": "node scripts/setup-e2e.mjs",
+    "cai-dat": "node backend/tro-ly/cai-dat.mjs",
+    "truc": "node backend/tro-ly/truc.mjs",
     "tro-ly": "node backend/tro-ly/run.mjs"
   },
   "engines": {

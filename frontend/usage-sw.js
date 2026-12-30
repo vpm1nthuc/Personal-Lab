@@ -1,12 +1,12 @@
 const cacheName='lab-usage-shell-v8';
 const shell=['/','/index.html','/favicon.svg','/manifest.webmanifest','/assets/usage-icon-192.png','/assets/usage-icon-512.png','/assets/studio/lucide.svg',
-  ...['main','studio','workspace','ai-usage','career','agent'].map(x=>'/styles/'+x+'.css'),
+  ...['main','studio','workspace','ai-usage','career','agent','report'].map(x=>'/styles/'+x+'.css'),
   ...Object.entries({
     app:['main','store','core','data','catalog','studio','ui','tabs','assets','portable','api','claude'],
     workspace:['calendar','focus','workspace','workspace-controller'],
     usage:['ai-usage','ai-usage-core','ai-usage-push','capcut-bridge','capcut-ui'],
     groups:['groups','group-ai','group-core'],income:['income'],
-    assistant:['radar','agent','agent-link','agent-view'],
+    assistant:['radar','agent','agent-link','agent-view','report-view'],
     career:['career',...['model','view','text','skills','import','sources','filter','match','evidence','cv','letters','tracker','ai'].map(x=>'career-'+x)]
   }).flatMap(([folder,names])=>names.map(name=>'/src/'+folder+'/'+name+'.js')),
   '/data/seed-projects.json','/data/news.json'];

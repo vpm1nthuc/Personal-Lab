@@ -17,6 +17,12 @@ export const defaults = Object.freeze({
   // Sending to an employer without a person looking first stays off unless the user turns it on.
   tuDongGui: false,
   toiDaTuGui: 2,
+  // How often the assistant looks for jobs while the computer is on. It stays silent unless something is worth reading.
+  quetMoiGio: 4,
+  // Also ask a search engine once a day for public Facebook and LinkedIn posts (needs the free Gemini key).
+  timWeb: true,
+  thongKeTuan: true,
+  thongKeThang: true,
   emailBaoCao: true,
   radar: true,
   ngachThuNhap: true,
@@ -53,10 +59,11 @@ export function loadConfig() {
   return {...defaults, ...saved, model: {...defaults.model, ...saved.model}};
 }
 
-/** One run at a time. A lock older than three hours belongs to a run that died. */
+export const alive = pid => {try {process.kill(pid, 0);return true;} catch (error) {return error.code === 'EPERM';}};
+/** One run at a time. A lock whose program is gone, or that is older than three hours, belongs to a run that died. */
 export function lock(now = Date.now()) {
   const full = file('dang-chay.lock');
-  if (fs.existsSync(full) && now - fs.statSync(full).mtimeMs < 3 * 3600e3) throw Error('Trợ lý đang chạy ở cửa sổ khác.');
+  if (fs.existsSync(full) && now - fs.statSync(full).mtimeMs < 3 * 3600e3 && alive(Number(fs.readFileSync(full, 'utf8')) || process.pid)) throw Error('Trợ lý đang chạy ở cửa sổ khác.');
   fs.writeFileSync(full, String(process.pid));
   return () => fs.rmSync(full, {force: true});
 }

@@ -2,6 +2,7 @@
 // lab.json is what the agent wrote; phan-hoi.json is what the user decided. Nothing is uploaded.
 import {cleanLink} from '../app/core.js';
 import {normalizeDigest} from './radar.js';
+import {normalizeReport} from './report-view.js';
 
 const store = 'files';
 /** @returns {Promise<IDBDatabase>} */
@@ -84,7 +85,8 @@ export function normalizeLab(raw) {
     screened: list(raw.screened).map(item => ({title: text(item?.title, 240), company: text(item?.company, 200), url: cleanLink(item?.url), why: text(item?.why, 300)})).filter(item => item.title).slice(0, 60),
     facts: Object.fromEntries(Object.entries(raw.facts || {}).slice(0, 200).map(([id, fact]) => [id, {text: text(fact?.text, 600), source: text(fact?.source, 40), links: list(fact?.links).map(cleanLink).filter(Boolean)}])),
     gaps: list(raw.gaps).map(item => ({skill: text(item?.skill, 80), count: number(item?.count), titles: words(item?.titles, 3)})).filter(item => item.skill).slice(0, 8),
-    radar: normalizeDigest(raw.radar), income: normalizeIdeas(raw.income)};
+    leads: list(raw.leads).map(item => ({title: text(item?.title, 200), url: cleanLink(item?.url), via: text(item?.via, 100)})).filter(item => item.title && item.url).slice(0, 40),
+    reports: {week: normalizeReport(raw.reports?.week), month: normalizeReport(raw.reports?.month)}, radar: normalizeDigest(raw.radar), income: normalizeIdeas(raw.income)};
 }
 function normalizeIdeas(raw) {
   const keys = ['title', 'buyer', 'problem', 'product', 'price', 'channel', 'fit', 'rivals', 'firstTest', 'stopRule', 'risk'];
