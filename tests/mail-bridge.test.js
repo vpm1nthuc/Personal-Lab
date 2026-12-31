@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
-import {fetchBridge} from '../src/groups.js';
-import {groupRule, mergePosts} from '../src/group-core.js';
+import {fetchBridge} from '../frontend/src/groups/groups.js';
+import {groupRule, mergePosts} from '../frontend/src/groups/group-core.js';
 
-const template=fs.readFileSync(new URL('../assets/group-inbox/mail-bridge.gs',import.meta.url),'utf8');
+const template=fs.readFileSync(new URL('../frontend/assets/group-inbox/mail-bridge.gs',import.meta.url),'utf8');
 const token='local_test_binding_for_mock_scripts_01';
 const demoKey='offline-provider-fixture';
 const start=Date.parse('2026-11-21T08:00:00Z');

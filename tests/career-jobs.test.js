@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseJobInput, suspicious} from '../src/career-import.js';
-import {parseSalary, parseDay, parseAllowance, parseExperience} from '../src/career-text.js';
-import {defaultCareer, defaultCriteria, defaultWeights, normalizeEvidence, normalizeJob, normalizeWeights} from '../src/career-model.js';
-import {compareJobs, expireJobs, matchesRole, mergeJobs, remoteEligibility, screenJob, urlKey, verifyListed} from '../src/career-filter.js';
-import {matchJob} from '../src/career-match.js';
-import {adapters, fetchSource, sourceDue} from '../src/career-sources.js';
+import {parseJobInput, suspicious} from '../frontend/src/career/career-import.js';
+import {parseSalary, parseDay, parseAllowance, parseExperience} from '../frontend/src/career/career-text.js';
+import {defaultCareer, defaultCriteria, defaultWeights, normalizeEvidence, normalizeJob, normalizeWeights} from '../frontend/src/career/career-model.js';
+import {compareJobs, expireJobs, matchesRole, mergeJobs, remoteEligibility, screenJob, urlKey, verifyListed} from '../frontend/src/career/career-filter.js';
+import {matchJob} from '../frontend/src/career/career-match.js';
+import {adapters, fetchSource, sourceDue} from '../frontend/src/career/career-sources.js';
 
 const today = '2026-12-21', at = '2026-12-21T03:00:00.000Z', criteria = defaultCriteria();
 const jd = `AI Engineer (Fresher)

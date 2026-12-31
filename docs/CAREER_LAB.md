@@ -19,7 +19,7 @@ flowchart LR
 
 Đây là pipeline cố định gồm các hàm thuần, không dùng agent. Kết quả giống nhau với cùng đầu vào nên kiểm thử được.
 
-| Tệp trong `src/` | Vai trò |
+| Tệp trong `frontend/src/` | Vai trò |
 | --- | --- |
 | `career-text.js`, `career-skills.js` | Đọc ngày, lương, trợ cấp, số năm kinh nghiệm; nhận diện khoảng 85 kỹ năng. |
 | `career-import.js`, `career-sources.js` | Nhập thủ công và adapter cho từng nguồn. |

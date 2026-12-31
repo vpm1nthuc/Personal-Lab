@@ -1,18 +1,19 @@
+import './private-home.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {decide} from '../agent/lib/mail-guard.mjs';
-import {mailQuery} from '../agent/lib/mail.mjs';
-import {checkHome, defaults, repoRoot} from '../agent/lib/home.mjs';
-import {createReader, extraPlaces, findJobs, promise, robotsAllow, worthOpening} from '../agent/lib/sources.mjs';
-import {checkContact, computeScore, scoreJob} from '../agent/lib/score.mjs';
-import {audit, letterText, writePack} from '../agent/lib/write.mjs';
-import {verifyFacts} from '../agent/lib/facts.mjs';
-import {mailHtml, mayAutoSend, shortName, skillGaps} from '../agent/lib/career.mjs';
-import {atMost, checkDigest, makeDigest} from '../agent/lib/radar.mjs';
-import {labView, reportMail} from '../agent/lib/report.mjs';
-import {trimOnce} from '../agent/lib/cv.mjs';
-import {normalizeLab} from '../src/agent-link.js';
+import {decide} from '../backend/tro-ly/lib/mail-guard.mjs';
+import {mailQuery} from '../backend/tro-ly/lib/mail.mjs';
+import {checkHome, defaults, repoRoot} from '../backend/tro-ly/lib/home.mjs';
+import {createReader, extraPlaces, findJobs, promise, robotsAllow, worthOpening} from '../backend/tro-ly/lib/sources.mjs';
+import {checkContact, computeScore, scoreJob} from '../backend/tro-ly/lib/score.mjs';
+import {audit, letterText, writePack} from '../backend/tro-ly/lib/write.mjs';
+import {verifyFacts} from '../backend/tro-ly/lib/facts.mjs';
+import {mailHtml, mayAutoSend, shortName, skillGaps} from '../backend/tro-ly/lib/career.mjs';
+import {atMost, checkDigest, makeDigest} from '../backend/tro-ly/lib/radar.mjs';
+import {labView, reportMail} from '../backend/tro-ly/lib/report.mjs';
+import {trimOnce} from '../backend/tro-ly/lib/cv.mjs';
+import {normalizeLab} from '../frontend/src/assistant/agent-link.js';
 
 const profile = {nguoi: {ten: 'Nguyễn Văn Mẫu', tenEn: 'Nguyen Van Mau', email: 'mau@example.com', dienThoai: '+84 900 000 000', github: 'https://github.com/example'}, dinhHuong: 'AI Automation', chuaCo: ['Kubernetes'], camViet: ['Dự án Cấm'],
   kinhNghiem: [{congTy: {vi: 'Công ty A'}, viTri: {vi: 'Thực tập sinh'}, thoiGian: {vi: '2026'}}], hocVan: {truong: {vi: 'PTIT'}, totNghiep: {vi: '2027'}, bang: {vi: 'Kỹ sư'}}, thanhTich: {vi: 'Khen thưởng'},
@@ -186,8 +187,8 @@ test('The Lab file and the report carry the finished job without raw posts or co
   const lab = normalizeLab(JSON.parse(text));
   assert.equal(lab.ready[0].draftUrl, item.draft.url);
   assert.equal(lab.facts['bot-1'].text, facts[1].vi);
-  const mail = reportMail(view, '2026-12-29', () => true);
-  assert.match(mail.subject, /1 hồ sơ chờ bạn duyệt/);
+  const mail = reportMail(view.ready);
+  assert.match(mail.subject, /^Chờ bạn duyệt: /);
   assert.match(mail.html, /Sao Mai &lt;b>/);
   assert.match(mail.html, /bản nháp trong Gmail/);
   assert.deepEqual(mail.files, []);
@@ -197,7 +198,7 @@ test('The Lab file and the report carry the finished job without raw posts or co
 });
 
 test('Nguồn của ngách thu nhập phải mở được hoặc ghi là chưa mở được, trang nói khác thì bị loại', async () => {
-  const {checkEvidence} = await import('../agent/lib/income.mjs');
+  const {checkEvidence} = await import('../backend/tro-ly/lib/income.mjs');
   const pages = {'https://a.test/gia': [200, '<p>Giá <b>$1,200</b> một lần</p>'], 'https://a.test/khac': [200, '<p>Không có giá</p>'], 'https://a.test/mat': [404, ''], 'https://a.test/chan': [403, '']}, asked = [];
   const request = async url => {asked.push(url);const [status, body] = pages[url];return {ok: status === 200, status, text: async () => body};};
   const proof = (url, figure) => ({claim: 'x', url, figure});
@@ -212,7 +213,7 @@ test('Nguồn của ngách thu nhập phải mở được hoặc ghi là chưa 
 });
 
 test('Tiến trình con không thừa hưởng cờ của phiên Claude Code đang mở, nhưng giữ đăng nhập riêng nếu có', async () => {
-  const {ownEnv} = await import('../agent/lib/claude.mjs');
+  const {ownEnv} = await import('../backend/tro-ly/lib/claude.mjs');
   assert.deepEqual(ownEnv({PATH: 'x', CLAUDECODE: '1', CLAUDE_CODE_CHILD_SESSION: '1', MCP_CONNECTION_NONBLOCKING: '1', AI_AGENT: 'y', CLAUDE_CONFIG_DIR: 'c', LAB_AGENT_HOME: 'h'}), {PATH: 'x', CLAUDE_CONFIG_DIR: 'c', LAB_AGENT_HOME: 'h'});
 });
 

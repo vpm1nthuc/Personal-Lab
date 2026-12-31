@@ -14,8 +14,8 @@
     "strict": false
   },
   "include": [
-    "src/core.js",
-    "src/calendar.js",
-    "src/career-*.js"
+    "frontend/src/app/core.js",
+    "frontend/src/workspace/calendar.js",
+    "frontend/src/career/career-*.js"
   ]
 }

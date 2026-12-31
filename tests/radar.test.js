@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {interestScore, normalizeDigest, normalizeRadar, offerSources, rankNews, topicsOf, vote, voteOf} from '../src/radar.js';
-import {applyDecisions, normalizeLab, openFile} from '../src/agent-link.js';
-import {assistantView, digestPanel, todayStrip} from '../src/agent-view.js';
-import {defaultState, validateBackup} from '../src/store.js';
+import {interestScore, normalizeDigest, normalizeRadar, offerSources, rankNews, topicsOf, vote, voteOf} from '../frontend/src/assistant/radar.js';
+import {applyDecisions, normalizeLab, openFile} from '../frontend/src/assistant/agent-link.js';
+import {assistantView, digestPanel, todayStrip} from '../frontend/src/assistant/agent-view.js';
+import {defaultState, validateBackup} from '../frontend/src/app/store.js';
 
 const now = Date.parse('2026-12-29T03:00:00Z'), story = (title, extra = {}) => ({url: 'https://x.dev/' + encodeURIComponent(title), title, summary: '', source: 'X', date: '2026-12-28T03:00:00Z', ...extra});
 

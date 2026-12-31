@@ -12,7 +12,7 @@ Personal AI Lab là ứng dụng web cá nhân để quản lý dự án, theo d
 | Hộp thư nhóm | Tổ chức nội dung cần xử lý. Có cầu nối Google Apps Script tùy chọn. |
 | Workspace | Quản lý task, prompt, ghi chú, lịch và phiên làm việc AI. Hỗ trợ sao lưu và khôi phục bằng JSON. |
 | Career Lab | Tìm và lọc việc làm, đối chiếu JD với mã nguồn trên GitHub, tạo CV theo vị trí, soạn thư và theo dõi ứng tuyển. Không tự gửi hồ sơ. [Hướng dẫn](docs/CAREER_LAB.md) |
-| Trợ lý hằng ngày | Chạy trên máy bạn bằng Claude Code: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư riêng cho từng tin rồi để nháp trong Gmail; tóm tắt công nghệ; mỗi tuần tìm ngách thu nhập có nguồn. [Cài đặt](docs/TRO_LY.md) |
+| Trợ lý | Chạy trên máy bạn, nói chuyện qua Telegram: lên lịch Google Calendar bằng câu nhắn, tìm việc và chấm điểm theo bằng chứng trên GitHub, soạn CV và thư cho tin từ 8 điểm, lập bảng thống kê tuần và tháng. AI miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ. [Cài đặt](docs/TRO_LY.md) |
 
 ## Chạy trên máy
 
@@ -52,11 +52,13 @@ Bản HTML độc lập nằm ở `dist/portable/index.html`. Các bản game đ
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `src/`, `styles/` | Mã ứng dụng và giao diện. |
-| `agent/` | Trợ lý chạy nền trên máy cá nhân. Dữ liệu riêng nằm ngoài repo. |
-| `assets/`, `data/` | Mã game, hình ảnh, tài nguyên tải về và dữ liệu mẫu công khai. |
+| `frontend/` | Trang web: `src/` chia theo tab (`app`, `career`, `assistant`, `workspace`, `usage`, `groups`, `income`), cùng `styles/`, `assets/`, `data/`. |
+| `1. Cai dat.cmd`, `2. Mo tro ly.cmd` | Bấm đúp để cài đặt và mở trợ lý trên Windows. |
+| `backend/tro-ly/` | Trợ lý chạy trên máy cá nhân. Dữ liệu riêng nằm ngoài repo. |
+| `backend/google/` | Mã Apps Script chạy trong tài khoản Google của chủ Lab: chat Telegram, Calendar, Gmail. |
+| `backend/usage-reminders/` | Worker Web Push tùy chọn. |
 | `scripts/`, `tests/`, `.github/workflows/` | Build, cập nhật tin, kiểm thử và CI. |
-| `docs/`, `workers/usage-reminders/` | Tài liệu và Worker Web Push tùy chọn. |
+| `docs/` | Tài liệu. |
 
 Git lưu mã nguồn, tài nguyên cần cho build, tệp khóa npm, kiểm thử, CI và tài liệu sử dụng. Giữ `dist/`, `node_modules/`, cache, báo cáo kiểm thử, kế hoạch nội bộ, token và bản xuất cá nhân ở máy hoặc nơi lưu trữ riêng.
 

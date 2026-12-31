@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deflateRawSync} from 'node:zlib';
-import {defaultCareer, normalizeCareer, normalizeEvidence, normalizeJob, normalizeProfile} from '../src/career-model.js';
-import {cvProjects, importsOf, mergeEvidence, provenSkills, scanRepository} from '../src/career-evidence.js';
-import {auditCv, auditText, cvHtml, diffLines, docText, docxText, parseCv, tailorCv} from '../src/career-cv.js';
-import {approvalProblems, composeLinks, draftLetter, letterContext, letterKinds} from '../src/career-letters.js';
-import {adoptCalendar, dashboard, moveJob, stalePosts, syncReminders, workflow} from '../src/career-tracker.js';
-import {matchJob} from '../src/career-match.js';
-import {outputSchema, buildPrompt, cacheKey, checkConfig, manualPrompt, runAnalysis, validateOutput} from '../src/career-ai.js';
-import {careerPage, jobDialog} from '../src/career-view.js';
-import {defaultState, quarantineKey, quarantineUnreadable, storageKey, validateBackup} from '../src/store.js';
-import {publishableState} from '../src/portable.js';
+import {defaultCareer, normalizeCareer, normalizeEvidence, normalizeJob, normalizeProfile} from '../frontend/src/career/career-model.js';
+import {cvProjects, importsOf, mergeEvidence, provenSkills, scanRepository} from '../frontend/src/career/career-evidence.js';
+import {auditCv, auditText, cvHtml, diffLines, docText, docxText, parseCv, tailorCv} from '../frontend/src/career/career-cv.js';
+import {approvalProblems, composeLinks, draftLetter, letterContext, letterKinds} from '../frontend/src/career/career-letters.js';
+import {adoptCalendar, dashboard, moveJob, stalePosts, syncReminders, workflow} from '../frontend/src/career/career-tracker.js';
+import {matchJob} from '../frontend/src/career/career-match.js';
+import {outputSchema, buildPrompt, cacheKey, checkConfig, manualPrompt, runAnalysis, validateOutput} from '../frontend/src/career/career-ai.js';
+import {careerPage, jobDialog} from '../frontend/src/career/career-view.js';
+import {defaultState, quarantineKey, quarantineUnreadable, storageKey, validateBackup} from '../frontend/src/app/store.js';
+import {publishableState} from '../frontend/src/app/portable.js';
 import {readdirSync, readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
@@ -280,13 +280,13 @@ test('The public export carries no career data', () => {
   assert.doesNotMatch(text,/me@example\.com|0900000000|hr@example\.com|Ví Dụ/);
 });
 test('The offline shell lists every module and stylesheet the app loads', () => {
-  const source = readFileSync(new URL('../usage-sw.js',import.meta.url),'utf8'), self = {addEventListener(){},location:{origin:'https://lab.example'}};
+  const source = readFileSync(new URL('../frontend/usage-sw.js',import.meta.url),'utf8'), self = {addEventListener(){},location:{origin:'https://lab.example'}};
   const shell = vm.runInNewContext(source+';shell',{self,URL,caches:{}});
-  for (const file of readdirSync(new URL('../src',import.meta.url)).filter(name=>name.endsWith('.js'))) assert.ok(shell.includes('/src/'+file),file);
-  for (const [,path] of readFileSync(new URL('../index.html',import.meta.url),'utf8').matchAll(/href="(\/styles\/[^"]+)"/g)) assert.ok(shell.includes(path),path);
+  for (const file of readdirSync(new URL('../frontend/src',import.meta.url),{recursive:true}).map(name=>String(name).replaceAll('\\','/')).filter(name=>name.endsWith('.js'))) assert.ok(shell.includes('/src/'+file),file);
+  for (const [,path] of readFileSync(new URL('../frontend/index.html',import.meta.url),'utf8').matchAll(/href="(\/styles\/[^"]+)"/g)) assert.ok(shell.includes(path),path);
 });
 test('Vercel and Cloudflare send the same Content-Security-Policy, without inline scripts', () => {
-  const read = name => readFileSync(new URL('../'+name,import.meta.url),'utf8').replace(/\r/g,''), rules = JSON.parse(read('vercel.json')).headers, other = read('_headers').split('\n');
+  const read = name => readFileSync(new URL('../'+name,import.meta.url),'utf8').replace(/\r/g,''), rules = JSON.parse(read('vercel.json')).headers, other = read('frontend/_headers').split('\n');
   for (const path of ['/','/index.html','/assets/app-runner.html']) {
     const value = rules.filter(rule=>rule.source===path).flatMap(rule=>rule.headers).find(item=>item.key==='Content-Security-Policy').value;
     assert.equal(other[other.indexOf(path)+1].trim(),'Content-Security-Policy: '+value);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RHYTHMS,actionReceipt} from '../assets/dream-town/flow.js';
-import {newGame,tilesFor,buy,endTurn,roll} from '../assets/dream-town/engine.js';
+import {RHYTHMS,actionReceipt} from '../frontend/assets/dream-town/flow.js';
+import {newGame,tilesFor,buy,endTurn,roll} from '../frontend/assets/dream-town/engine.js';
 
 test('Purchase receipt identifies owner and cost even after turn changes',()=>{
   const before=newGame({seed:20});

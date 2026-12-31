@@ -14,7 +14,7 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[1]/'frontend'
 ALLOW={'openai.com','blog.modelcontextprotocol.io','blog.n8n.io','blog.google','simonwillison.net','huggingface.co','github.blog','research.google','www.microsoft.com','export.arxiv.org','blog.cloudflare.com','dev.to','api.github.com','hacker-news.firebaseio.com'}
 def safe_url(v):
  try:
