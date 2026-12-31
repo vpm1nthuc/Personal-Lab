@@ -98,7 +98,7 @@ npm run check            # kiểu, lint, unit test, nguồn tin, build
 npm run test:career:e2e  # luồng Career Lab ở 4 kích thước màn hình
 ```
 
-Unit test nằm ở `tests/career-jobs.test.js` và `tests/career-docs.test.js`. E2E dùng mạng giả lập và đi hết luồng từ tìm tin tới khôi phục bản sao lưu.
+Unit test nằm ở `tests/lab/career-jobs.test.js` và `tests/lab/career-docs.test.js`. E2E dùng mạng giả lập và đi hết luồng từ tìm tin tới khôi phục bản sao lưu.
 
 ## Giới hạn
 

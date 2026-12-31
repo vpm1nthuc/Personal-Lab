@@ -38,6 +38,13 @@ Telegram ⇄ trạm Google (Apps Script) ⇄ Calendar, Gmail
              trang Lab
 ```
 
-`backend/google/tram.gs` nhận tin từ Telegram và làm việc với Calendar, Gmail trong tài khoản Google của người dùng, nên lịch vẫn chạy khi máy tắt. Việc nặng nằm trong hàng đợi tới khi `backend/tro-ly/truc.mjs` lấy về và xác nhận đã xong. `lib/ai.mjs` chọn AI cho từng việc, `lib/work.mjs` là nơi duy nhất chạy việc, dù việc đến từ dòng lệnh, chat hay đồng hồ. Khóa và dữ liệu nằm ngoài repo. [Cài đặt, riêng tư và giới hạn](TRO_LY.md)
+`backend/google/tram.gs` nhận tin từ Telegram và làm việc với Calendar, Gmail trong tài khoản Google của người dùng, nên lịch vẫn chạy khi máy tắt. Việc nặng nằm trong hàng đợi tới khi `backend/tro-ly/truc.mjs` lấy về và xác nhận đã xong. `ai/ai.mjs` chọn AI cho từng việc, `core/work.mjs` là nơi duy nhất chạy việc, dù việc đến từ dòng lệnh, chat hay đồng hồ. Khóa và dữ liệu nằm ngoài repo. [Cài đặt, riêng tư và giới hạn](TRO_LY.md)
 
 Module mới trong `frontend/src/` phải có trong danh sách của `frontend/usage-sw.js` để Lab mở được khi offline. Unit test kiểm tra danh sách này.
+
+## Việc còn để ngỏ
+
+- Chuyển tin tuyển dụng sang IndexedDB nếu dữ liệu vượt khoảng 3 MB. localStorage chỉ chứa khoảng 5 MB cho mỗi địa chỉ.
+- Đọc PDF trực tiếp khi nhập CV vào Career Lab.
+- Kiểm tra kiểu cho các module ngoài Career Lab, `core.js` và `calendar.js`.
+- Thử Web Push và giao diện trên iPhone thật.

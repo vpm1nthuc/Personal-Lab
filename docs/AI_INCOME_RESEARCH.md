@@ -269,3 +269,12 @@ S24. [Google Play Console setup](https://support.google.com/googleplay/android-d
 S25. [Steam Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
 S26. [Gemini CLI official authentication](https://geminicli.com/docs/get-started/authentication/).
 S27. [Google AI developer forum — no consumer subscription API for third-party app, 16/11/2026](https://discuss.ai.google.dev/t/question-official-way-for-a-third-party-desktop-app-to-use-a-users-google-ai-pro-ultra-subscription-with-gemini/199349).
+
+## Đối chiếu trải nghiệm cộng đồng
+
+- Một bài `r/SideProject` tháng 1/2026 mô tả sau 30 ngày làm 2 app có 52 lượt tải và $24 doanh thu — cho thấy tạo app nhanh không đồng nghĩa có khách hàng. https://www.reddit.com/r/SideProject/comments/1qs3rf5/everyones_posting_10k_mrr_screenshots_i_made_24/
+- Một bài `r/SaaS` tháng 5/2026 báo cáo sau một năm làm dự án vẫn $0 doanh thu. Không thể từ một ví dụ suy ra tỷ lệ thất bại toàn thị trường, nhưng đây là đối trọng cần thiết với video thu nhập lớn. https://www.reddit.com/r/SaaS/comments/1tp6pxi/1_year_as_a_fulltime_indie_dev_0_revenue_30_days/
+- Một chủ dự án `r/Entrepreneur` tháng 6/2026 chia sẻ app do AI hỗ trợ đã có người dùng và lợi nhuận nhỏ, đồng thời cho biết phần lớn người dùng tới từ marketing Facebook, chứ không phải AI tự tìm khách hàng. Con số do người đăng tự báo cáo, chưa kiểm toán. https://www.reddit.com/r/Entrepreneur/comments/1ujzku1/experience_starting_an_app_with_ai_0_experience/
+- Thảo luận `r/ChatGPT` tháng 10/2026 có cả người thừa nhận đã trả tiền AI nhưng chưa kiếm được đồng nào. Đây là phản ví dụ với những lời quảng cáo "mua ChatGPT = có thu nhập". https://www.reddit.com/r/ChatGPT/comments/1xgzhyd/has_anyone_used_chatgpt_to_help_make_a_bit_of/
+- Các video YouTube về AI làm side hustle hay Threads affiliate có thể hữu ích để xem quy trình, nhưng không xác minh được doanh thu chỉ qua video: https://www.youtube.com/watch?v=1LCtk1uS30s và https://www.youtube.com/watch?v=3HKq66xcWpE
+- Kết quả tìm kiếm công khai có nhắc đến nhu cầu freelancer xây landing page/video/automation trong hội nhóm Facebook, nhưng không xác minh được từng khách hàng/đơn hàng; không dùng làm doanh thu kỳ vọng: https://signal.ai.vn/?tags=automation%2Cfreelance%2Cworkflow%2Cpython

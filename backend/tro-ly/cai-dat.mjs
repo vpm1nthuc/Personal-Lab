@@ -4,9 +4,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import {checkHome, home, repoRoot} from './lib/home.mjs';
-import {createSetup} from './lib/setup.mjs';
-import {askStop, running, start} from './lib/watch.mjs';
+import {checkHome, home, repoRoot} from './core/home.mjs';
+import {createSetup} from './core/setup.mjs';
+import {askStop, running, start} from './core/watch.mjs';
 
 process.chdir(repoRoot);checkHome();
 const setup = createSetup(), pass = crypto.randomBytes(24).toString('base64url'), port = Number(process.env.LAB_SETUP_PORT || 4199), origin = `http://127.0.0.1:${port}`;
