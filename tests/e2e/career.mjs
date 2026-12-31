@@ -45,7 +45,7 @@ async function run([name,width,height]) {
   await network(context,visited,asked);
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   const page = await context.newPage(), modal = page.locator('#modal'), button = (label,scope=page) => scope.getByRole('button',{name:label,exact:true});
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',message=>{if (/Content Security Policy/i.test(message.text())) errors.push(message.text());});
   page.on('dialog',dialog=>dialog.accept());
@@ -241,10 +241,12 @@ async function run([name,width,height]) {
 /** Broken storage is kept for rescue, and the single-file build opens Career Lab too. */
 async function edges() {
   const context = await browser.newContext(), page = await context.newPage(), broken = '{"version":3,"projects":[';
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   await context.route('https://**/*',route=>route.abort());
   await page.addInitScript(raw=>{if (!sessionStorage.getItem('once')) {sessionStorage.setItem('once','1');localStorage.setItem('personal-ai-lab-v3',raw);}},broken);
   await page.goto(host+'/#/workspace?view=library');
+  // The download clock must not run while a busy machine is still opening the page.
+  await page.getByRole('button',{name:'Tải bản lưu bị lỗi',exact:true}).waitFor();
   const saved = page.waitForEvent('download');
   await page.getByRole('button',{name:'Tải bản lưu bị lỗi',exact:true}).click();
   assert.equal(fs.readFileSync(await (await saved).path(),'utf8'),broken);
