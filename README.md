@@ -14,7 +14,7 @@ Không gian làm việc cá nhân: quản lý dự án, theo dõi công nghệ, 
 | **Workspace** | Việc cần làm, lịch, tập trung, thống kê tuần và tháng, prompt, ghi chú, theo dõi hạn mức Claude. |
 | **Career Lab** | Lọc tin tuyển dụng, đối chiếu với mã nguồn thật trên GitHub, tạo CV theo vị trí, theo dõi ứng tuyển. |
 | **Hộp thư nhóm** | Gom nội dung cần xử lý, có cầu nối Gmail tùy chọn. |
-| **Trợ lý** | Nhắn một câu để lên Google Calendar. Tìm việc, chấm điểm, soạn CV và thư cho tin từ 8 điểm. AI miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ. |
+| **Trợ lý** | Tìm việc, chấm điểm, soạn CV và thư cho tin từ 8 điểm. AI miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ. Kết quả gửi vào Gmail. |
 
 Dữ liệu của trang web nằm trong trình duyệt. Trang không có máy chủ, không cần đăng nhập và không có thư viện chạy kèm.
 
