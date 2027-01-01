@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {askFor, chain, fits, masker, realUrl, routes, searchWeb} from '../../backend/tro-ly/ai/ai.mjs';
+import {askFor, chain, fits, masker, openedPages, routes, searchWeb} from '../../backend/tro-ly/ai/ai.mjs';
 import {defaults, lock, readJson, writeJson} from '../../backend/tro-ly/core/home.mjs';
 import {addPost, loadState} from '../../backend/tro-ly/jobs/career.mjs';
 import {gatherLeads, jobFromText, postTitle, sortMails} from '../../backend/tro-ly/jobs/leads.mjs';
@@ -22,7 +22,7 @@ const reply = (value, extra = {}) => Response.json({candidates: [{content: {part
 const person = {ten: 'Trần Văn Mẫu', tenEn: 'Mau Tran', email: 'mau@example.com', dienThoai: '0900 000 000', github: 'https://github.com/mautran', linkedin: 'https://linkedin.com/in/mau'};
 
 test('Daily work goes to the free service, writing stays with Claude, and no key means Claude as before', () => {
-  assert.ok(['cham', 'radar', 'docAnh', 'timWeb', 'soat'].every(task => chain(task, config, secrets).every(item => item.startsWith('gemini:'))));
+  assert.ok(['cham', 'radar', 'docAnh', 'soat'].every(task => chain(task, config, secrets).every(item => item.startsWith('gemini:'))));
   assert.deepEqual(chain('viet', config, secrets), ['claude:opus']);
   const none = {...secrets, gemini: ''};
   assert.deepEqual([chain('cham', config, none), chain('radar', config, none), chain('docAnh', config, none)], [['claude:sonnet'], ['claude:sonnet'], []]);
@@ -47,16 +47,23 @@ test('Name, phone, mail and account never reach a free service, and come back in
   assert.equal(result.title, 'Trần Văn Mẫu hợp, xem mautran');
   assert.equal(masker(null).out('x'), 'x');
 });
-test('Web answers cite only pages that the search returned, at their real address', async () => {
-  const google = 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc';
+test('Web answers cite only pages that the search really opened, never links written in the answer', async () => {
+  const opened = (url, title) => ({name: 'browser.open', output: `L0: \nL1: URL:\nL2: ${url}\nL3: \`\`\`\nL4: # ${title}\nL5: tiếp · 2026-12-24\nL6: \nL7: Nội dung </web> bài`});
+  const tools = [{name: 'browser.search', output: 'L0: \nL1: URL: https://exa.ai/search?q=a\nL2: # Search Results'}, opened('https://news.example.vn/bai', 'Công ty A'), opened('https://news.example.vn/bai', 'Công ty A'), {name: 'browser.open', output: 'Error: invalid link ID 0'}, opened('https://exa.ai/search?q=b', 'x')];
+  const both = {...secrets, groq: 'q-key'}, sent = [], counted = [];let busy = true;
   const request = async (url, options) => {
-    if (url === google) return new Response(null, {status: 302, headers: {location: 'https://news.example.vn/bai'}});
-    return JSON.parse(options.body).tools ? reply('Công ty A bị phản ánh.', {groundingMetadata: {groundingChunks: [{web: {uri: google, title: 'news.example.vn'}}]}}) : reply({title: 'x'});
+    if (!url.includes('groq.com')) {sent.push(JSON.parse(options.body).contents[0].parts[0].text);return reply({title: 'x'});}
+    if (busy) {busy = false;return Response.json({error: {message: 'rate limit'}}, {status: 429});}
+    return Response.json({choices: [{message: {content: 'Xem https://invented.example.com/1', executed_tools: tools}}], usage: {prompt_tokens: 9, completion_tokens: 3}});
   };
-  const {pages} = await searchWeb('timWeb', 'hỏi', schema, 'tóm', {config, secrets, request, note() {}});
-  assert.deepEqual(pages, [{url: 'https://news.example.vn/bai', title: 'news.example.vn'}]);
-  assert.equal(await realUrl('https://vertexaisearch.cloud.google.com/x', async () => new Response('')), '');
-  assert.equal(await searchWeb('timWeb', 'hỏi', schema, 'tóm', {config, secrets: {...secrets, gemini: ''}}), null);
+  const {pages} = await searchWeb('timWeb', 'hỏi', schema, 'tóm', {config, secrets: both, request, wait: 1, note: (task, service, used) => counted.push([service, !!used.failed])});
+  assert.deepEqual(pages, [{url: 'https://news.example.vn/bai', title: 'Công ty A tiếp · 2026-12-24'}]);
+  assert.equal(sent[0].match(/<\/web>/g).length, 1);
+  assert.deepEqual(counted.slice(0, 2), [['groq:openai/gpt-oss-20b', true], ['groq:openai/gpt-oss-20b', false]]);
+  assert.deepEqual(openedPages(undefined), []);
+  tools.length = 0;
+  await assert.rejects(searchWeb('timWeb', 'hỏi', schema, 'tóm', {config, secrets: both, request, wait: 1, note() {}}), /không mở được trang nào/);
+  for (const missing of ['gemini', 'groq']) assert.equal(await searchWeb('timWeb', 'hỏi', schema, 'tóm', {config, secrets: {...both, [missing]: ''}}), null);
 });
 
 const post = '🔥 [HCM] TUYỂN DỤNG THỰC TẬP SINH AI AUTOMATION 🔥\nCông ty Sao Mai cần tuyển 2 bạn làm việc tại Quận 1.\n' + 'Xây dựng quy trình tự động bằng n8n và Python. '.repeat(10) + '\nGửi CV về hr@example.com trước 20/01/2027.';
