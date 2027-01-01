@@ -1,5 +1,5 @@
 // Runs one part now. node backend/tro-ly/run.mjs [all|career|radar|income|week|month] [--khong-thu]
-// --khong-thu: leave Gmail and the chat alone, only write files. Private data stays in the folder set by LAB_AGENT_HOME.
+// --khong-thu: leave Gmail alone, only write files. Private data stays in the folder set by LAB_AGENT_HOME.
 import {runCareer} from './jobs/career.mjs';
 import {checkHome, loadConfig, lock, readJson, repoRoot} from './core/home.mjs';
 import {runIncome} from './news/income.mjs';
@@ -18,7 +18,7 @@ const attempt = async (name, work) => {try {return await work();} catch (error) 
 const release = lock();
 try {
   if (what === 'week' || what === 'month') {
-    if (quiet) log('Đã lưu ' + await saveReport(await buildReport(what, {github: loadProfile().nguoi.github})));else await sendReport(what, null, {log});
+    if (quiet) log('Đã lưu ' + await saveReport(await buildReport(what, {github: loadProfile().nguoi.github})));else await sendReport(what, null, {config, log});
     await publish({config, log});
   } else {
     const [career, income] = await Promise.all([

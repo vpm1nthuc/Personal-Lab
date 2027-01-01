@@ -1,6 +1,6 @@
 # Personal AI Lab
 
-Không gian làm việc cá nhân: quản lý dự án, theo dõi công nghệ, tìm việc và lên lịch. Gồm một trang web tĩnh và một trợ lý chạy trên máy, trò chuyện qua Telegram.
+Không gian làm việc cá nhân: quản lý dự án, theo dõi công nghệ, tìm việc và lên lịch. Gồm một trang web tĩnh và một trợ lý chạy trên máy, gửi kết quả qua Gmail.
 
 **[Mở Lab](https://miwake-lab.vercel.app)** · [Tài liệu](docs/README.md) · [Project summary (English)](docs/PORTFOLIO.md)
 
@@ -68,7 +68,7 @@ backend/
 │  ├─ ai/                 Chọn AI cho từng việc
 │  ├─ jobs/               Tìm tin, chấm điểm, viết và soát hồ sơ
 │  ├─ news/               Radar, ngách thu nhập, thống kê
-│  └─ connect/            Telegram, Gmail, trạm Google
+│  └─ connect/            Gmail, trạm Google
 ├─ google/                Trạm chạy trong tài khoản Google: chat, Calendar, Gmail
 └─ usage-reminders/       Cloudflare Worker gửi nhắc việc (tùy chọn)
 

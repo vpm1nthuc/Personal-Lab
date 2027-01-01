@@ -31,14 +31,14 @@ Các module `frontend/src/career/career-*.js` là hàm thuần; `career.js` gi�
 ## Trợ lý
 
 ```
-Telegram ⇄ trạm Google (Apps Script) ⇄ Calendar, Gmail
-                 ⇅ hàng đợi
-        trợ lý trên máy ⇄ Gemini / Groq / Claude
-                 ↓ lab.json
-             trang Lab
+trạm Google (Apps Script) ⇄ Gmail, Calendar
+        ⇅
+trợ lý trên máy ⇄ Gemini / Groq / Claude
+        ↓ lab.json
+    trang Lab
 ```
 
-`backend/google/tram.gs` nhận tin từ Telegram và làm việc với Calendar, Gmail trong tài khoản Google của người dùng, nên lịch vẫn chạy khi máy tắt. Việc nặng nằm trong hàng đợi tới khi `backend/tro-ly/truc.mjs` lấy về và xác nhận đã xong. `ai/ai.mjs` chọn AI cho từng việc, `core/work.mjs` là nơi duy nhất chạy việc, dù việc đến từ dòng lệnh, chat hay đồng hồ. Khóa và dữ liệu nằm ngoài repo. [Cài đặt, riêng tư và giới hạn](TRO_LY.md)
+`backend/google/tram.gs` chạy trong tài khoản Google của người dùng: gửi thư cho chính người dùng, để nháp, đọc thư báo việc và đọc lịch. Trong mã trạm còn phần chat Telegram của bản trước, không được nối nên không chạy. `ai/ai.mjs` chọn AI cho từng việc, `core/work.mjs` là nơi duy nhất chạy việc, dù việc đến từ dòng lệnh hay đồng hồ. Khóa và dữ liệu nằm ngoài repo. [Cài đặt, riêng tư và giới hạn](TRO_LY.md)
 
 Module mới trong `frontend/src/` phải có trong danh sách của `frontend/usage-sw.js` để Lab mở được khi offline. Unit test kiểm tra danh sách này.
 
