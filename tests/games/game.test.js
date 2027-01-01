@@ -38,3 +38,12 @@ test('Catalog revision 13 adds Dạy Máy once and refreshes only the stock Bón
   migrateCatalog(own, seed);
   assert.equal(own.projects.find(p => p.id === 'bong-vong').description, 'Mô tả riêng');
 });
+
+test('Every repository of the owner shows its own picture, and other repositories keep the shared one',()=>{
+ const names=['Personal-Lab','ledgerstead','Seed-Germination-Monitoring-System','daily-mood-classification','QuizWebapp','driver_distraction_detection_hci','vpm1nthuc.github.io','vpm1nthuc','Course-Project-Assignment-System','music_genre_analysis','ai_map','NhanDienTrangThaiMat','ChiaSeTaiLieu','ML-Project','TTLH-Final-Project'];
+ const paths=names.map(name=>coverPathFor({name,category:'Python',repo:'https://github.com/vpm1nthuc/'+name}));
+ assert.equal(new Set(paths).size,names.length);
+ for(const path of paths){assert.ok(!path.endsWith('/code.svg'));assert.ok(fs.statSync(new URL('../../frontend/'+path,import.meta.url)).size>500);}
+ assert.equal(coverPathFor({name:'x',repo:'https://github.com/someone/ledgerstead'}),'./assets/covers/code.svg');
+ assert.equal(coverPathFor({name:'x',repo:'not a link'}),'./assets/covers/code.svg');
+});

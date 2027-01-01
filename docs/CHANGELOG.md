@@ -10,6 +10,7 @@
 - Tìm việc đọc thêm email thông báo nhóm Facebook, thư báo việc và bài công khai trên công cụ tìm kiếm.
 - Gemini và Groq bản miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ và soát lần cuối.
 - Trang cài đặt trên máy với nút mở từng nơi lấy khóa.
+- Mỗi repository trên GitHub có ảnh bìa riêng: ảnh chụp thật nếu có, còn lại là hình minh họa theo nội dung.
 - Career Lab có mục **Chờ duyệt**: xem CV, thư, lý do chấm điểm rồi đánh dấu đã gửi hoặc bỏ qua.
 - Tech Radar mở đầu bằng bản tóm tắt trong ngày: có gì mới, ảnh hưởng gì, nên học gì. Nút **Quan tâm** đưa tin cùng chủ đề lên trước.
 - AI Income nhận ý tưởng ngách mỗi tuần, có nguồn đã đối chiếu, và đưa thẳng vào sổ thử nghiệm.

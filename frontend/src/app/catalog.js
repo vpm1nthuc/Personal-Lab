@@ -1,3 +1,5 @@
+import {githubOwnerFromUrl} from './core.js';
+
 export const assetPaths = Object.freeze({
   'group-inbox':'./assets/group-inbox/index.html',
   chess: './assets/goc-co.html',
@@ -8,6 +10,14 @@ export const assetPaths = Object.freeze({
   'day-may': './assets/day-may/index.html',
 });
 const gameCovers = new Map([['chess','chess'], ['dream-town','town'], ['bong-vong','football'], ['tram-do','sonar'], ['ga-dem','rail'], ['day-may','neuron']]);
+// Each repository on the owner's GitHub has its own picture: a real screenshot or result when there is one, a drawing otherwise.
+const repoCovers = new Map(Object.entries({
+  'personal-lab':'lab.webp', ledgerstead:'ledgerstead.webp', 'seed-germination-monitoring-system':'seed.webp',
+  'vpm1nthuc.github.io':'portfolio.webp', vpm1nthuc:'profile.svg', quizwebapp:'quiz.svg', chiasetailieu:'documents.svg',
+  'course-project-assignment-system':'assignment.svg', music_genre_analysis:'music.svg', ai_map:'map.svg',
+  nhandientrangthaimat:'eyes.svg', 'ml-project':'weather.svg', 'ttlh-final-project':'cinema.svg',
+  'daily-mood-classification':'mood.svg', driver_distraction_detection_hci:'vision.svg'
+}));
 const storyCovers = new Set(['chess', 'town', 'football', 'sonar']);
 const allCovers = new Set([...gameCovers.values(), 'vision', 'mood', 'code']);
 
@@ -27,6 +37,9 @@ export function coverFor(project) {
 }
 
 export function coverPathFor(project) {
+  const target = isGame(project) ? null : githubOwnerFromUrl(project.repo);
+  const own = target?.owner.toLowerCase() === 'vpm1nthuc' && repoCovers.get(target.repo.toLowerCase());
+  if (own) return './assets/covers/' + own;
   const cover = coverFor(project);
   return './assets/covers/' + cover + (storyCovers.has(cover) ? '-story.webp' : '.svg');
 }
