@@ -1,4 +1,4 @@
-# Phố Mộng Mơ · Game & catalog V4
+# Phố Mộng Mơ
 
 Ngày phát hành: 20/11/2026. Game mua bán bất động sản nguyên bản, 2D pastel, chạy trên trình duyệt. Không dùng ảnh, âm thanh, API hay dịch vụ trả phí. Tất cả SVG và âm thanh Web Audio do project tạo.
 
@@ -34,16 +34,16 @@ Ngày phát hành: 20/11/2026. Game mua bán bất động sản nguyên bản, 
 
 ## Nhịp chơi dễ theo dõi
 
-Xúc xắc mở lớn và chờ chạm “Đi … ô”. Nhịp mặc định Thư thả cho bot đọc kết quả và xem giao dịch lâu hơn. Menu có hướng dẫn 4 bước và tùy chọn xác nhận từng hành động của bot. Xem [mô tả bản cập nhật](READABLE_GAMEPLAY.md).
+Xúc xắc mở lớn và chờ chạm “Đi … ô”. Nhịp mặc định Thư thả cho bot đọc kết quả và xem giao dịch lâu hơn. Menu có hướng dẫn 4 bước và tùy chọn xác nhận từng hành động của bot.
 
 ## Chuyển động
 
-Trong menu game, chọn Đầy đủ, Nhanh hoặc Giảm chuyển động. Bản cập nhật dùng chuyển động theo vị trí ô và phản hồi số xu riêng theo từng người. Xem [ghi chú thiết kế](GAME_MOTION.md).
+Trong menu game, chọn Đầy đủ, Nhanh hoặc Giảm chuyển động. Bản cập nhật dùng chuyển động theo vị trí ô và phản hồi số xu riêng theo từng người. Kết quả lượt được lưu trước khi hoạt ảnh chạy, nên bỏ qua hoặc tải lại không gieo hay trả tiền lần nữa.
 
 ## Lưu ván và triển khai
 
 - Ván lưu tự động trong `localStorage`, key `dream-town-save-v1`; mở game chọn Chơi tiếp. Giữ nguyên luật và random seed khi tải lại. Không đồng bộ giữa điện thoại/trình duyệt; tránh chơi đồng thời hai tab cùng ván.
-- Source: `assets/dream-town/{engine.js,game.js,art.js,style.css,index.html}`. Engine không phụ thuộc DOM, kiểm thử bằng Node.
+- Source: `frontend/assets/dream-town/{engine.js,game.js,art.js,style.css,index.html}`. Engine không phụ thuộc DOM, kiểm thử bằng Node.
 - Build tạo thêm `dist/assets/pho-mong-mo.html`: một file độc lập chứa toàn bộ JS/CSS/SVG, dùng để tải về hoặc tự host riêng.
 - Lab giữ nguyên các khu Tech Radar, AI Income và Workspace của V3. Không thêm tài khoản, phí hay key bắt buộc.
 
@@ -53,5 +53,7 @@ Tham khảo vòng lặp mua/bán, xây nhà và đấu giá của luật Hasbro 
 
 - https://instructions.hasbro.com/en-in/instruction/monopoly-game
 - https://instructions.hasbro.com/en-nz/instruction/travel-monopoly-fun-on-the-run
+
+Cách trình bày chuyển động tham khảo [Chessground của Lichess](https://github.com/lichess-org/chessground), [GSAP Timeline](https://gsap.com/docs/v3/GSAP/Timeline/), [canvas-confetti](https://github.com/catdad/canvas-confetti) và [hướng dẫn hoạt ảnh của web.dev](https://web.dev/articles/animations-guide). Nhịp chơi và hướng dẫn tham khảo các bản [MONOPOLY của Marmalade](https://www.marmaladegamestudio.com/games/monopoly), [Ubisoft](https://www.ubisoft.com/en-us/games/new-monopoly) và [Business Tour](https://store.steampowered.com/app/397900/Business_Tour__Board_Game_with_Online_Multiplayer/).
 
 Không sao chép hình ảnh, token hoặc bộ thẻ từ sản phẩm thương mại.

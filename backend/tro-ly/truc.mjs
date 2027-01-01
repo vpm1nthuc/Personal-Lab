@@ -1,9 +1,9 @@
 // The watcher: stays open while the computer is on, picks up what the chat collected, and runs what is due. Silent when nothing matters.
-import {checkHome, loadConfig, lock, repoRoot} from './lib/home.mjs';
-import {hub, hubReady} from './lib/hub.mjs';
-import {chatReady} from './lib/telegram.mjs';
-import {beat, clearStop, leave, mustStop, running} from './lib/watch.mjs';
-import {handleQueue, logger, routine} from './lib/work.mjs';
+import {checkHome, loadConfig, lock, repoRoot} from './core/home.mjs';
+import {hub, hubReady} from './connect/hub.mjs';
+import {chatReady} from './connect/telegram.mjs';
+import {beat, clearStop, leave, mustStop, running} from './core/watch.mjs';
+import {handleQueue, logger, routine} from './core/work.mjs';
 
 process.chdir(repoRoot);checkHome();
 const log = logger(), once = process.argv.includes('--mot-lan'), minute = 60e3;

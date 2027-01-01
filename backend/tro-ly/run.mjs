@@ -1,12 +1,12 @@
 // Runs one part now. node backend/tro-ly/run.mjs [all|career|radar|income|week|month] [--khong-thu]
 // --khong-thu: leave Gmail and the chat alone, only write files. Private data stays in the folder set by LAB_AGENT_HOME.
-import {runCareer} from './lib/career.mjs';
-import {checkHome, loadConfig, lock, readJson, repoRoot} from './lib/home.mjs';
-import {runIncome} from './lib/income.mjs';
-import {runRadar} from './lib/radar.mjs';
-import {buildReport, saveReport} from './lib/stats.mjs';
-import {loadProfile} from './lib/facts.mjs';
-import {logger, publish, sendReport, teller} from './lib/work.mjs';
+import {runCareer} from './jobs/career.mjs';
+import {checkHome, loadConfig, lock, readJson, repoRoot} from './core/home.mjs';
+import {runIncome} from './news/income.mjs';
+import {runRadar} from './news/radar.mjs';
+import {buildReport, saveReport} from './news/stats.mjs';
+import {loadProfile} from './jobs/facts.mjs';
+import {logger, publish, sendReport, teller} from './core/work.mjs';
 
 const args = process.argv.slice(2), what = args.find(item => !item.startsWith('--')) || 'all', quiet = args.includes('--khong-thu'), wants = name => what === 'all' || what === name;
 if (!['all', 'career', 'radar', 'income', 'week', 'month'].includes(what)) {console.error('Dùng: node backend/tro-ly/run.mjs [all|career|radar|income|week|month] [--khong-thu]');process.exit(2);}
