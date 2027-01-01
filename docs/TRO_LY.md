@@ -16,7 +16,7 @@ Sau đó bấm đúp **1. Cai dat.cmd** ở thư mục gốc. Trang cài đặt 
 | Bước | Mở ở đâu | Dùng để |
 | --- | --- | --- |
 | 1. Khóa Gemini | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Chấm điểm, tóm tắt Radar, tra công ty, đọc ảnh |
-| 2. Khóa Groq | [console.groq.com/keys](https://console.groq.com/keys) | Hiểu câu nhắn khi lên lịch |
+| 2. Khóa Groq | [console.groq.com/keys](https://console.groq.com/keys) | Hiểu câu nhắn khi lên lịch, tìm web |
 | 3. Bot Telegram | [t.me/BotFather](https://t.me/BotFather) | Nơi nhắn việc và nhận hồ sơ |
 | 4. Trạm Google | [script.google.com/create](https://script.google.com/create) | Ghi Google Calendar, tạo nháp Gmail |
 | 5. Chạy trợ lý | Nút trên trang | Bật, tắt, tự chạy khi mở máy |
@@ -68,11 +68,13 @@ Thư báo việc của LinkedIn, ITviec và các trang tương tự cũng đư�
 | --- | --- | --- |
 | Chấm điểm, tóm tắt Radar, soát lần đầu | Gemini 3.8 Flash, dự phòng 3.5 Flash-Lite | Không |
 | Đọc ảnh tin tuyển dụng | Gemini 3.5 Flash-Lite | Không |
-| Tìm web, tra công ty, ngách thu nhập | Gemini 2.5 Flash-Lite | Không |
+| Tìm web, tra công ty, ngách thu nhập | Groq (GPT-OSS 20B có công cụ tìm web, hạn mức riêng với phần chat), Gemini 3.5 Flash-Lite xếp kết quả | Không |
 | Hiểu câu nhắn lên lịch | Groq, dự phòng Gemini 3.5 Flash-Lite | Không |
 | Đọc trạng thái hộp thư | Mã, không dùng AI | Không |
 | Viết CV, thư, tin nhắn | Claude Opus | Có, chỉ với tin từ 8 điểm |
 | Soát lần cuối | Claude Sonnet | Có, chỉ với tin từ 8 điểm |
+
+Link tìm web chỉ lấy từ trang mà công cụ thật sự đã mở, không lấy từ câu trả lời của AI, vì AI có lúc bịa link. Thiếu khóa Groq hoặc Gemini thì Claude tra công ty và tìm ngách, còn phần tìm bài công khai tạm nghỉ.
 
 Mỗi lượt gọi chỉ nhận đúng phần dữ liệu của việc đó, không mang theo lịch sử. Bảng thống kê đếm số lượt của từng AI. Đổi phân công bằng mục `ai` trong `cau-hinh.json`.
 
