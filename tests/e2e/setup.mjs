@@ -28,7 +28,6 @@ try {
     assert.equal(new URL(page.url()).hash, '');
     await expect(page.locator('#gemini h2 span')).toHaveText('Chưa có');
     await expect(page.locator('#folder')).toHaveText(home);
-    await expect(page.locator('#open-bot')).toBeHidden();
     await page.getByLabel('Khóa Groq').fill('sai');
     await page.locator('#groq').getByRole('button', {name: 'Kiểm tra và lưu'}).click();
     await expect(page.locator('#groq .say')).toContainText('bắt đầu bằng gsk_');

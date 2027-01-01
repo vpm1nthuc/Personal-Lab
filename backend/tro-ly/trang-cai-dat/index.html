@@ -23,30 +23,24 @@ small{display:block;color:var(--muted);font-size:.87rem;margin-top:10px;overflow
 <p>Làm lần lượt từ trên xuống, mỗi bước có nút mở đúng trang cần vào. Khóa chỉ lưu trên máy này, trong thư mục riêng nằm ngoài mã nguồn.</p>
 
 <section id="gemini"><h2>1. Khóa Gemini <span></span></h2>
-<p>Dùng để chấm điểm việc, tóm tắt Radar và đọc ảnh tin tuyển dụng. Miễn phí.</p>
+<p>Dùng để chấm điểm việc, tóm tắt Radar và xếp kết quả tìm web. Miễn phí.</p>
 <ol><li>Mở trang khóa, đăng nhập Google.</li><li>Xóa khóa cũ đã lộ trong chat (biểu tượng thùng rác ở dòng của khóa đó).</li><li>Bấm <b>Create API key</b>, chép khóa và dán vào đây.</li></ol>
 <div class="row"><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Mở trang khóa Gemini</a><input type="password" autocomplete="off" aria-label="Khóa Gemini" placeholder="Dán khóa Gemini"><button class="main" data-step="gemini">Kiểm tra và lưu</button></div>
 <div class="say" role="status"></div><small>Ở bậc miễn phí, Google được dùng nội dung gửi lên để cải thiện sản phẩm. Tên, số điện thoại, email và tài khoản GitHub của bạn được thay bằng nhãn trước khi gửi. Kỹ năng, dự án, trường và kỳ thực tập thì Gemini có thấy.</small></section>
 
 <section id="groq"><h2>2. Khóa Groq <span></span></h2>
-<p>Dùng để hiểu câu bạn nhắn khi lên lịch, tìm bài tuyển dụng công khai trên web và tra công ty. Nên có, vì mặc định Groq không lưu nội dung gửi lên, còn lịch là chuyện riêng của bạn. Miễn phí. Bỏ qua bước này thì Gemini hiểu câu nhắn thay, còn phần tìm web tạm nghỉ.</p>
+<p>Dùng để tìm bài tuyển dụng công khai trên web và tra công ty. Miễn phí. Bỏ qua bước này thì phần tìm bài trên web tạm nghỉ.</p>
 <div class="row"><a class="btn" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Mở trang khóa Groq</a><input type="password" autocomplete="off" aria-label="Khóa Groq" placeholder="Dán khóa gsk_…"><button class="main" data-step="groq">Kiểm tra và lưu</button></div>
 <div class="say" role="status"></div></section>
 
-<section id="telegram"><h2>3. Bot Telegram <span></span></h2>
-<p>Nơi bạn nhắn việc cho Lab và nhận hồ sơ. Bot là của riêng bạn, người khác nhắn vào thì bị bỏ qua.</p>
-<ol><li>Mở BotFather, gửi <code>/newbot</code>, đặt tên tùy ý, rồi đặt tài khoản kết thúc bằng <code>bot</code>.</li><li>Chép dòng mã BotFather gửi lại, dán vào đây.</li><li>Bấm <b>Mở bot</b> rồi bấm <b>Start</b>.</li></ol>
-<div class="row"><a class="btn" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">Mở BotFather</a><input type="password" autocomplete="off" aria-label="Mã bot Telegram" placeholder="Dán mã 123456789:ABC…"><button class="main" data-step="telegram">Kiểm tra và lưu</button><a class="btn" id="open-bot" target="_blank" rel="noopener noreferrer" hidden>Mở bot</a></div>
-<div class="say" role="status"></div></section>
-
-<section id="hub"><h2>4. Trạm Google (Calendar và Gmail) <span></span></h2>
-<p>Một đoạn mã chạy trong tài khoản Google của bạn, nên bot vẫn lên lịch được khi máy tính tắt. Bước này thay cho mật khẩu ứng dụng Gmail.</p>
+<section id="hub"><h2>3. Trạm Google (Gmail và Calendar) <span></span></h2>
+<p>Một đoạn mã chạy trong tài khoản Google của bạn, để gửi kết quả vào Gmail của bạn, để thư nháp, đọc thư báo việc và đếm giờ có lịch. Bước này thay cho mật khẩu ứng dụng Gmail.</p>
 <ol><li>Bấm <b>Chép mã</b>, rồi mở trang Apps Script.</li><li>Xóa hết chữ có sẵn trong khung, dán mã vào, nhấn <b>Ctrl + S</b>.</li><li>Ở thanh trên, chọn hàm <code>caiDat</code>, bấm <b>Chạy</b> và cấp quyền. Google sẽ báo ứng dụng chưa xác minh vì chính bạn là người viết: bấm <b>Nâng cao</b> rồi <b>Đi tới dự án</b>.</li><li>Bấm <b>Triển khai</b>, <b>Tùy chọn triển khai mới</b>, chọn loại <b>Ứng dụng web</b>. Mục "Thực thi bằng" chọn <b>Tôi</b>, mục "Người có quyền truy cập" chọn <b>Bất kỳ ai</b>.</li><li>Chép địa chỉ ứng dụng web, dán vào đây.</li></ol>
 <div class="row"><button id="copy">Chép mã</button><a class="btn" href="https://script.google.com/create" target="_blank" rel="noopener noreferrer">Mở Apps Script</a><input autocomplete="off" aria-label="Địa chỉ ứng dụng web" placeholder="https://script.google.com/macros/s/…/exec"><button class="main" data-step="hub">Nối</button></div>
-<div class="say" role="status"></div><small>"Bất kỳ ai" là để Telegram gọi tới được. Không có khóa ghép thì trạm từ chối mọi yêu cầu. Mã này chứa khóa của bạn, đừng gửi cho người khác.</small></section>
+<div class="say" role="status"></div><small>"Bất kỳ ai" là để trợ lý trên máy gọi tới được. Không có khóa ghép thì trạm từ chối mọi yêu cầu. Mã này chứa khóa của bạn, đừng gửi cho người khác.</small></section>
 
-<section id="run"><h2>5. Chạy trợ lý <span></span></h2>
-<p>Khi đang chạy, trợ lý nhận việc từ chat mỗi phút và tìm việc vài giờ một lần. Nó im lặng, chỉ nhắn khi có tin đạt 8 điểm, có công ty trả lời hoặc có bảng thống kê.</p>
+<section id="run"><h2>4. Chạy trợ lý <span></span></h2>
+<p>Khi đang chạy, trợ lý tìm việc vài giờ một lần. Nó chỉ gửi email khi có hồ sơ từ 8 điểm, có công ty trả lời, có tin đáng mở (tối đa một thư mỗi ngày) hoặc có bảng thống kê.</p>
 <div class="row"><button class="main" id="power"></button><button id="auto"></button></div>
 <div class="say" role="status"></div><small>Dữ liệu và khóa nằm ở <code id="folder"></code></small></section>
 </main><script src="/trang.js"></script></body></html>

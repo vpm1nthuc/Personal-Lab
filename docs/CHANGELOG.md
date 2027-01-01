@@ -5,8 +5,8 @@
 ### Thêm
 
 - **Trợ lý** chạy trên máy cá nhân: tìm việc, chấm điểm theo bằng chứng trên GitHub, soạn CV và thư cho tin từ 8 điểm. Tự gửi tắt sẵn. [Cài đặt](TRO_LY.md)
-- **Chat Telegram**: nhắn một câu để lên lịch Google Calendar, xem và xóa lịch; dán bài, link hoặc ảnh chụp tin tuyển dụng để chấm điểm; nhận CV, thư và nút duyệt ngay khi có việc phù hợp.
-- **Thống kê** tuần và tháng thành một bảng duy nhất, gửi vào chat và xem trong Workspace.
+- **Email kết quả**: một thư gồm hồ sơ chờ duyệt, công ty trả lời và tin đáng mở; không có gì mới thì không gửi.
+- **Thống kê** tuần và tháng thành một bảng duy nhất, gửi qua email và xem trong Workspace.
 - Tìm việc đọc thêm email thông báo nhóm Facebook, thư báo việc và bài công khai trên công cụ tìm kiếm.
 - Gemini và Groq bản miễn phí làm việc hằng ngày, Claude chỉ viết hồ sơ và soát lần cuối.
 - Trang cài đặt trên máy với nút mở từng nơi lấy khóa.

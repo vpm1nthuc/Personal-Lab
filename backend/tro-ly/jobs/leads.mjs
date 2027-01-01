@@ -17,7 +17,7 @@ export function postTitle(text) {
   return (lines.slice(0, 12).find(line => line.length < 160 && worthOpening(line) && /tuyen|intern|fresher|engineer|developer|thuc tap|vi tri|position/.test(fold(line))) || lines.find(line => worthOpening(line)) || lines[0] || 'Tin từ người dùng').slice(0, 160);
 }
 /** Turns a pasted or mailed post into the same shape the job boards give. */
-export function jobFromText(text, {url = '', source = 'chat', at = new Date().toISOString(), company = ''} = {}) {
+export function jobFromText(text, {url = '', source = 'facebook', at = new Date().toISOString(), company = ''} = {}) {
   const plain = fold(text);
   return {...completeJob({title: postTitle(text), company, description: String(text).trim(), location: local.test(plain) ? 'Hồ Chí Minh' : '', url, reliability: 'manual'}),
     postedAt: at.slice(0, 10), sources: [{source, url, externalId: '', seenAt: at}]};
@@ -74,4 +74,15 @@ export async function gatherLeads({config, log, now = Date.now(), ready = hubRea
   const old = new Date(now - 60 * 864e5).toISOString();
   writeJson('tin-can-mo.json', {...book, items: [...added, ...book.items].filter(item => item.found > old).slice(0, 400)});
   return {jobs, leads: added, notes};
+}
+
+/**
+ * Links that look worth opening and were not mailed yet. They wait for the day's first mail unless something urgent goes out anyway.
+ * Posts of companies that already have an application only count; some of them repost the same internship many times.
+ */
+export function dueLeads(applied, {day, now = false}) {
+  const book = readJson('tin-can-mo.json', {items: []}), plain = value => fold(value).replace(/[^a-z0-9]+/g, ' ').trim();
+  const names = applied.map(plain).filter(name => name.length > 4), open = now || book.mailed !== day ? book.items.filter(item => item.good && !item.told && !/based on your alert/i.test(item.title)) : [];
+  const old = open.filter(item => names.some(name => plain(item.title).includes(name))), leads = open.filter(item => !old.includes(item)).slice(0, 15), keys = new Set([...leads, ...old].map(item => item.url));
+  return {leads, skipped: old.length, done: () => {if (leads.length) writeJson('tin-can-mo.json', {...book, mailed: day, items: book.items.map(item => keys.has(item.url) ? {...item, told: true} : item)});}};
 }

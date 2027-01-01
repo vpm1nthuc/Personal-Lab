@@ -187,7 +187,7 @@ test('The Lab file and the report carry the finished job without raw posts or co
   const lab = normalizeLab(JSON.parse(text));
   assert.equal(lab.ready[0].draftUrl, item.draft.url);
   assert.equal(lab.facts['bot-1'].text, facts[1].vi);
-  const mail = reportMail(view.ready);
+  const mail = reportMail({ready: view.ready});
   assert.match(mail.subject, /^Chờ bạn duyệt: /);
   assert.match(mail.html, /Sao Mai &lt;b>/);
   assert.match(mail.html, /bản nháp trong Gmail/);

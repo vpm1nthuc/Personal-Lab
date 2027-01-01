@@ -2,7 +2,7 @@
 
 | Muốn làm gì | Đọc |
 | --- | --- |
-| Cài và dùng trợ lý qua Telegram | [TRO_LY.md](TRO_LY.md) |
+| Cài và dùng trợ lý | [TRO_LY.md](TRO_LY.md) |
 | Tìm việc, tạo CV, theo dõi ứng tuyển trong Lab | [CAREER_LAB.md](CAREER_LAB.md) |
 | Theo dõi hạn mức Claude, lập phiên làm việc, bật Web Push | [AI_USAGE.md](AI_USAGE.md) |
 | Hiểu cách các phần nối với nhau và dữ liệu nằm ở đâu | [ARCHITECTURE.md](ARCHITECTURE.md) |

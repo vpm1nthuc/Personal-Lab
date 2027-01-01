@@ -6,26 +6,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {askFor, chain, fits, masker, openedPages, routes, searchWeb} from '../../backend/tro-ly/ai/ai.mjs';
 import {defaults, lock, readJson, writeJson} from '../../backend/tro-ly/core/home.mjs';
-import {addPost, loadState} from '../../backend/tro-ly/jobs/career.mjs';
-import {gatherLeads, jobFromText, postTitle, sortMails} from '../../backend/tro-ly/jobs/leads.mjs';
+import {loadState} from '../../backend/tro-ly/jobs/career.mjs';
+import {dueLeads, gatherLeads, jobFromText, postTitle, sortMails} from '../../backend/tro-ly/jobs/leads.mjs';
 import {readContact} from '../../backend/tro-ly/connect/mail.mjs';
 import {hide, loadSecrets, saveSecrets} from '../../backend/tro-ly/core/secrets.mjs';
 import {createSetup} from '../../backend/tro-ly/core/setup.mjs';
 import {aiNumbers, before, buildReport, due, period, reportHtml} from '../../backend/tro-ly/news/stats.mjs';
-import {jobCard, scoreCard, shortKey} from '../../backend/tro-ly/connect/telegram.mjs';
-import {handleQueue, joinParts} from '../../backend/tro-ly/core/work.mjs';
+import {reportMail, statsMail} from '../../backend/tro-ly/jobs/report.mjs';
 import {normalizeReport, reportPage, reportView} from '../../frontend/src/assistant/report-view.js';
 
 const text = {type: 'string'}, schema = {type: 'object', additionalProperties: false, required: ['title'], properties: {title: text}};
-const secrets = {gemini: 'g-key', groq: '', telegram: {token: '', chat: ''}, hub: {url: '', key: ''}}, config = {...defaults};
+const secrets = {gemini: 'g-key', groq: '', hub: {url: '', key: ''}}, config = {...defaults};
 const reply = (value, extra = {}) => Response.json({candidates: [{content: {parts: [{text: typeof value === 'string' ? value : JSON.stringify(value)}]}, ...extra}], usageMetadata: {promptTokenCount: 10, candidatesTokenCount: 4}});
 const person = {ten: 'Trần Văn Mẫu', tenEn: 'Mau Tran', email: 'mau@example.com', dienThoai: '0900 000 000', github: 'https://github.com/mautran', linkedin: 'https://linkedin.com/in/mau'};
 
 test('Daily work goes to the free service, writing stays with Claude, and no key means Claude as before', () => {
-  assert.ok(['cham', 'radar', 'docAnh', 'soat'].every(task => chain(task, config, secrets).every(item => item.startsWith('gemini:'))));
+  assert.ok(['cham', 'radar', 'xepWeb', 'soat'].every(task => chain(task, config, secrets).every(item => item.startsWith('gemini:'))));
   assert.deepEqual(chain('viet', config, secrets), ['claude:opus']);
   const none = {...secrets, gemini: ''};
-  assert.deepEqual([chain('cham', config, none), chain('radar', config, none), chain('docAnh', config, none)], [['claude:sonnet'], ['claude:sonnet'], []]);
+  assert.deepEqual([chain('cham', config, none), chain('radar', config, none), chain('xepWeb', config, none)], [['claude:sonnet'], ['claude:sonnet'], []]);
   assert.doesNotMatch(JSON.stringify(routes), /gemini-3\.7/);
 });
 test('A busy or careless free model hands over to the next one, and every call is counted', async () => {
@@ -83,12 +82,10 @@ test('A lead is shown once, even when its tracking link changes', async () => {
   assert.equal((await gatherLeads({...base, ask: mail('https://www.linkedin.com/comm/a?t=2')})).leads.length, 0);
   assert.match((await gatherLeads({...base, ask: async () => {throw Error('mất mạng');}})).notes[0], /mất mạng/);
 });
-test('The same post sent twice stays one job, and older sets are not announced again', () => {
+test('Sets prepared before the change are not announced again', () => {
   writeJson('trang-thai.json', {version: 1, jobs: {old: {key: 'old', stage: 'ready', readyAt: '2026-12-29', contact: {state: 'replied'}}}, runs: []});
   const state = loadState();
   assert.ok(state.jobs.old.told && state.jobs.old.toldReply);
-  const one = addPost(state, jobFromText(post)), two = addPost(state, jobFromText(post + ' '));
-  assert.equal(one, two);assert.equal(one.stage, 'queue');assert.equal(Object.keys(state.jobs).length, 2);
 });
 test('The mailbox is read by rules: sent, acknowledged, refused, invited', () => {
   const mail = (from, subject, extra = {}) => ({from, subject, text: '', at: '2026-12-20T00:00:00Z', mine: false, ...extra}), mine = mail('me', 'Ứng tuyển AI Intern', {mine: true});
@@ -102,27 +99,28 @@ test('The mailbox is read by rules: sent, acknowledged, refused, invited', () =>
 });
 
 const item = {key: 'topcv:1', url: 'https://example.com/1', title: 'AI <Intern>', company: 'Sao Mai', score: 8.6, deadline: '2027-01-20', payText: '5 triệu', summary: 'Làm bot', requirements: [{text: 'n8n', kind: 'must', match: 'strong'}, {text: 'Azure', kind: 'nice', match: 'none'}], missing: [], asks: ['Có laptop'], redFlags: [], stops: [], passed: true, subject: 'Ứng tuyển', letter: 'Kính gửi anh/chị', zalo: 'Em chào anh', apply: {method: 'email', email: 'hr@example.com', zalo: ''}, draft: {id: 'r-123', url: 'https://mail.google.com/x', hub: true}};
-test('A ready set offers Send only when it passed review and has a draft the hub can send', () => {
-  const buttons = value => jobCard(value).rows.flat().map(button => button.callback_data || button.url);
-  assert.deepEqual(buttons(item), ['gui:r-123', 'https://mail.google.com/x', 'https://example.com/1', 'bo:' + shortKey(item.key)]);
-  assert.ok(!buttons({...item, passed: false}).some(value => value.startsWith('gui:')));
-  assert.match(jobCard({...item, passed: false}).caption, /chưa qua vòng soát/);
-  const card = jobCard(item);
-  assert.ok(card.caption.length <= 1024);assert.match(card.caption, /AI &lt;Intern&gt;[\s\S]*Bạn tự trả lời khi nộp: Có laptop/);
-  const zalo = jobCard({...item, draft: null, apply: {method: 'zalo', email: '', zalo: '0901 234 567'}});
-  assert.match(zalo.letter, /<code>Em chào anh<\/code>/);
-  assert.ok(zalo.rows.flat().some(button => button.url === 'https://zalo.me/0901234567'));
-  assert.match(scoreCard({...item, score: 6.1}, 8).html, /Còn thiếu:<\/b> Azure[\s\S]*Dưới mức 8/);
+test('One mail carries everything new, names the most important part and attaches a CV only when there is no draft', () => {
+  const ready = {...item, draftUrl: item.draft.url, cv: 'ho-so/a/cv.pdf'}, lead = {title: 'AI Intern <b>', url: 'https://example.com/2', via: 'Tìm web: example.com'};
+  const mail = reportMail({ready: [ready, {...ready, key: 'b', draftUrl: '', apply: {method: 'zalo', zalo: '0901 234 567'}}], replies: [{company: 'Sao Mai', contact: {note: 'Mời phỏng vấn'}}], leads: [lead], skipped: 2});
+  assert.equal(mail.subject, 'Sao Mai đã trả lời');assert.equal(mail.files.length, 1);
+  assert.match(mail.html, /Mời phỏng vấn[\s\S]*bản nháp trong Gmail[\s\S]*Em chào anh[\s\S]*AI Intern &lt;b>[\s\S]*Bỏ qua 2 tin/);
+  assert.match(reportMail({leads: [lead]}).subject, /^1 tin/);
+  assert.doesNotMatch(reportMail({ready: [ready]}).html, /Tin có vẻ hợp|đã trả lời/);
+  const stats = statsMail({kind: 'week', from: '2026-12-28', points: ['Đã nộp 2 <hồ sơ>']}, 'a.png');
+  assert.deepEqual([stats.subject, stats.files], ['Thống kê tuần từ 28/12/2026', ['a.png']]);assert.match(stats.html, /&lt;hồ sơ>/);
 });
-test('Pieces of a long message are joined, and buttons change the record', async () => {
-  assert.deepEqual(joinParts([{id: '1', type: 'post', text: 'a'}, {id: '2', type: 'more', text: 'b'}, {id: '3', type: 'more', text: 'c'}, {id: '4', type: 'scan'}]).map(row => [row.type, row.text, row.ids]), [['post', 'abc', ['1', '2', '3']], ['scan', undefined, ['4']]]);
-  writeJson('trang-thai.json', {version: 1, chat: true, jobs: {a: {...item, key: 'a', stage: 'ready', at: '2026-12-30'}, b: {...item, key: 'b', stage: 'ready', draft: null, at: '2026-12-30'}}, runs: []});
-  const done = await handleQueue([{id: 'q1', type: 'decision', draft: 'r-123', decision: 'sent', at: '2026-12-30T03:00:00Z'}, {id: 'q2', type: 'decision', job: shortKey('b'), decision: 'skipped', at: '2026-12-30T03:00:00Z'}], {config, log() {}});
-  assert.deepEqual(done, ['q1', 'q2']);
-  const {jobs} = readJson('trang-thai.json');
-  assert.deepEqual([jobs.a.stage, jobs.a.contact.state, jobs.b.stage], ['sent', 'sent', 'skipped']);
+test('Links go out once, at most one mail a day unless something urgent leaves anyway, without companies already applied to', () => {
+  const lead = (n, title, extra = {}) => ({title, url: 'https://example.com/' + n, via: 'x', good: true, found: '2026-12-31', ...extra}), day = '2026-12-31';
+  writeJson('tin-can-mo.json', {since: 0, searched: '', items: [lead(1, 'AI Intern'), lead(2, 'AI Intern CÔNG TY TNHH SAO MAI 2 triệu'), lead(3, 'Kế toán', {good: false}), lead(5, 'X is hiring for an AI Intern role. This is based on your alert')]});
+  const first = dueLeads(['Công ty TNHH Sao Mai'], {day});
+  assert.deepEqual([first.leads.map(row => row.url), first.skipped], [['https://example.com/1'], 1]);
+  assert.equal(dueLeads([], {day}).leads.length, 2); // a mail that failed loses nothing
+  first.done();
+  const book = readJson('tin-can-mo.json');writeJson('tin-can-mo.json', {...book, items: [...book.items, lead(4, 'AI Engineer Intern')]});
+  assert.equal(dueLeads([], {day}).leads.length, 0);
+  assert.deepEqual(dueLeads([], {day, now: true}).leads.map(row => row.url), ['https://example.com/4']);
+  assert.deepEqual(dueLeads([], {day: '2027-01-01'}).leads.map(row => row.url), ['https://example.com/4']);
 });
-
 test('Closing the window halfway does not block the next start', () => {
   const release = lock();
   assert.throws(() => lock(), /đang chạy/);
@@ -161,31 +159,24 @@ test('The dashboard counts records, compares with the period before and says wha
   assert.equal(normalizeReport({kind: 'year'}), null);
   assert.match(reportPage(null, 'week'), /Chưa có bảng nào/);
 });
-test('Setup tests a key before saving it, claims the bot by code, and never shows a key again', async () => {
-  const calls = [], token = '123456789:' + 'A'.repeat(35), gemini = 'AIza' + 'b'.repeat(35), url = 'https://script.google.com/macros/s/' + 'C'.repeat(40) + '/exec';let start = '';
+test('Setup tests a key before saving it and never shows a key again', async () => {
+  const calls = [], gemini = 'AIza' + 'b'.repeat(35), url = 'https://script.google.com/macros/s/' + 'C'.repeat(40) + '/exec';
   const request = async (address, options = {}) => {
     calls.push(address);
     if (address.includes('generativelanguage')) return options.headers['x-goog-api-key'] === gemini ? Response.json({models: [{name: 'models/gemini-3.8-flash'}]}) : Response.json({}, {status: 400});
     if (address.includes('script.google')) return Response.json({ok: true, calendar: 'Lịch của tôi'});
-    if (address.endsWith('getMe')) return Response.json({ok: true, result: {username: 'lab_bot'}});
-    if (address.endsWith('getUpdates')) return Response.json({ok: true, result: [{message: {text: '/start sai', chat: {id: 9, type: 'private'}}}, ...(start ? [{message: {text: '/start ' + start, chat: {id: 42, type: 'private'}}}] : [])]});
     return Response.json({ok: true, result: true});
   };
   const setup = createSetup({request});
   await assert.rejects(setup.run('gemini', {value: 'sai'.repeat(10)}), /không dùng được/);
   assert.equal(loadSecrets().gemini, '');
   assert.match(await setup.run('gemini', {value: gemini}), /chưa thấy model: .*gemini-3\.5-flash-lite/);
-  await setup.run('telegram', {value: token});
-  assert.equal(await setup.run('chat'), '');
-  start = setup.state().start.split('start=')[1];
-  assert.equal(await setup.run('chat'), 'Đã nối chat.');
-  assert.equal(loadSecrets().telegram.chat, '42');
   const code = setup.script();
   assert.ok(code.includes(loadSecrets().hub.key) && !code.includes('__LAB_PAIR_KEY__') && code.includes('function authenticatedMail_'));
-  await setup.run('hub', {value: url});
-  assert.ok(calls.some(address => address.endsWith('/setWebhook')));
+  assert.match(await setup.run('hub', {value: url}), /Lịch của tôi/);
+  assert.ok(calls.every(address => !address.includes('telegram')));assert.equal(loadSecrets().hub.url, url);
   const seen = JSON.stringify(setup.state());
-  for (const secret of [token, gemini, loadSecrets().hub.key, loadSecrets().hub.hook]) {assert.ok(!seen.includes(secret));assert.equal(hide('x ' + secret), 'x ***');}
+  for (const secret of [gemini, loadSecrets().hub.key]) {assert.ok(!seen.includes(secret));assert.equal(hide('x ' + secret), 'x ***');}
   assert.ok(fs.existsSync(path.join(testHome, 'khoa.json')));
   await assert.rejects(setup.run('constructor'), /không hợp lệ/);
   saveSecrets({gemini: ''});

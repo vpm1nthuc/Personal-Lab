@@ -31,10 +31,17 @@ function jobCard(item) {
 <p style="margin:8px 0 0"><b>Công ty:</b> ${esc(item.background?.about || 'chưa tra được')}</p>${warn.length ? `<p style="margin:8px 0 0;color:#b3261e"><b>Lưu ý:</b> ${esc(warn.join('; '))}</p>` : ''}${item.passed ? '' : '<p style="margin:8px 0 0;color:#b3261e"><b>Hồ sơ này chưa qua vòng soát, cần bạn sửa trước khi dùng.</b></p>'}${how}</div>`;
 }
 
-/** Fallback for when the chat is not connected: one mail, and only when a set is waiting. */
-export function reportMail(items) {
-  const subject = items.length === 1 ? `Chờ bạn duyệt: ${items[0].title} · ${items[0].company}` : `${items.length} hồ sơ chờ bạn duyệt`;
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#1a1a1a;max-width:680px">${items.map(jobCard).join('')}</div>`;
-  const text = items.map(item => `${item.score}/10 ${item.title} - ${item.company}\n${item.url}\n${item.draftUrl || 'Nộp trên trang tuyển dụng'}`).join('\n\n');
-  return {subject, html, text, files: items.filter(item => item.cv && !item.draftUrl).map(item => file(item.cv))};
+const part = (title, body) => `<h2 style="font-size:17px;margin:22px 0 10px">${title}</h2>${body}`;
+/** One mail for everything that is new. Sections without content are left out, and the subject names the most important thing. */
+export function reportMail({ready = [], replies = [], leads = [], skipped = 0}) {
+  const subject = replies.length ? `${replies[0].company} đã trả lời${replies.length > 1 ? ` và ${replies.length - 1} công ty khác` : ''}` : ready.length === 1 ? `Chờ bạn duyệt: ${ready[0].title} · ${ready[0].company}` : ready.length ? `${ready.length} hồ sơ chờ bạn duyệt` : `${leads.length} tin tuyển dụng có vẻ hợp, cần bạn tự mở`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#1a1a1a;max-width:680px">${[
+    replies.length ? part('Công ty đã trả lời', `<ul style="margin:0;padding-left:20px">${replies.map(item => `<li><b>${esc(item.company)}</b>: ${esc(item.contact.note)}</li>`).join('')}</ul>`) : '',
+    ready.length ? part('Hồ sơ chờ bạn duyệt', ready.map(jobCard).join('')) : '',
+    leads.length ? part('Tin có vẻ hợp', `<p style="margin:0 0 8px;color:#555">Trang đăng không cho đọc tự động nên các tin này chưa được chấm điểm. Xem lại địa điểm và lương trước khi nộp.</p><ul style="margin:0;padding-left:20px">${leads.map(item => `<li style="margin:0 0 6px">${link(item.url, item.title)}<br><span style="color:#555">${esc(item.via)}</span></li>`).join('')}</ul>${skipped ? `<p style="margin:8px 0 0;color:#555">Bỏ qua ${skipped} tin của công ty bạn đã nộp.</p>` : ''}`) : ''].join('')}</div>`;
+  const text = [...replies.map(item => `${item.company} đã trả lời: ${item.contact.note}`), ...ready.map(item => `${item.score}/10 ${item.title} - ${item.company}\n${item.url}\n${item.draftUrl || 'Nộp trên trang tuyển dụng'}`), ...leads.map(item => `${item.title}\n${item.url}`)].join('\n\n');
+  return {subject: subject.slice(0, 200), html, text, files: ready.filter(item => item.cv && !item.draftUrl).map(item => file(item.cv))};
 }
+/** The dashboard travels as one picture. */
+export const statsMail = (report, picture) => ({subject: `${report.kind === 'week' ? 'Thống kê tuần' : 'Thống kê tháng'} từ ${vnDay(report.from)}`, files: [picture], text: report.points.join('\n'),
+  html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#1a1a1a"><ul style="margin:0 0 10px;padding-left:20px">${report.points.map(row => `<li>${esc(row)}</li>`).join('')}</ul><p style="margin:0;color:#555">Bảng đầy đủ ở ảnh đính kèm.</p></div>`});
